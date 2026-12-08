@@ -2113,10 +2113,10 @@ const TK={
   quiz(el,title,sub,items,opts,show){const b=TK.mk(el,title,sub),S=TK.score();let order=TK.sh(items.map((_,i)=>i)),k=0;
     const draw=()=>{const it=items[order[k%order.length]];
       b.innerHTML=`<div class="t5card">${show(it)}</div><div class="t5opts">${opts.map((o,i)=>`<button class="t5b" data-i="${i}">${TK.e(o)}</button>`).join('')}</div><p class="t5fb"></p><div class="t5row"><span class="t5sc">${S.txt()}</span><button class="btn t5next">Suivant ›</button></div>`;
-      b.querySelectorAll('.t5b').forEach(x=>x.onclick=()=>{if(b.dataset.done)return;b.dataset.done=1;const i=+x.dataset.i,good=it.a===i||(Array.isArray(it.a)&&it.a.includes(i));S.n++;if(good)S.ok++;
+      b.querySelectorAll('.t5b').forEach(x=>x.onclick=()=>{if(b.dataset.t5fin)return;b.dataset.t5fin=1;const i=+x.dataset.i,good=it.a===i||(Array.isArray(it.a)&&it.a.includes(i));S.n++;if(good)S.ok++;
         x.classList.add(good?'ok':'ko');b.querySelectorAll('.t5b').forEach(y=>{const j=+y.dataset.i;if(j===it.a||(Array.isArray(it.a)&&it.a.includes(j)))y.classList.add('ok')});
         b.querySelector('.t5fb').innerHTML=(good?'<b class="t5y">Juste.</b> ':'<b class="t5n">Pas ça.</b> ')+TK.it(it.e);b.querySelector('.t5sc').textContent=S.txt()});
-      b.querySelector('.t5next').onclick=()=>{delete b.dataset.done;k++;if(k%order.length===0)order=TK.sh(order);draw()}};
+      b.querySelector('.t5next').onclick=()=>{delete b.dataset.t5fin;k++;if(k%order.length===0)order=TK.sh(order);draw()}};
     draw()},
   /* grille : on choisit une ligne et une colonne, la case s'allume */
   grid(el,title,sub,rows,cols,cells,items,q1,q2){const b=TK.mk(el,title,sub),S=TK.score();let k=Math.floor(Math.random()*items.length),r=-1,c=-1;
@@ -2128,9 +2128,9 @@ const TK={
 <p class="t5fb"></p><div class="t5row"><span class="t5sc">${S.txt()}</span><button class="btn t5next">Autre phrase ›</button></div>`;
       b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{c=+x.dataset.c;draw();chk()});
       b.querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{r=+x.dataset.r;draw();chk()});
-      b.querySelector('.t5next').onclick=()=>{k=(k+1+Math.floor(Math.random()*(items.length-1)))%items.length;r=c=-1;delete b.dataset.done;draw()}};
+      b.querySelector('.t5next').onclick=()=>{k=(k+1+Math.floor(Math.random()*(items.length-1)))%items.length;r=c=-1;delete b.dataset.t5fin;draw()}};
     const chk=()=>{if(r<0||c<0)return;const it=items[k],good=it.r===r&&it.c===c,fb=b.querySelector('.t5fb');
-      if(!b.dataset.done){b.dataset.done=1;S.n++;if(good)S.ok++;b.querySelector('.t5sc').textContent=S.txt()}
+      if(!b.dataset.t5fin){b.dataset.t5fin=1;S.n++;if(good)S.ok++;b.querySelector('.t5sc').textContent=S.txt()}
       fb.innerHTML=good?`<b class="t5y">Juste.</b> Réponse : <b>${TK.e(it.w)}</b>. ${TK.it(it.e)}`:`<b class="t5n">Pas cette case.</b> ${it.c!==c?'Regarde d’abord ce qui suit le trou (étape 1).':'La structure est bonne, revois le sens (étape 2).'}`};
     draw()}
 };
@@ -2153,9 +2153,9 @@ t5pos(el){const N=['Nom','Adjectif','Adverbe','Verbe conjugué'];
   const draw=()=>{const[s,w,a,e]=I[k],p=s.split('-------'),L=p[0].trim().split(/\s+/).filter(Boolean),Rr=(p[1]||'').trim().split(/\s+/).filter(Boolean);
     const lw=L.length?L.slice(0,-1).join(' ')+' <span class="t5nb">'+TK.e(L[L.length-1])+'</span>':'',rw=Rr.length?'<span class="t5nb">'+TK.e(Rr[0])+'</span> '+TK.e(Rr.slice(1).join(' ')):'<span class="t5nb">(fin)</span>';
     b.innerHTML=`<div class="t5card t5big">${lw} <span class="t5gap" id="gp">-------</span> ${rw}</div><div class="t5opts">${N.map((o,i)=>`<button class="t5b" data-i="${i}">${o}</button>`).join('')}</div><p class="t5fb"></p><div class="t5row"><span class="t5sc">${S.txt()}</span><button class="btn t5next">Autre trou ›</button></div>`;
-    b.querySelectorAll('.t5b').forEach(x=>x.onclick=()=>{if(b.dataset.done)return;b.dataset.done=1;const i=+x.dataset.i,g=i===a;S.n++;if(g)S.ok++;x.classList.add(g?'ok':'ko');b.querySelector(`[data-i="${a}"]`).classList.add('ok');
+    b.querySelectorAll('.t5b').forEach(x=>x.onclick=()=>{if(b.dataset.t5fin)return;b.dataset.t5fin=1;const i=+x.dataset.i,g=i===a;S.n++;if(g)S.ok++;x.classList.add(g?'ok':'ko');b.querySelector(`[data-i="${a}"]`).classList.add('ok');
       const gp=b.querySelector('#gp');gp.textContent=w;gp.classList.add('fill');b.querySelector('.t5fb').innerHTML=(g?'<b class="t5y">Juste.</b> ':'<b class="t5n">Non :</b> il faut un '+N[a].toLowerCase()+'. ')+TK.it(e);b.querySelector('.t5sc').textContent=S.txt()});
-    b.querySelector('.t5next').onclick=()=>{delete b.dataset.done;k=(k+1+Math.floor(Math.random()*(I.length-1)))%I.length;draw()}};draw()},
+    b.querySelector('.t5next').onclick=()=>{delete b.dataset.t5fin;k=(k+1+Math.floor(Math.random()*(I.length-1)))%I.length;draw()}};draw()},
 /* 3 — suffixes et exceptions */
 t5suf(el){const N=['Nom','Adjectif','Adverbe','Verbe'];
   const I=[['completion',0,'-tion : nom.'],['payment',0,'-ment : nom.'],['awareness',0,'-ness : nom.'],['affordable',1,'-able : adjectif.'],['extensive',1,'-ive : adjectif… en général.'],['carefully',2,'-ly ajouté à un adjectif : adverbe.'],['finalize',3,'-ize : verbe.'],['strengthen',3,'-en : verbe.'],['notify',3,'-ify : verbe.'],
@@ -2209,9 +2209,9 @@ t5to(el){const I=[['We look forward to ------- you.','the meeting',1,'meeting'],
     b.innerHTML=`<div class="t5card t5big">${TK.it(s)}</div>${st?`<div class="t5card t5test ${prep?'ok':'ko'}">${prep?'✓':'✗'} <em>${s.split('to -------')[0]}to <b>${TK.e(n)}</b>…</em> ${prep?'tient debout : <b>to</b> est une préposition.':'est impossible : <b>to</b> fait partie de l’infinitif.'}</div>`:''}
 <div class="t5opts">${st?`<button class="t5b" data-i="1">-ing</button><button class="t5b" data-i="0">base verbale</button>`:'<button class="btn pri t5tst">Mettre un nom après to</button>'}</div><p class="t5fb"></p><div class="t5row"><span class="t5sc">${S.txt()}</span><button class="btn t5next">Autre phrase ›</button></div>`;
     const t=b.querySelector('.t5tst');if(t)t.onclick=()=>{st=1;draw()};
-    b.querySelectorAll('.t5b').forEach(x=>x.onclick=()=>{if(b.dataset.done)return;b.dataset.done=1;const g=+x.dataset.i===prep;S.n++;if(g)S.ok++;x.classList.add(g?'ok':'ko');
+    b.querySelectorAll('.t5b').forEach(x=>x.onclick=()=>{if(b.dataset.t5fin)return;b.dataset.t5fin=1;const g=+x.dataset.i===prep;S.n++;if(g)S.ok++;x.classList.add(g?'ok':'ko');
       b.querySelector('.t5card').innerHTML=TK.it(s).replace('<span class="t5gap">-------</span>','<span class="t5gap fill">'+TK.e(w)+'</span>');b.querySelector('.t5fb').innerHTML=(g?'<b class="t5y">Juste.</b> ':'<b class="t5n">Non.</b> ')+`Réponse : <b>${TK.e(w)}</b>.`;b.querySelector('.t5sc').textContent=S.txt()});
-    b.querySelector('.t5next').onclick=()=>{delete b.dataset.done;st=0;k=(k+1+Math.floor(Math.random()*(I.length-1)))%I.length;draw()}};draw()},
+    b.querySelector('.t5next').onclick=()=>{delete b.dataset.t5fin;st=0;k=(k+1+Math.floor(Math.random()*(I.length-1)))%I.length;draw()}};draw()},
 /* 7 — le tableau maître des connecteurs */
 t5conn(el){const rows=['Opposition','Cause','Conséquence','Condition','Ajout','Temps (pendant)'],cols=['Nom / -ing','Proposition','; … ,'],
   cells=[['*despite, in spite of*','*although, even though, while*','*however, nevertheless*'],['*because of, due to, owing to*','*because, since, as*','—'],['—','*so, so that*','*therefore, consequently*'],['*in case of, in the event of*','*if, unless, provided that*','*otherwise*'],['*in addition to, besides*','—','*moreover, furthermore*'],['*during, throughout*','*while, when, as*','*meanwhile*']];
@@ -2269,11 +2269,11 @@ t5carnet(el){const K='carnet-t5err';const L=()=>{try{return JSON.parse(localStor
   const draw=()=>{const A=L(),cnt=F.map((_,i)=>A.filter(r=>+r.f===i).length);
     b.innerHTML=`<div class="t5qs">${F.map((f,i)=>`<span class="t5qq${cnt[i]>=3?' warn':cnt[i]?' on':''}">${f} : ${cnt[i]}</span>`).join('')}</div>
 ${cnt.some(c=>c>=3)?`<p class="t5fb"><b class="t5n">Règle de relecture :</b> ${F.filter((_,i)=>cnt[i]>=3).join(', ')} ${cnt.filter(c=>c>=3).length>1?'reviennent':'revient'} 3 fois ou plus. Retourne à la section et refais-en les exemples.</p>`:''}
-<div class="scroll"><table class="t5tab t5err"><tr><th>Date</th><th>Source et n°</th><th>Famille</th><th>Ma réponse</th><th>Bonne réponse</th><th>La règle en une phrase</th><th></th></tr>${A.map((r,i)=>`<tr data-r="${i}"><td contenteditable data-k="d">${TK.e(r.d)}</td><td contenteditable data-k="s">${TK.e(r.s)}</td><td><select data-k="f">${F.map((f,j)=>`<option value="${j}"${+r.f===j?' selected':''}>${f}</option>`).join('')}</select></td><td contenteditable data-k="m">${TK.e(r.m)}</td><td contenteditable data-k="g">${TK.e(r.g)}</td><td contenteditable data-k="r">${TK.e(r.r)}</td><td><button class="linkbtn" data-del="${i}">✕</button></td></tr>`).join('')||'<tr><td colspan="7" class="t5hint">Aucune erreur notée pour l’instant.</td></tr>'}</table></div>
+<div class="scroll"><table class="t5tab t5err"><tr><th>Date</th><th>Source et n°</th><th>Famille</th><th>Ma réponse</th><th>Bonne réponse</th><th>La règle en une phrase</th><th></th></tr>${A.map((r,i)=>`<tr data-r="${i}"><td contenteditable data-k="d">${TK.e(r.d)}</td><td contenteditable data-k="s">${TK.e(r.s)}</td><td><select data-k="f">${F.map((f,j)=>`<option value="${j}"${+r.f===j?' selected':''}>${f}</option>`).join('')}</select></td><td contenteditable data-k="m">${TK.e(r.m)}</td><td contenteditable data-k="g">${TK.e(r.g)}</td><td contenteditable data-k="r">${TK.e(r.r)}</td><td><button class="linkbtn" data-t5del="${i}">✕</button></td></tr>`).join('')||'<tr><td colspan="7" class="t5hint">Aucune erreur notée pour l’instant.</td></tr>'}</table></div>
 <div class="t5row"><button class="btn pri t5add">+ Ajouter une ligne</button><button class="btn t5imp">Importer les erreurs des QCM de cette page</button><span class="t5sc"></span></div>`;
     b.querySelectorAll('[contenteditable]').forEach(c=>c.onblur=()=>{const A=L(),i=+c.closest('tr').dataset.r;A[i][c.dataset.k]=c.textContent.trim();W(A)});
     b.querySelectorAll('select[data-k]').forEach(c=>c.onchange=()=>{const A=L(),i=+c.closest('tr').dataset.r;A[i].f=+c.value;W(A);draw()});
-    b.querySelectorAll('[data-del]').forEach(c=>c.onclick=()=>{const A=L();A.splice(+c.dataset.del,1);W(A);draw()});
+    b.querySelectorAll('[data-t5del]').forEach(c=>c.onclick=()=>{const A=L();A.splice(+c.dataset.t5del,1);W(A);draw()});
     b.querySelector('.t5add').onclick=()=>{const A=L();A.push({d:new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}),s:'',f:0,m:'',g:'',r:''});W(A);draw()};
     b.querySelector('.t5imp').onclick=()=>{const art=el.closest('article')||document,A=L();let n=0;
       art.querySelectorAll('.qcq[data-ok="0"]').forEach(q=>{const box=q.closest('.qcmb'),t=(box.querySelector('.qcm-h')||{}).firstChild,tt=t?t.textContent.trim():'QCM',num=(q.querySelector('.qct b')||{}).textContent||'',src=tt.replace(/\s+\d+ questions.*/,'')+', n° '+num.replace('.','');
