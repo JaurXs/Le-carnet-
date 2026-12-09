@@ -12,6 +12,11 @@ Les équations, les théorèmes et les exercices cités viennent de ton cours (c
 
 ## 1. L'idée mère : une EDP est un bilan
 
+:::box
+**Où on va** · *transition ajoutée par Claude*
+Avant de lire les termes un par un, il faut l'idée qui les relie tous : une EDP est un **bilan** sur un petit volume. Tout le reste du document (flux, divergence, conditions au bord, énergie) est une façon de remplir ce bilan.
+:::
+
 Presque toutes les équations du cours disent la même chose : **dans n'importe quel petit volume, ce qui s'accumule = ce qui entre − ce qui sort + ce qui est produit.** On l'appelle une *loi de conservation*. La quantité \(u\) peut être une température, une concentration, une densité de population, une pression.
 
 Écrivons-le sur un volume \(V\) quelconque, avec \(q\) le *flux* (la quantité qui traverse une surface par unité d'aire et de temps, vecteur pointant dans le sens où elle s'écoule) et \(f\) la production par unité de volume :
@@ -30,9 +35,16 @@ La loi physique, c'est le **bilan intégral** sur tout volume. L'équation ponct
 C'est pour ça que la formulation variationnelle, qui est elle aussi une égalité d'intégrales, est **plus proche** de la physique que l'équation classique, et pas l'inverse. C'est l'une des six raisons de l'affaiblissement, toutes détaillées à la section 2.
 :::
 
+[[sim:spbilan]]
+
 La loi de flux \(q\), qui dit comment la quantité s'écoule, viendra à la section 5. D'abord, trois sections sur la question de fond : pourquoi on affaiblit, pourquoi \(H^1\), et comment on prouve l'existence.
 
 ## 2. Pourquoi affaiblir l'équation : toutes les raisons
+
+:::box
+**Où on va** · *transition ajoutée par Claude*
+La section 1 a montré que la loi physique est un bilan **intégral**. Ici, on en tire la conséquence : pourquoi le cours remplace l'équation ponctuelle par une formulation faible, et pourquoi on ne perd rien en le faisant. Les sections 3 et 4 détailleront les deux raisons mathématiques (l'espace, puis la preuve d'existence).
+:::
 
 On remplace « \(-\Delta u = f\) en tout point » par « \(\int \nabla u\cdot\nabla v = \int f v\) pour toute fonction test \(v\) ». Pourquoi se compliquer la vie ? Il y a six raisons, de natures différentes : deux viennent des données, une des mathématiques, une de la physique, deux du calcul.
 
@@ -44,15 +56,27 @@ On entend parfois : « la formulation classique fabrique une solution trop régu
 
 **Raison 1 · Les données sont irrégulières, donc la solution classique n'existe pas.** Une charge ponctuelle (un Dirac), une source qui saute (deux zones chauffées différemment), un coefficient \(k\) discontinu (deux matériaux collés), un domaine à coins : dans tous ces cas, aucune fonction \(C^2\) ne vérifie l'équation. La régularité de \(u\) est plafonnée par celle des données : deux dérivées de plus que \(f\), jamais plus (régularité elliptique). Exemple : la corde tirée par un doigt prend une forme de tente (section 12). Elle existe, mais pas au sens classique.
 
+[[sim:spr1]]
+
 **Raison 2 · Pour démontrer l'existence, il faut un espace complet.** C'est la raison mathématique principale, développée aux sections 3 et 4. La seule méthode générale pour prouver qu'une solution existe consiste à fabriquer une suite de candidats de plus en plus proches (par exemple en faisant descendre l'énergie), puis à passer à la limite. Ce passage à la limite exige que l'espace soit **complet** pour la norme qui mesure la proximité, ici la norme d'énergie \(\big(\int|\nabla v|^2\big)^{1/2}\). Or l'espace \(C^2\) n'est **pas complet** pour cette norme : une suite de fonctions lisses peut converger en énergie vers une fonction à coin (schéma ci-dessous). \(H^1\) est exactement cet espace complété. Sans lui, Lax–Milgram n'a pas de prise.
+
+[[sim:spr2]]
 
 **Raison 3 · La physique est déjà « faible ».** La loi physique est un **bilan intégral** sur tout volume (section 1), ou un **principe variationnel** : minimum de l'énergie potentielle, principe des travaux virtuels en mécanique. L'équation ponctuelle n'en est qu'une conséquence, quand tout est assez lisse. La formulation variationnelle est donc **plus proche** de la physique que l'équation classique. D'ailleurs « \(\int \nabla u \cdot \nabla v = \int f v\) pour tout \(v\) » se lit en mécanique : *le travail des efforts intérieurs égale le travail des charges, pour tout déplacement virtuel \(v\)*.
 
+[[sim:spr3]]
+
 **Raison 4 · On partage les dérivées.** L'équation d'ordre \(2m\) impose \(2m\) dérivées à \(u\). La forme faible n'en impose que \(m\) à \(u\) et \(m\) à \(v\) (une chacun pour Poisson, deux chacun pour le bilaplacien). Moins d'exigence sur \(u\), donc un espace plus grand, donc plus de chances d'y trouver une solution.
+
+[[sim:spr4]]
 
 **Raison 5 · Les conditions naturelles et les interfaces viennent gratuitement.** Les conditions de Neumann et de Robin entrent dans la formulation sans qu'on les impose dans l'espace. Les conditions de transmission entre deux matériaux (continuité du flux) sont contenues automatiquement dans \(\int k\nabla u\cdot\nabla v\) (section 12). En formulation classique, il faudrait les écrire une par une.
 
+[[sim:spr5]]
+
 **Raison 6 · Le calcul numérique en a besoin.** Les éléments finis utilisent des fonctions affines par morceaux, qui ont des coins : elles n'ont pas de dérivée seconde. Elles n'ont aucun sens dans l'équation classique, mais elles sont parfaitement admissibles dans la forme faible, qui ne demande qu'une dérivée. La méthode de Galerkin, c'est **la même** formulation variationnelle, posée sur un sous-espace de dimension finie.
+
+[[sim:spr6]]
 
 :::box
 **L'idée à retenir · on ne perd rien**
@@ -63,6 +87,11 @@ Affaiblir **élargit** la notion de solution, sans rien jeter. Si une solution c
 [[sim:sptrou]]
 
 ## 3. Pourquoi \(H^1\) : l'espace est dicté par l'énergie
+
+:::box
+**Où on va** · *transition ajoutée par Claude*
+La section 2 a dit qu'il faut un espace **complet** pour démontrer l'existence. Reste à savoir lequel. Ici, on montre que l'énergie de l'équation choisit l'espace à notre place, et pourquoi \(L^2\), \(C^2\) ou \(H^2\) échouent là où \(H^1\) réussit.
+:::
 
 C'est la question qui débloque tout : *qu'est-ce qui fait que c'est \(H^1\), et pas \(L^2\), \(C^1\) ou \(H^2\) ?* Réponse courte : **\(H^1\) est l'ensemble des fonctions d'énergie finie, et c'est le seul espace où l'énergie est à la fois contrôlée et complète.**
 
@@ -88,6 +117,11 @@ C'est la question qui débloque tout : *qu'est-ce qui fait que c'est \(H^1\), et
 [[sim:spnormes]]
 
 ## 4. Comment on démontre l'existence : Lax–Milgram vu de l'intérieur
+
+:::box
+**Où on va** · *transition ajoutée par Claude*
+On a l'espace (\(H^1\), section 3). On ouvre maintenant la boîte noire Lax–Milgram : en suivant la preuve étape par étape, on voit où servent la coercivité, la continuité et la complétude. C'est ce qui permet de savoir quelle hypothèse vérifier, et pourquoi, dans un exo.
+:::
 
 Lax–Milgram est souvent utilisé comme une boîte noire. Dans le cas **symétrique** (le cas de Poisson, de la diffusion, de l'élasticité), sa preuve tient en six étapes, et chacune utilise une hypothèse précise. C'est en la suivant qu'on voit pourquoi chaque hypothèse est là.
 
@@ -131,6 +165,11 @@ Mêmes ingrédients, mêmes rôles : la coercivité empêche les directions « g
 
 ## 5. Le gradient et la loi de flux : \(q = -k\nabla u\)
 
+:::box
+**Où on va** · *transition ajoutée par Claude*
+Fin des questions de fond. On commence la lecture terme par terme. Le bilan de la section 1 contenait un flux \(q\) qu'on n'avait pas encore dit comment calculer : c'est la loi de flux, et elle fait apparaître le premier ingrédient, le gradient.
+:::
+
 **Le gradient \(\nabla u\)** est un vecteur qui pointe dans la direction où \(u\) augmente le plus vite, et dont la longueur est la pente dans cette direction. Sur une carte de température, il pointe vers le chaud.
 
 **La loi de flux.** Dans les phénomènes diffusifs, la quantité s'écoule *du haut vers le bas*, d'autant plus vite que la pente est forte :
@@ -149,7 +188,22 @@ Si le matériau conduit mieux dans une direction que dans une autre (le bois, le
 En injectant \(q = -k\nabla u\) dans le bilan stationnaire, on obtient \(-\operatorname{div}(k\nabla u) = f\). Le bloc \(w = k\nabla u\) est **le flux lui-même** (au signe près) : c'est pour cela qu'on ne le développe jamais. Physiquement, c'est le flux qui est continu à travers une interface entre deux matériaux, pas \(\nabla u\) (voir section 12). L'IPP avec \(w\) en bloc respecte exactement cette réalité.
 :::
 
+:::box
+**À retenir** · *l'essentiel de cette partie, repris de ton document*
+- La loi de flux \(q = -k\nabla u\) : le flux descend la pente, du chaud vers le froid ; \(k > 0\) mesure la facilité de passage.
+- Même loi, quatre noms : Fourier, Fick, Darcy, Ohm.
+- Matériau anisotrope : \(k\) devient une matrice \(K\), le flux n'est plus parallèle au gradient ; l'ellipticité dit que le flux va toujours vers le froid.
+- Le bloc \(k\nabla u\) est le flux lui-même : on ne le développe jamais.
+:::
+
+[[sim:spgrad]]
+
 ## 6. La divergence : ce qui sort d'un petit volume
+
+:::box
+**Où on va** · *transition ajoutée par Claude*
+Le flux \(q\) est connu (section 5). Dans le bilan, il apparaît sous la forme \(\operatorname{div} q\). Cette section dit ce que mesure la divergence, ce qui donne la lecture mot à mot de \(-\operatorname{div}(k\nabla u) = f\).
+:::
 
 \(\operatorname{div} q(x)\) est le **débit sortant par unité de volume** autour de \(x\) : on prend une petite boule autour de \(x\), on compte ce qui en sort par seconde, on divise par son volume.
 
@@ -159,7 +213,21 @@ En injectant \(q = -k\nabla u\) dans le bilan stationnaire, on obtient \(-\opera
 
 Lu ainsi, \(-\operatorname{div}(k\nabla u) = f\) se traduit mot à mot : **ce qui sort de chaque petit volume par diffusion est exactement ce qui y est produit**. C'est un équilibre (régime permanent).
 
+:::box
+**À retenir** · *l'essentiel de cette partie, repris de ton document*
+- \(\operatorname{div} q\) = débit sortant par unité de volume.
+- \(> 0\) : source ; \(< 0\) : puits ; \(= 0\) : rien ne s'accumule.
+- \(-\operatorname{div}(k\nabla u) = f\) : ce qui sort de chaque petit volume par diffusion est exactement ce qui y est produit (régime permanent).
+:::
+
+[[sim:spdiv]]
+
 ## 7. Le laplacien : la différence avec la moyenne des voisins
+
+:::box
+**Où on va** · *transition ajoutée par Claude*
+En combinant gradient (section 5) et divergence (section 6) avec \(k\) constant, on obtient le laplacien. Il a une lecture très concrète, qui explique d'un coup le principe du maximum et l'effet de lissage de la chaleur (section 10).
+:::
 
 Quand \(k\) est constant, \(-\operatorname{div}(k\nabla u) = -k\,\Delta u\). Le laplacien a une lecture remarquablement concrète :
 
@@ -183,7 +251,14 @@ Avec une source \(f \ge 0\) : \(-\Delta u = f \ge 0\) dit que \(u\) est partout 
 
 **Dans l'équation de la chaleur**, \(\partial_t u = \nu\,\Delta u\) se lit : **un point plus froid que ses voisins se réchauffe, un point plus chaud se refroidit**, à une vitesse proportionnelle à l'écart. Les creux se remplissent, les bosses s'aplatissent. C'est la raison profonde pour laquelle la chaleur *lisse* tout (section 10).
 
+[[sim:splap]]
+
 ## 8. Le terme d'ordre zéro \(cu\) : réaction, perte, rappel
+
+:::box
+**Où on va** · *transition ajoutée par Claude*
+La diffusion (sections 5 à 7) échange entre voisins. Le terme suivant de l'équation générale agit **sans voisins**, sur place. C'est lui qui, dans les exos, rend la coercivité gratuite.
+:::
 
 Le terme \(cu\) (sans dérivée) est une **production ou une perte proportionnelle à \(u\) lui-même**, sur place, sans échange avec les voisins.
 
@@ -198,7 +273,21 @@ Mathématiquement, \(c \ge c_0 > 0\) ajoute \(c_0\|v\|_{L^2}^2\) à \(a(v,v)\) :
 Physiquement : la perte \(cu\) **ancre la solution**. Même si aucun bord n'impose de valeur, l'équilibre est unique, car tout excédent de \(u\) est détruit sur place. C'est pourquoi \(-u'' + u = f\) avec Neumann pur a une solution unique, alors que \(-u'' = f\) avec Neumann pur n'en a pas (section 11).
 :::
 
+:::box
+**À retenir** · *l'essentiel de cette partie, repris de ton document*
+- \(cu\) : production ou perte proportionnelle à \(u\), sur place, sans échange avec les voisins.
+- \(c > 0\) : perte (plaque qui refroidit par ses faces, désintégration, sol élastique) ; \(c < 0\) : production auto-entretenue, instable si trop négatif.
+- \(c \ge c_0 > 0\) ajoute \(c_0\|v\|_{L^2}^2\) à \(a(v,v)\) : coercivité sans Poincaré, solution unique même en Neumann pur.
+:::
+
+[[sim:spreac]]
+
 ## 9. L'advection \(b\cdot\nabla u\) : être emporté par un courant
+
+:::box
+**Où on va** · *transition ajoutée par Claude*
+Après la diffusion (ordre 2) et la réaction (ordre 0), le terme d'ordre 1 : le transport par un courant. C'est le seul qui brise la symétrie de \(a\), d'où l'encadré « et quand \(a\) n'est pas symétrique ? » de la section 4.
+:::
 
 Le terme \(b\cdot\nabla u\) décrit une quantité **transportée par un écoulement** de vitesse \(b(x)\) : de la fumée dans le vent, un polluant dans une rivière, de la chaleur dans un fluide qui circule.
 
@@ -218,13 +307,22 @@ En revanche, le transport **brise la symétrie** : aller dans le sens du courant
 
 **Qui gagne, la diffusion ou le transport ?** On compare \(|b|\,L\) (transport sur une longueur \(L\)) à \(k\) (diffusion) : c'est le **nombre de Péclet** \(\mathrm{Pe} = |b|L/k\) *(ajout, hors programme)*. Si \(\mathrm{Pe} \ll 1\), la diffusion domine et la solution est lisse. Si \(\mathrm{Pe} \gg 1\), le transport domine : la solution présente des **couches limites**, des zones très minces où elle varie brutalement, que les éléments finis P1 standards rendent mal (oscillations parasites).
 
+[[sim:spadv]]
+
 **L'exemple \(-u'' + 2u' + u = f\).** Le terme \(2u'\) est un courant constant vers la droite. Sans condition de bord qui l'encadre (Neumann pur), le courant peut « emporter » de l'énergie par les bords : c'est pourquoi \(2\int v'v = v(1)^2 - v(0)^2\) n'a plus de signe et que la coercivité directe échoue. Le poids \(e^{-2x}\) compense exactement ce déséquilibre et rend la forme symétrique.
 
 ## 10. Le temps \(\partial_t u\) : stocker, et lisser
 
+:::box
+**Où on va** · *transition ajoutée par Claude*
+Les sections 5 à 9 lisaient des équations stationnaires (l'état d'équilibre). On ajoute maintenant le temps : ce qui relie les chapitres 2–3 (l'équilibre) au chapitre 4 (l'évolution), et qui explique physiquement la CFL.
+:::
+
 Dans \(\partial_t u - \nu\Delta u = f\), le terme \(\partial_t u\) est le **stockage** : ce qui ne sort pas et n'est pas détruit s'accumule et fait varier \(u\). Quand plus rien ne varie (régime permanent), \(\partial_t u = 0\) et on retombe sur l'équation elliptique \(-\nu\Delta u = f\) : les chapitres 2–3 étudient **l'état final** des phénomènes que le chapitre 4 fait évoluer.
 
 **La chaleur lisse instantanément.** Même partant d'une température initiale très irrégulière (un saut), la solution de l'équation de la chaleur est infiniment régulière dès \(t > 0\) : les bosses s'aplatissent (section 7). C'est l'inverse de l'elliptique, où une donnée irrégulière laisse une trace permanente. Le phénomène est **irréversible** : on ne peut pas remonter le temps (l'équation de la chaleur « à l'envers » est mal posée).
+
+[[sim:spsmooth]]
 
 :::box
 **L'idée à retenir · la CFL, vue physiquement**
@@ -241,6 +339,11 @@ En un temps \(\Delta t\), la chaleur diffuse sur une distance de l'ordre de \(\s
 **Ondes contre diffusion** *(culture)*. Avec \(\partial_{tt} u\) au lieu de \(\partial_t u\), on obtient l'équation des ondes \(\partial_{tt} u = c^2\Delta u\) : le laplacien n'est plus une force de lissage mais une **force de rappel** (une corde tirée vers la moyenne de ses voisins), avec de l'inertie. Résultat : la perturbation se propage à vitesse finie sans s'amortir, au lieu de s'étaler.
 
 ## 11. Les conditions au bord : comment le domaine parle à l'extérieur
+
+:::box
+**Où on va** · *transition ajoutée par Claude*
+Tous les termes de l'intérieur sont lus. Reste ce qui se passe au **bord** : c'est là que se décident l'espace (conditions essentielles), le second membre (conditions naturelles), et parfois l'existence ou l'unicité (Neumann pur).
+:::
 
 Avec la convention \(q = -k\nabla u\), le flux qui **sort** par le bord vaut \(q\cdot n = -k\,\partial_n u\).
 
@@ -272,7 +375,14 @@ En mécanique (Abaqus) : un encastrement est essentiel, une pression appliquée 
 
 Le terme \(+cu\) de la section 8 supprime ces deux problèmes : la perte sur place absorbe l'excédent et fixe le niveau.
 
+[[sim:spneumann]]
+
 ## 12. Interfaces et irrégularités : quand les données font des coins
+
+:::box
+**Où on va** · *transition ajoutée par Claude*
+La section 2 disait que les données irrégulières empêchent la solution classique d'exister. Ici, deux exemples concrets : une charge ponctuelle et une interface entre deux matériaux. On y voit aussi la raison 5 de l'affaiblissement en action.
+:::
 
 **La corde tirée par un doigt.** Une corde tendue (tension \(T\)) fixée à ses deux bouts, soumise à une charge \(f\) : sa flèche vérifie \(-T\,u'' = f\), \(u(0) = u(1) = 0\). Si on tire en un seul point avec le doigt, \(f\) est un Dirac et la corde prend une **forme de tente**, avec un coin sous le doigt. C'est l'exemple de la régularité elliptique : \(u \in H^1\) mais \(u \notin H^2\). La solution « classique » n'existe pas, la corde existe pourtant.
 
@@ -283,7 +393,21 @@ Le terme \(+cu\) de la section 8 supprime ces deux problèmes : la perte sur pla
 
 Donc \(k_1 u'(x_0^-) = k_2 u'(x_0^+)\) : si \(k_1 \ne k_2\), **la pente \(u'\) saute**, et \(u\) a un coin. Ces conditions de transmission n'ont pas à être écrites dans la formulation variationnelle : elles y sont **automatiquement contenues**, parce que \(\int k u' v'\) ne demande qu'une dérivée et que le bloc \(k u'\) est traité d'un seul tenant. C'est un des grands avantages pratiques de la forme faible.
 
+:::box
+**À retenir** · *l'essentiel de cette partie, repris de ton document*
+- Une charge ponctuelle donne une solution en tente : \(u \in H^1\) mais \(u \notin H^2\). La solution classique n'existe pas, la corde existe.
+- Deux matériaux collés : \(u\) continue et flux \(k u'\) continu, donc la pente saute si \(k_1 \ne k_2\) (coin en \(x_0\)).
+- Ces conditions de transmission sont automatiquement contenues dans la forme faible \(\int k u' v'\).
+:::
+
+[[sim:spinterf]]
+
 ## 13. L'énergie : ce que \(a(u,u)\) mesure vraiment
+
+:::box
+**Où on va** · *transition ajoutée par Claude*
+Chaque terme a été lu dans l'équation. On les relit maintenant dans l'**énergie** \(J\) de la section 4 : ce que coûte \(a(v,v)\), ce que rapporte \(b(v)\), et pourquoi un mode rigide détruit la coercivité.
+:::
 
 Dans le cas symétrique, la solution de la FV minimise l'**énergie** (c'est le cœur de la preuve d'existence de la section 4)
 
@@ -304,7 +428,14 @@ La nature choisit l'équilibre qui réalise le meilleur compromis : se déformer
 **Le contre-exemple \(v = 1\)** de la question de cours, c'est ce mode rigide. En élasticité, une pièce qui n'est pas assez bridée peut translater ou tourner sans se déformer : sa matrice de rigidité est **singulière**. Abaqus le signale par des messages de « numerical singularity » ou de pivots nuls : c'est la non-coercivité, en direct sur ton écran.
 :::
 
+[[sim:spenergie]]
+
 ## 14. Le bilaplacien : la flexion des poutres et des plaques
+
+:::box
+**Où on va** · *transition ajoutée par Claude*
+Jusqu'ici, tout était d'ordre 2. Le bilaplacien du sujet blanc est d'ordre 4 : la même logique s'applique (énergie, essentiel / naturel), avec un sens physique pour chaque dérivée.
+:::
 
 \(\Delta^2 u = f\) (en 1D, \(EI\,u'''' = f\)) est l'équation d'une **plaque** ou d'une **poutre** en flexion *(complément de mécanique, hors poly)*. Chaque dérivée a un sens :
 
@@ -322,7 +453,22 @@ La nature choisit l'équilibre qui réalise le meilleur compromis : se déformer
 - **L'énergie** \(\int|\Delta u|^2\) (en 1D \(\int (u'')^2\)) est l'énergie de flexion : elle pénalise la **courbure**, pas la pente.
 - **Une charge ponctuelle** fait sauter l'effort tranchant \(u'''\) sous la charge ; \(u''\) a un coin, mais la poutre elle-même reste \(C^2\), visuellement lisse. Le gain de régularité est de **quatre** dérivées à l'ordre 4.
 
+:::box
+**À retenir** · *l'essentiel de cette partie, repris de ton document*
+- \(u\) flèche, \(u'\) rotation, \(EI\,u''\) moment, \(EI\,u'''\) effort tranchant, \(EI\,u''''\) charge.
+- Ordre 4 : deux conditions par bord. Déplacements et rotations = essentiels (encastrement : \(H^2_0\)) ; efforts = naturels.
+- L'énergie de flexion \(\int (u'')^2\) pénalise la courbure, pas la pente.
+- Une charge ponctuelle fait sauter \(u'''\) ; la poutre reste \(C^2\).
+:::
+
+[[sim:spbeam]]
+
 ## 15. La grille de lecture
+
+:::box
+**Où on va** · *transition ajoutée par Claude*
+Toutes les pièces sont en place. On les range dans une grille unique, à remplir devant n'importe quelle équation inconnue, avant de calculer.
+:::
 
 Devant une équation inconnue, on la découpe terme par terme et on remplit ce tableau.
 
@@ -337,7 +483,14 @@ Devant une équation inconnue, on la découpe terme par terme et on remplit ce t
 
 Et trois questions à se poser en fin de lecture : **l'équilibre est-il unique ?** (un mode rigide traîne-t-il ?) **Existe-t-il ?** (le bilan global est-il compatible ?) **Quelle régularité attendre ?** (données lisses ou non, coins, interfaces).
 
+[[sim:spgrille]]
+
 ## 16. Trois équations venues d'ailleurs
+
+:::box
+**Où on va** · *transition ajoutée par Claude*
+Pour vérifier que la grille marche hors du cours, on l'applique à trois équations venues de la finance, de l'écologie et du génie civil.
+:::
 
 *Exemples hors programme, choisis pour montrer que la même grille lit des domaines très différents.*
 
@@ -352,6 +505,8 @@ Lecture : \(\tfrac12\sigma^2 S^2\partial_{SS}V\) est une **diffusion** (la volat
 \[ \partial_t u = D\,\Delta u + r\,u\Big(1 - \frac{u}{K}\Big). \]
 
 Lecture : \(D\Delta u\) est la **dispersion** des individus ; \(ru(1 - u/K)\) est une **réaction non linéaire** : croissance (\(c < 0\) au sens de la section 8) quand la population est faible, freinage quand elle approche la capacité du milieu \(K\). Résultat célèbre : une invasion progresse comme un front qui avance à vitesse constante \(2\sqrt{rD}\). C'est un modèle de base pour la dynamique des populations sous contrainte d'habitat.
+
+[[sim:spfisher]]
 
 **L'équation de la poutre sur sol élastique (génie civil).** Une fondation filante posée sur le sol :
 
