@@ -961,7 +961,12 @@ lk(el){dhead(el,'Inductance cinétique : mesurer λ avec un résonateur','Gorter
   c.oninput=draw;new ResizeObserver(draw).observe(cv);draw()}
 });
 
-function mountDsims(root){root.querySelectorAll('.dsim[data-sim]').forEach(el=>{const f=DSIM[el.dataset.sim];if(f&&!el.dataset.on){el.dataset.on=1;try{f(el)}catch(e){el.textContent=''}}})}
+function mountOne(el){const f=DSIM[el.dataset.sim];if(f&&!el.dataset.on){el.dataset.on=1;el.style.minHeight='';try{f(el)}catch(e){el.textContent=''}}}
+let DSIM_IO=null;
+function mountDsims(root){const els=root.querySelectorAll('.dsim[data-sim]');
+  if(!('IntersectionObserver' in window)){els.forEach(mountOne);return}
+  if(!DSIM_IO)DSIM_IO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){DSIM_IO.unobserve(e.target);mountOne(e.target)}}),{rootMargin:'900px 0px'});
+  els.forEach(el=>{if(!el.dataset.on){if(!el.style.minHeight)el.style.minHeight='480px';DSIM_IO.observe(el)}})}
 
 /* ===== EDP (Sobolev, ch. 2, ch. 3) : schémas interactifs ===== */
 const EK={
@@ -972,7 +977,7 @@ const EK={
   mk(el,title,sub,ctl,h,draw,opt={}){dhead(el,title,sub);const c=dctl(el,ctl+'<p class="dmeta"></p>');const can=h?dcanvas(el,h):null;const st=opt.st||{};
     const go=()=>{const v={};c.querySelectorAll('input[data-k]').forEach(i=>{v[i.dataset.k]=+i.value;const b=i.parentNode.querySelector('b');if(b)b.textContent=(opt.lab&&opt.lab[i.dataset.k])?opt.lab[i.dataset.k](+i.value):(+i.value).toString()});
       c.querySelectorAll('.seg[data-g]').forEach(g=>{const o=g.querySelector('.on');v[g.dataset.g]=o?+o.dataset.v:0});
-      try{draw({v,F:can?can.fit():null,meta:c.querySelector('.dmeta'),c,st,el})}catch(e){c.querySelector('.dmeta').textContent='('+e.message+')'}};
+      const FF=can?can.fit():null;if(can&&!(FF.w>20&&FF.h>20))return;try{draw({v,F:FF,meta:c.querySelector('.dmeta'),c,st,el})}catch(e){c.querySelector('.dmeta').textContent='('+e.message+')'}};
     c.addEventListener('click',e=>{const b=e.target.closest('.seg[data-g] button');if(b){b.parentNode.querySelectorAll('button').forEach(z=>z.classList.toggle('on',z===b));go();return}
       const bb=e.target.closest('[data-b]');if(bb&&opt.btn){opt.btn(bb.dataset.b,st);go()}});
     c.oninput=go;if(can)new ResizeObserver(go).observe(can.c);go();
