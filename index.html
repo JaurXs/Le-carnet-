@@ -2456,17 +2456,21 @@ spr1(el){EK.mk(el,'Raison 1 · Une donnée irrégulière, et la solution classiq
    `k saute en a : le flux k u′ est continu, donc u′ <b>saute</b> (u a un coin). (k u′)′ a un sens, mais pas u″ : aucune solution C².`][v.s]+` La régularité de u est plafonnée par celle des données.`})},
 /* Raison 2 — il faut un espace complet */
 spr2(el){EK.mk(el,'Raison 2 · Une suite qui se resserre… et dont la limite manque','Une suite de Cauchy : ses termes se rapprochent les uns des autres. Dans un espace « troué », sa limite n’existe pas dans l’espace. Comparer avec les nombres aide à le voir.',
-  EK.SEG('m',['nombres : fractions → √2','fonctions : lisses → tente'])+EK.S('nombre de termes n','n',1,10,1,3),230,({v,F,meta})=>{
+  EK.SEG('m',['nombres : fractions → √2','fonctions : lisses → tente','fractions → 1 (la limite est là)'])+EK.S('nombre de termes n','n',1,10,1,3),230,({v,F,meta})=>{
   const n=v.n;
   if(v.m===0){const T=[];let p=1,q=1;for(let i=0;i<n;i++){T.push([p,q]);[p,q]=[p+2*q,p+q]}
     dplot(F,{xr:[.95,1.6],yr:[0,1],xl:'la droite des nombres, entre 0,95 et 1,6',vlines:[[Math.SQRT2,DCOL.red]],pts:T.map(([p,q],i)=>[p/q,.25+.5*(i%2),i===n-1?DCOL.green:DCOL.bone])});
     const [p1,q1]=T[n-1],g=n>1?Math.abs(p1/q1-T[n-2][0]/T[n-2][1]):NaN;
     meta.innerHTML=`Terme ${n} : <b>${p1}/${q1} = ${(p1/q1).toFixed(8)}</b>. Écart avec le terme précédent : <b>${n>1?EK.fmt(g,3):'—'}</b>. Les fractions se resserrent autour de √2 (trait vertical), mais <b>√2 n'est pas une fraction</b> : dans l'ensemble des fractions, la suite n'a pas de limite. Les nombres réels « bouchent ce trou ». H¹ fait la même chose pour les fonctions.`}
+  else if(v.m===2){const T=[];for(let i=1;i<=n;i++)T.push([2**i-1,2**i]);
+    dplot(F,{xr:[.45,1.05],yr:[0,1],xl:'la droite des nombres, entre 0,45 et 1,05',vlines:[[1,DCOL.green]],pts:T.map(([p,q],i)=>[p/q,.25+.5*(i%2),i===n-1?DCOL.green:DCOL.bone])});
+    const [p1,q1]=T[n-1];
+    meta.innerHTML=`Terme ${n} : <b>${p1}/${q1}</b>. La suite 1/2, 3/4, 7/8… se resserre aussi, et sa limite 1 <b>est</b> une fraction : ici on peut montrer directement qu'elle converge, sans invoquer la complétude. La complétude ne sert que quand on ne sait <b>rien d'autre</b> de la suite que « elle est de Cauchy » : c'est le cas de la suite minimisante de la section 4, dont on ne connaît que l'énergie.`}
   else{const g=d=>x=>Math.sqrt(.25+d*d)-Math.sqrt((x-.5)**2+d*d),dl=k=>.25/k,T=x=>.5-Math.abs(x-.5);
     const curves=[{f:T,col:DCOL.red,dash:1}];for(let k=1;k<=n;k++)curves.push({f:g(dl(k)),col:k===n?DCOL.green:DCOL.dim});
     dplot(F,{xr:[0,1],yr:[0,.55],xl:'u₁, …, uₙ (toutes lisses) et la tente (pointillés)',curves});
     const e=k=>{let s=0;const N=2000;for(let i=0;i<N;i++){const x=(i+.5)/N,d1=-(x-.5)/Math.sqrt((x-.5)**2+dl(k)**2),d2=k>1?-(x-.5)/Math.sqrt((x-.5)**2+dl(k-1)**2):0;s+=(d1-d2)**2/N}return Math.sqrt(s)};
-    meta.innerHTML=`Écart d'énergie entre uₙ et uₙ₋₁ : <b>${n>1?EK.fmt(e(n),3):'—'}</b>, de plus en plus petit : la suite est de Cauchy. Chaque uₙ est infiniment dérivable, mais la limite est la <b>tente</b>, qui a un coin : elle n'est pas dans C². C² muni de l'énergie a un trou ; <b>H¹ le bouche</b>, et c'est là que la preuve d'existence peut passer à la limite.`}})},
+    meta.innerHTML=`Écart d'énergie entre uₙ et uₙ₋₁ : <b>${n>1?EK.fmt(e(n),3):'—'}</b>, de plus en plus petit : la suite est de Cauchy. Chaque uₙ est infiniment dérivable, mais la limite est la <b>tente</b>, qui a un coin : elle n'est pas dans C². C² muni de l'énergie a un trou. Comme la méthode d'énergie ne sait de la suite <b>que</b> qu'elle est de Cauchy pour l'énergie, elle a besoin d'un espace sans trou pour cette norme : <b>H¹</b>.`}})},
 /* Raison 3 — la physique est un bilan intégral */
 spr3(el){EK.mk(el,'Raison 3 · Le bilan tient sur tout morceau, même là où u″ n’existe pas','Une corde fixée aux deux bouts. Choisis un morceau [c, d]. La tension tire aux deux bouts du morceau (pentes u′(c) et u′(d)) ; la charge appuie dedans. Équilibre : u′(c) − u′(d) = charge dans [c, d].',
   EK.SEG('s',['charge ponctuelle (un doigt)','charge répartie'])+EK.S('début c','c',0,1,.01,.3)+EK.S('fin d','d',0,1,.01,.7)+EK.S('position du doigt a','a',.1,.9,.01,.5),240,({v,F,meta})=>{
@@ -3626,7 +3630,7 @@ SI('spfisher',["**La situation :** une population de densité u (rapportée à l
 /* ---------- EDP : Lire une équation — §2, une animation par raison (ajout de Claude) ---------- */
 Object.assign(SIMG,{
 spr1:{v:"La donnée (gauche), la solution u (milieu) et sa pente u′ (droite).",x:"x.",y:"gauche : f ou k ; milieu : u ; droite : u′.",c:"type de donnée ; position a du défaut.",r:"Donnée lisse : solution classique. Source qui saute, charge ponctuelle, k qui saute : u existe mais n'est pas C², donc pas de solution classique."},
-spr2:{v:"Une suite qui se resserre : des fractions vers √2, ou des fonctions lisses vers la tente.",x:"nombres : la droite des nombres ; fonctions : x.",y:"fonctions : u.",c:"nombres ou fonctions ; nombre de termes n.",r:"Une suite de Cauchy peut ne pas avoir de limite dans un espace troué (fractions, ou C² avec l'énergie). Les réels et H¹ bouchent le trou."},
+spr2:{v:"Une suite qui se resserre : des fractions vers √2, ou des fonctions lisses vers la tente.",x:"nombres : la droite des nombres ; fonctions : x.",y:"fonctions : u.",c:"type de suite ; nombre de termes n.",r:"Une suite de Cauchy peut ne pas avoir de limite dans un espace troué (fractions, ou C² avec l'énergie). Quand on ne sait rien d'autre de la suite, seul un espace complet (les réels, H¹) garantit la limite."},
 spr3:{v:"Une corde sous charge (gauche) et le bilan d'un morceau [c, d] (droite).",x:"gauche : x ; droite : les trois termes du bilan.",y:"gauche : u ; droite : forces.",c:"type de charge ; bornes c et d ; position du doigt.",r:"u′(c) − u′(d) = charge dans [c, d] pour tout morceau, même quand le doigt y est et que u″ n'existe pas."},
 spr4:{v:"Combien de dérivées pèsent sur u et sur v après k intégrations par parties.",x:"—",y:"nombre de dérivées.",c:"ordre de l'équation ; nombre k de dérivées passées à v.",r:"Le partage équilibré (m sur u, m sur v) donne le même espace Hᵐ pour u et v et une forme symétrique. Il admet la tente (Poisson) et la poutre sous charge ponctuelle (bilaplacien)."},
 spr5:{v:"La solution exacte (trait plein), la solution P1 (rouge) et la pente voulue au bout droit (pointillés).",x:"x.",y:"u.",c:"avec ou sans le terme g v(1) ; flux g ; nombre de mailles.",r:"La pente au bord tend vers g sans qu'on l'impose aux fonctions : la condition de Neumann vient du terme g v(1) de la formulation."},
@@ -3639,7 +3643,8 @@ SI('spr1',["**La situation :** une barre (ou une corde) en équilibre, −(k u�
 SI('spr2',["**Une suite de Cauchy :** une suite dont les termes finissent par être aussi proches qu'on veut les uns des autres. D'habitude elle converge. Mais si l'espace a un « trou » à l'endroit où elle va, sa limite n'est pas dans l'espace.",
 "**Les nombres :** les fractions 1/1, 3/2, 7/5, 17/12… se rapprochent de √2, qui n'est pas une fraction. Dans l'ensemble des fractions, cette suite n'a pas de limite.",
 "**Les fonctions :** des fonctions lisses de plus en plus pointues, mesurées avec l'énergie ∫|u′|², se rapprochent de la tente, qui a un coin et n'est donc pas C².",
-"**Pourquoi c'est ici :** c'est la raison 2. La preuve d'existence (section 4) fabrique une suite de Cauchy et passe à la limite : elle a besoin d'un espace sans trou, c'est-à-dire complet. C'est H¹."]);
+"**La troisième suite :** 1/2, 3/4, 7/8… tend vers 1, qui est une fraction. On le montre directement, sans complétude : la complétude n'est pas obligatoire en général.",
+"**Pourquoi c'est ici :** c'est la raison 2. La preuve d'existence (section 4) ne sait d'une suite minimisante qu'une chose : elle est de Cauchy pour l'énergie. Pour être sûr qu'elle converge, il faut alors un espace complet pour cette norme. C'est H¹."]);
 SI('spr3',["**La situation :** une corde de tension 1, fixée aux deux bouts, avec une flèche u. −u″ = f, où f est la charge.",
 "**Le bilan d'un morceau [c, d] :** aux bouts du morceau, la tension tire avec une force verticale égale à la pente (u′(c) à gauche, −u′(d) à droite). La charge appuie dans le morceau. Équilibre : u′(c) − u′(d) = ∫ f sur [c, d].",
 "**La charge ponctuelle :** un doigt en a. La corde fait une tente : en a, u″ n'existe pas.",

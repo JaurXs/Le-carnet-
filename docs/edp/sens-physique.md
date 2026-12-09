@@ -62,6 +62,14 @@ On entend parfois : « la formulation classique fabrique une solution trop régu
 
 [[sim:spr2]]
 
+:::box
+**Une nuance** · *ajout de Claude, suite à ta remarque*
+
+La complétude n'est pas **obligatoire** pour démontrer une existence : c'est une **garantie**. Si l'on sait montrer directement qu'une suite de candidats converge, et que sa limite reste dans l'espace, on n'en a pas besoin. On peut aussi avoir une formule explicite (fonction de Green), un argument de monotonie (méthode de Perron) ou de compacité (Arzelà–Ascoli). La théorie classique de Schauder construit d'ailleurs des solutions \(C^2\) quand \(f\) est höldérienne, mais dans \(C^{2,\alpha}\), qui est complet **pour sa propre norme**.
+
+Ce qui impose la complétude ici est plus précis. Dans la méthode d'énergie (section 4), la seule chose qu'on sait de la suite minimisante, c'est qu'elle est **de Cauchy pour la norme d'énergie** (étape 3). Rien d'autre ne garantit qu'elle converge. Il faut donc un espace complet **pour cette norme-là**. \(C^2\) ne l'est pas : la suite peut filer vers une tente. \(H^1\) l'est.
+:::
+
 **Raison 3 · La physique est déjà « faible ».** La loi physique est un **bilan intégral** sur tout volume (section 1), ou un **principe variationnel** : minimum de l'énergie potentielle, principe des travaux virtuels en mécanique. L'équation ponctuelle n'en est qu'une conséquence, quand tout est assez lisse. La formulation variationnelle est donc **plus proche** de la physique que l'équation classique. D'ailleurs « \(\int \nabla u \cdot \nabla v = \int f v\) pour tout \(v\) » se lit en mécanique : *le travail des efforts intérieurs égale le travail des charges, pour tout déplacement virtuel \(v\)*.
 
 [[sim:spr3]]
