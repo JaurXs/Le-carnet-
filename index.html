@@ -3244,6 +3244,92 @@ SI('taylor',["**La situation :** la méthode du développement (Taylor) qu'on vi
 "**Ordre 1 :** on remplace f par sa tangente en μ. Alors σ_Y ≈ |f′(μ)| σ_X.",
 "**Monte Carlo :** 20 000 tirages qui donnent le vrai σ_Y, pour comparer. Avec f presque linéaire ou σ petit, les deux coïncident ; si f est très courbée sur la largeur σ, la tangente se trompe."]);
 
+/* ---------- EDP : Lire une équation (sens physique, pourquoi H¹, existence) ---------- */
+Object.assign(DSIM,{
+sptrou(el){EK.mk(el,'Le trou dans C² : une suite qui s’échappe','−u″ = f_ε, u(0) = u(1) = 0, avec une charge de largeur ε centrée en a. Quand ε → 0, chaque u_ε est lisse, l’énergie reste bornée et les u_ε se rapprochent les unes des autres… mais leur limite, la tente, n’est plus dérivable. Sans H¹, cette limite n’aurait aucun espace où vivre.',
+  EK.S('largeur ε de la charge','e',.01,.3,.005,.15)+EK.S('position a','a',.2,.8,.01,.5),240,({v,F,meta})=>{
+  const e=v.e,a=v.a,fm=1/(e*Math.sqrt(Math.PI)),f=x=>Math.exp(-(((x-a)/e)**2))*fm;
+  const N=3000,h=1/N,u=EK.solve(f,N),T=x=>x<a?x*(1-a):a*(1-x),dT=x=>x<a?1-a:-a;
+  let E=0,D=0;for(let i=0;i<N;i++){const x=(i+.5)*h,du=(u((i+1)*h)-u(i*h))/h;E+=du*du*h;D+=(du-dT(x))**2*h}
+  const P=EK.panels(F,2);
+  dplot(P[0],{xr:[0,1],yr:[0,fm*1.05],xl:'charge f_ε (masse 1)',curves:[{f,col:DCOL.red,fill:1}],vlines:[[a,DCOL.dim]]});
+  dplot(P[1],{xr:[0,1],yr:[0,a*(1-a)*1.15],xl:'u_ε (plein), tente (pointillés)',curves:[{f:T,col:DCOL.dim,dash:1},{f:u,col:DCOL.bone}]});
+  meta.innerHTML=`Énergie ∫|u_ε′|² = <b>${EK.fmt(E,4)}</b> (tente : ${EK.fmt(a*(1-a),4)}) · distance d’énergie à la tente ‖u_ε′ − T′‖ = <b>${EK.fmt(Math.sqrt(D),4)}</b> · courbure max |u_ε″| = max f_ε = <b>${EK.fmt(fm,3)}</b>.<br>${e<=.03?'ε petit : énergie et distance se stabilisent, la courbure explose. La suite converge pour la norme d’énergie vers une fonction <b>qui n’est pas C¹</b> : C² (ou C¹) muni de l’énergie a un trou, H¹ le bouche.':'Diminue ε : regarde ce qui reste borné (l’énergie) et ce qui explose (la courbure).'}`})},
+spnormes(el){EK.mk(el,'L², H¹ ou H² : ce que chaque norme voit','Trois familles de fonctions, de plus en plus raides quand n grandit. Barres : taille ‖v‖, énergie ‖v′‖, courbure ‖v″‖ (normes L², coupées à 6). L’espace du problème doit voir l’énergie, ni moins (L²) ni plus (H²).',
+  EK.SEG('s',['oscillation sin(nπx)/n','tente lissée','marche lissée (saut)'])+EK.S('raideur n','n',1,60,1,5),230,({v,F,meta})=>{
+  const n=v.n,e=.3/n;let g;
+  if(v.s===0)g=x=>Math.sin(n*Math.PI*x)/n;
+  else if(v.s===1){const c=Math.sqrt(.25+e*e)-.5;g=x=>.5-Math.sqrt((x-.5)**2+e*e)+c}
+  else g=x=>.5*(1+Math.tanh((x-.5)/e));
+  const M=4000,h=1/M,G=[];for(let i=0;i<=M;i++)G.push(g(i*h));
+  let L=0,E=0,C=0;for(let i=0;i<M;i++){L+=G[i]*G[i]*h;const d=(G[i+1]-G[i])/h;E+=d*d*h;if(i>0){const s2=(G[i+1]-2*G[i]+G[i-1])/(h*h);C+=s2*s2*h}}
+  L=Math.sqrt(L);E=Math.sqrt(E);C=Math.sqrt(C);
+  let mn=0,mx=0;G.forEach(z=>{mn=Math.min(mn,z);mx=Math.max(mx,z)});const pad=(mx-mn)*.1||.1;
+  const P=EK.panels(F,2);
+  dplot(P[0],{xr:[0,1],yr:[mn-pad,mx+pad],xl:'v',zero:1,curves:[{f:g,col:DCOL.bone}]});
+  dplot(P[1],{xr:[.4,3.6],yr:[0,6],xl:'taille · énergie · courbure',bars:[[1,Math.min(L,6)],[2,Math.min(E,6)],[3,Math.min(C,6)]],bw:.6});
+  const txt=[`‖v‖ → 0 mais l’énergie reste ≈ π/√2 : <b>L² ne voit pas l’énergie</b>. Une suite peut tendre vers 0 dans L² en gardant toute son énergie : a n’est pas continue pour la norme L². L² est trop faible.`,
+    `L’énergie reste bornée, la courbure explose : la limite (la tente, réponse à une charge ponctuelle) est dans H¹ mais pas dans H². Exiger H² exclurait des solutions physiques : <b>H² est trop fort</b>.`,
+    `L’énergie explose : <b>un saut coûte une énergie infinie</b>. Les fonctions de H¹ ne sautent pas (en 1D, H¹ ⊂ C⁰). Physiquement, un saut de température demanderait un flux infini.`][v.s];
+  meta.innerHTML=`‖v‖ = <b>${EK.fmt(L,4)}</b> · ‖v′‖ = <b>${EK.fmt(E,4)}</b> · ‖v″‖ = <b>${EK.fmt(C,4)}</b><br>${txt}`})},
+spminimise(el){EK.mk(el,'L’existence par minimisation : descendre l’énergie J','J(v) = ½∫|v′|² − ∫f v, sur les fonctions nulles au bord. Sur l’espace P1 à n nœuds, le minimum de J est la solution de Galerkin u_n. Barres : l’écart J(u_m) − J(u) pour m = 1…n. Il vaut exactement ½‖u − u_m‖² (norme d’énergie) : descendre J, c’est se rapprocher de u.',
+  EK.SEG('s',['source lisse','charge concentrée'])+EK.S('nœuds intérieurs n','n',1,30,1,3),240,({v,F,meta})=>{
+  const f=v.s?(x=>Math.abs(x-.4)<.02?25:0):(x=>Math.PI*Math.PI*Math.sin(Math.PI*x));
+  const u=EK.solve(f,4000),Ju=-.5*EK.integ(x=>f(x)*u(x),0,1,8000);
+  const gal=m=>{const xs=[];for(let k=0;k<=m+1;k++)xs.push(k/(m+1));const hh=1/(m+1),A=[],B=[],Cc=[],d=[];
+    for(let i=1;i<=m;i++){A.push(-1/hh);B.push(2/hh);Cc.push(-1/hh);d.push(EK.integ(x=>f(x)*(x-xs[i-1])/hh,xs[i-1],xs[i],300)+EK.integ(x=>f(x)*(xs[i+1]-x)/hh,xs[i],xs[i+1],300))}
+    const U=EK.tri(A,B,Cc,d);let bU=0;U.forEach((z,i)=>bU+=z*d[i]);return{xs,U:[0,...U,0],J:-.5*bU}};
+  const bars=[];let last;for(let m=1;m<=v.n;m++){last=gal(m);bars.push([m,Math.max(last.J-Ju,0)])}
+  const un=EK.pl(last.xs,last.U);const N=4000,h=1/N;let E=0;for(let i=0;i<N;i++){const d=(u((i+1)*h)-u(i*h))/h-(un((i+1)*h)-un(i*h))/h;E+=d*d*h}
+  let um=0;for(let i=0;i<=200;i++)um=Math.max(um,Math.abs(u(i/200)));
+  const P=EK.panels(F,2);
+  dplot(P[0],{xr:[0,1],yr:[0,um*1.15],xl:'u (pointillés) et u_n',curves:[{f:u,col:DCOL.dim,dash:1},{f:un,col:DCOL.bone}]});
+  dplot(P[1],{xr:[.5,v.n+.5],yr:[0,(bars[0][1]||1)*1.1],xl:'écart J(u_m) − J(u), m = 1…n',bars,bw:.7});
+  meta.innerHTML=`J(u_n) = <b>${EK.fmt(last.J,5)}</b> · J(u) = <b>${EK.fmt(Ju,5)}</b> · écart = <b>${EK.fmt(last.J-Ju,5)}</b> · ½‖u − u_n‖² = <b>${EK.fmt(E/2,5)}</b> (égalité, aux erreurs de calcul près).<br>${v.s?'La limite a un coin en x = 0,4 : la suite minimisante converge pour l’énergie vers une fonction de H¹ qui n’est pas C¹. C’est la complétude de H¹ qui garantit que le minimum est atteint. (Les espaces à m et m + 1 nœuds ne sont pas emboîtés : les écarts ne décroissent pas à chaque pas, seule compte leur tendance vers 0.)':'Les écarts décroissent vers 0 : la suite (u_n) est minimisante, donc de Cauchy pour l’énergie (identité du parallélogramme), donc convergente car l’espace est complet.'}`})},
+spcfl(el){EK.mk(el,'La CFL vue physiquement : la chaleur ne doit pas sauter une maille','Schéma explicite pour ∂ₜu = ν∂ₓₓu sur ]0,1[, u = 0 au bord, 40 mailles, λ = νΔt/Δx². En un pas, la chaleur diffuse sur une distance ≈ √(2νΔt). Stable tant que √(2νΔt) ≤ Δx, c’est-à-dire λ ≤ 1/2.',
+  EK.S('λ = νΔt/Δx²','l',.1,.7,.01,.4)+EK.S('nombre de pas k','k',0,300,1,40)+EK.SEG('u0',['bosse sin πx','créneau']),230,({v,F,meta})=>{
+  const N=40,dx=1/N,l=v.l;let u=[];for(let j=0;j<=N;j++){const x=j*dx;u.push(v.u0?(Math.abs(x-.5)<.15?1:0):Math.sin(Math.PI*x))}
+  for(let s=0;s<v.k;s++){const w=u.slice();for(let j=1;j<N;j++)w[j]=u[j]+l*(u[j-1]-2*u[j]+u[j+1]);w[0]=0;w[N]=0;u=w}
+  let mx=0;u.forEach(z=>mx=Math.max(mx,Math.abs(z)));const xs=u.map((_,j)=>j*dx),g=EK.pl(xs,u),r=Math.sqrt(2*l);
+  const P=EK.panels(F,2);
+  const sc=mx>1.0001?mx:1;dplot(P[0],{xr:[0,1],yr:[-1.1,1.1],xl:sc>1?`u / max|u| après k = ${v.k} pas`:`u après k = ${v.k} pas`,zero:1,curves:[{f:x=>g(x)/sc,col:sc>1?DCOL.red:DCOL.bone}]});
+  dplot(P[1],{xr:[.4,2.6],yr:[0,1.4],xl:'maille Δx · distance √(2νΔt)',bars:[[1,1],[2,r]],bw:.6,hl:[[1,DCOL.green]]});
+  meta.innerHTML=`√(2νΔt) / Δx = √(2λ) = <b>${EK.fmt(r,3)}</b> ${r<=1?'≤ 1 : en un pas, la chaleur reste dans la maille voisine, que le schéma voit. Stable : max |u| = <b>'+EK.fmt(mx,3)+'</b> ≤ 1 (principe du maximum discret).':'> 1 : en un pas, la chaleur devrait aller plus loin que les voisins immédiats, que le schéma explicite ne voit pas. Les erreurs s’amplifient : max |u| = <b>'+EK.fmt(mx,3)+'</b>. Pour la bosse lisse, il faut attendre que les erreurs d’arrondi grandissent ; le créneau explose tout de suite.'}`})},
+sprobin(el){EK.mk(el,'Robin : le signe de α et le seuil de coercivité','Barre ]0,1[ chauffée (f = 1), fixée à 0 en x = 0, échange avec un extérieur à 0 en x = 1 : u′(1) + α u(1) = 0. Solution exacte u(x) = −x²/2 + C x avec C = (1 + α/2)/(1 + α). Pointillés : Neumann (α = 0) et Dirichlet (α → ∞).',
+  EK.S('α','a',-3,15,.05,2),230,({v,F,meta})=>{
+  const a=v.a,den=1+a,C=Math.abs(den)<.02?NaN:(1+a/2)/den,u=x=>-x*x/2+C*x;
+  let lo=0,hi=.5;if(isFinite(C))for(let i=0;i<=100;i++){const z=u(i/100);lo=Math.min(lo,z);hi=Math.max(hi,z)}lo=Math.max(lo,-20);hi=Math.min(hi,20);const pd=(hi-lo)*.12;
+  const cur=[{f:x=>-x*x/2+x,col:DCOL.dim,dash:1},{f:x=>-x*x/2+x/2,col:DCOL.blue,dash:1}];if(isFinite(C))cur.push({f:u,col:a>-1?DCOL.bone:DCOL.red});
+  dplot(F,{xr:[0,1],yr:[lo-pd,hi+pd],xl:'x',zero:1,curves:cur});
+  const co=1+Math.min(a,0);
+  meta.innerHTML=`u(1) = <b>${isFinite(C)?EK.fmt(u(1),3):'—'}</b> · coercivité : a(v,v) = ∫v′² + α v(1)² ≥ <b>${EK.fmt(co,3)}</b> ∫v′² (car v(1)² ≤ ∫v′² quand v(0) = 0).<br>${a>=0?'α ≥ 0 : la paroi perd de la chaleur quand elle est chaude. Physique et coercif. Quand α grandit, u(1) → 0 : on tend vers Dirichlet.':a>-1?'−1 < α < 0 : physiquement douteux (la paroi absorbe d’autant plus qu’elle est chaude), mais l’extrémité fixée en 0 évacue assez : la forme reste coercive, avec une constante 1 + α qui s’effondre près de −1.':Math.abs(den)<.02?'α = −1 : v(x) = x donne a(v,v) = 0. Plus de coercivité, et ici plus de solution du tout (C infini).':'α < −1 : a(x, x) = 1 + α < 0, la forme n’est plus coercive, Lax–Milgram ne s’applique plus. Une solution existe encore ici par calcul explicite, mais elle n’a plus de sens physique : la barre « pompe » la chaleur de l’extérieur froid.'}`})}
+});
+Object.assign(SIMG,{
+sptrou:{v:"Une charge de largeur ε (gauche) et la solution u_ε de −u″ = f_ε comparée à la tente (droite).",x:_XG,y:"gauche : f_ε ; droite : u_ε et la tente.",c:"largeur ε ; position a.",r:"Énergie bornée et convergence pour l'énergie, mais la courbure explose : la limite sort de C¹. H¹ est l'espace qui contient ces limites."},
+spnormes:{v:"Une fonction v (gauche) et trois mesures de sa taille (droite).",x:_XG,y:"gauche : v ; droite : ‖v‖, ‖v′‖, ‖v″‖.",c:"famille ; raideur n.",r:"L² ne voit pas l'énergie (trop faible), H² exclut la tente (trop fort), un saut a une énergie infinie : H¹ est exactement l'espace d'énergie finie."},
+spminimise:{v:"La solution u et la solution de Galerkin u_n (gauche), l'écart d'énergie J(u_m) − J(u) (droite).",x:"gauche : x ; droite : m.",y:"gauche : u ; droite : J(u_m) − J(u).",c:"source ; nombre de nœuds n.",r:"J(v) − J(u) = ½‖v − u‖² en énergie : une suite minimisante converge vers u, à condition que l'espace soit complet."},
+spcfl:{v:"La solution du schéma explicite après k pas (gauche), la maille et la distance de diffusion par pas (droite).",x:"gauche : x ; droite : les deux longueurs.",y:"gauche : u ; droite : longueurs en unités de Δx.",c:"λ ; nombre de pas ; donnée initiale.",r:"Stable si et seulement si √(2νΔt) ≤ Δx, soit λ ≤ 1/2."},
+sprobin:{v:"La température d'une barre chauffée, fixée à gauche, en échange avec l'extérieur à droite.",x:_XG,y:"u.",c:"α.",r:"α ≥ 0 : physique et coercif ; −1 < α < 0 : encore coercif grâce au bord fixé ; α ≤ −1 : coercivité perdue."}
+});
+SI('sptrou',["**La situation :** −u″ = f_ε sur ]0, 1[, u nulle aux deux bouts, avec une charge f_ε en cloche, de largeur ε et de masse totale 1, centrée en a.",
+"**Quand ε → 0 :** la charge devient ponctuelle (un Dirac), et u_ε tend vers la tente T, la réponse à une charge ponctuelle.",
+"**Ce qu'on mesure :** l'énergie ∫|u_ε′|², la distance d'énergie ‖u_ε′ − T′‖, et la courbure maximale |u_ε″| = max f_ε.",
+"**La leçon :** chaque u_ε est lisse et la suite est de Cauchy pour la norme d'énergie, mais sa limite n'est pas dérivable. L'espace des fonctions lisses, muni de l'énergie, n'est pas complet. H¹ est précisément cet espace complété."]);
+SI('spnormes',["**La situation :** on compare trois façons de mesurer une fonction : sa taille ‖v‖ (norme L²), son énergie ‖v′‖ (ce qui compte dans H¹) et sa courbure ‖v″‖ (ce qui compte en plus dans H²).",
+"**Oscillation :** sin(nπx)/n devient minuscule mais garde la même énergie. L² ne détecte rien : il est trop faible pour contrôler a(v, v).",
+"**Tente lissée :** l'énergie reste bornée, la courbure explose. La tente est dans H¹, pas dans H² : H² exclurait la réponse à une charge ponctuelle.",
+"**Marche lissée :** l'énergie explose. Un saut n'a pas d'énergie finie : les fonctions de H¹ sont continues en 1D."]);
+SI('spminimise',["**La situation :** −u″ = f, u nulle au bord. La solution minimise l'énergie J(v) = ½∫|v′|² − ∫f v.",
+"**u_n :** le minimum de J sur les fonctions P1 à n nœuds intérieurs, c'est-à-dire la solution de Galerkin.",
+"**L'identité clé :** J(v) − J(u) = ½‖v − u‖² en norme d'énergie. Les barres (J(u_m) − J(u)) mesurent donc directement la distance à u.",
+"**La preuve d'existence en une image :** on fait descendre J ; l'identité du parallélogramme rend la suite de Cauchy ; la complétude de l'espace fournit une limite ; cette limite est le minimum, donc la solution."]);
+SI('spcfl',["**La situation :** l'équation de la chaleur sur ]0, 1[ résolue par le schéma explicite, avec 40 mailles et λ = νΔt/Δx².",
+"**La lecture physique :** en un pas de temps, la chaleur diffuse sur une distance de l'ordre de √(2νΔt). Le schéma explicite ne connaît que les voisins immédiats, à distance Δx.",
+"**Le critère :** √(2νΔt) ≤ Δx équivaut à λ ≤ 1/2, la CFL du cours. Au-delà, le schéma ne peut plus suivre la physique et les oscillations grandissent."]);
+SI('sprobin',["**La situation :** une barre chauffée uniformément (f = 1), maintenue à 0 en x = 0, qui échange avec un extérieur à 0 en x = 1 selon u′(1) + α u(1) = 0.",
+"**α > 0 :** la paroi chaude perd de la chaleur (loi de Newton). Quand α → ∞, on retrouve Dirichlet ; en α = 0, Neumann (paroi isolée).",
+"**Le seuil :** comme v(0) = 0, on a v(1)² ≤ ∫v′², donc a(v, v) ≥ (1 + min(α, 0)) ∫v′². La coercivité tient tant que α > −1 : le bord fixé compense un α légèrement négatif. Si tout le bord était de Robin, v = 1 serait admissible et le seuil serait α > 0."]);
+
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3297,6 +3383,7 @@ const BUILTIN=[
  {id:'bedpsobole',course:'edp',title:'EDP — Sobolev, formulation faible, Lax-Milgram (modules 1 à 9)',key:'edp-sobolev',md:'edp/ch1'},
  {id:'bedpannexe',course:'edp',title:'EDP — Annexe distributions & complément chapitre 2',key:'edp-sobolev',md:'edp/ch2'},
  {id:'bedpfinite',course:'edp',title:'EDP — Chapitre 3 : la méthode des éléments finis',key:'edp-sobolev',md:'edp/ch3'},
+ {id:'bedpsensph',course:'edp',title:'EDP — Lire une équation : le sens physique de chaque terme',key:'edp-sens-physique',md:'edp/sens-physique',nat:'profond'},
  {id:'bprogramme',course:'autres',title:'Programme de travail — 7 déc. 2026 → 22 janv. 2027 (PDF)',key:'programme'},
  {id:'bpsplanvei',course:'physstat',title:'Plan de révision — veille de l’examen (6 déc.)',key:'physstat-plan-veille',md:'ps/plan-veille',nat:'synthese'},
  {id:'bpsqcours1',course:'physstat',title:'Questions de cours & interprétations — préparation examen',key:'physstat-questions-cours',md:'ps/questions-cours',nat:'synthese'},
