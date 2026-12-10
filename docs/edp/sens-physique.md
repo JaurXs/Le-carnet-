@@ -162,6 +162,22 @@ C'est la question qui débloque tout : *qu'est-ce qui fait que c'est \(H^1\), et
 
 [[sim:spnormes]]
 
+:::box
+**Pourquoi la norme d'énergie** · *ajout de Claude*
+
+Dans le cadre du cours (\(a\) symétrique et coercive), la **norme d'énergie** est \(\|v\|_a = \sqrt{a(v,v)}\) ; pour \(-\Delta\) avec Dirichlet, \(\|v\|_a = \big(\int|\nabla v|^2\big)^{1/2}\). On la préfère pour cinq raisons :
+
+1. **Elle ne change rien à l'espace.** Continuité et coercivité donnent \(\alpha\|v\|_{H^1}^2 \le a(v,v) \le M\|v\|_{H^1}^2\) : elle est **équivalente** à la norme \(H^1\), donc mêmes suites convergentes, même complétude. Seules les constantes changent.
+2. **Le problème y est parfaitement conditionné.** \(a\) devient le produit scalaire : constantes de continuité et de coercivité égales à 1, et Riesz s'applique directement. Stabilité : \(\|u\|_a^2 = a(u,u) = b(u) \le \|b\|_*\|u\|_a\), donc \(\|u\|_a \le \|b\|_*\).
+3. **Minimiser l'énergie, c'est s'approcher de \(u\) dans cette norme** : \(J(v) - J(u) = \tfrac12\|v - u\|_a^2\) (section 4).
+4. **Galerkin y est la meilleure approximation.** \(u_h\) est la projection orthogonale de \(u\) sur \(V_h\) pour \(a\) : \(\|u - u_h\|_a = \min_{v_h \in V_h}\|u - v_h\|_a\), sans constante. En norme \(H^1\), on n'a que Céa : \(\|u - u_h\|_{H^1} \le \sqrt{M/\alpha}\,\min_{v_h}\|u - v_h\|_{H^1}\) dans le cas symétrique (\(M/\alpha\) en général).
+5. **C'est la vraie énergie** : énergie de déformation, ou dissipation.
+
+**Ses limites.** Si \(a\) n'est **pas symétrique** (transport), \(\sqrt{a(v,v)}\) ne vient plus d'un produit scalaire adapté au problème : les points 2 à 4 tombent, et on travaille en norme \(H^1\) avec Céa. Et ce n'est pas la seule norme utile : en P1, l'erreur est en \(h\) en norme d'énergie mais en \(h^2\) en norme \(L^2\) (lemme d'Aubin–Nitsche, par dualité), ce que la norme d'énergie ne voit pas. Le schéma ci-dessous le mesure.
+:::
+
+[[sim:spenorm]]
+
 ## 4. Comment on démontre l'existence : Lax–Milgram vu de l'intérieur
 
 :::box

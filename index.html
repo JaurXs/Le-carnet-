@@ -2566,6 +2566,20 @@ spcoer(el){
   const ok=s=>s?'✓':'✗',kill=bc<=1||c>0||(bc===3&&v.ar>0),low=c>=0&&(bc===0||(bc===1&&b>=0)||(bc===2&&b===0)||(bc===3&&v.ar-b/2>=0&&v.ar+b/2>=0));
   meta.innerHTML=`Test rapide : ${ok(k>0)} partie principale k = ${EK.fmt(k,2)} > 0 · ${ok(kill)} quelque chose tue les constantes · ${ok(low)} les termes d'ordre inférieur ne gâchent rien.<br>Calcul : α ≈ <b>${Math.abs(al)<1e-6?'0':EK.fmt(al,3)}</b> → ${al>1e-3?'<b>coercive</b>.':'<b>pas coercive</b> : la fonction tracée ne coûte rien (ou moins que rien).'} ${kill&&low&&k>0?'':al>1e-3?'Le test rapide échouait, mais la forme reste coercive : le test donne des conditions <b>suffisantes</b>, pas nécessaires (il faut alors comparer les tailles).':''}${bc===0&&c<0?` Ici, avec Dirichlet : coercive si et seulement si c > −kπ² = ${EK.fmt(-k*Math.PI**2,3)}.`:''}`})}
 });
+Object.assign(DSIM,{
+/* Norme d'énergie : erreur de Galerkin en énergie (ordre h) et en L² (ordre h²) */
+spenorm(el){EK.mk(el,'L’erreur de Galerkin : en norme d’énergie et en norme L²','−u″ = f, u(0) = u(1) = 0, éléments finis P1 sur des maillages de plus en plus fins. Graphe log-log : erreur en fonction du pas h. Les pointillés ont des pentes 1 et 2.',
+  EK.SEG('s',['f = π² sin πx (u = sin πx)','f en bosse'])+EK.S('maillage le plus fin : n =','n',8,128,8,64),250,({v,F,meta})=>{
+  const f=v.s?(x=>Math.exp(-(((x-.4)/.1)**2))*20):(x=>Math.PI**2*Math.sin(Math.PI*x));
+  const u=v.s?EK.solve(f,8000):(x=>Math.sin(Math.PI*x)),du=v.s?(x=>(u(Math.min(1,x+1e-4))-u(Math.max(0,x-1e-4)))/2e-4):(x=>Math.PI*Math.cos(Math.PI*x));
+  const ns=[];for(let n=2;n<=v.n;n*=2)ns.push(n);const R=ns.map(n=>{const xs=Array.from({length:n+1},(_,i)=>i/n),U=EK.fem(xs,f);let eE=0,eL=0;const q=20;
+    for(let e=0;e<n;e++)for(let j=0;j<q;j++){const x=(e+(j+.5)/q)/n,uh=U[e]+(U[e+1]-U[e])*(x*n-e),duh=(U[e+1]-U[e])*n;eE+=(du(x)-duh)**2/(n*q);eL+=(u(x)-uh)**2/(n*q)}
+    return[Math.log10(1/n),Math.log10(Math.sqrt(eE)),Math.log10(Math.sqrt(eL))]});
+  const xs=R.map(r=>r[0]),ys=R.flatMap(r=>[r[1],r[2]]),x0=Math.min(...xs)-.1,x1=Math.max(...xs)+.1,y0=Math.min(...ys)-.3,y1=Math.max(...ys)+.3;
+  const a=R[0];dplot(F,{xr:[x0,x1],yr:[y0,y1],xl:'log₁₀ h  (vers la gauche : maillage plus fin)',curves:[{f:x=>a[1]+(x-a[0]),col:DCOL.dim,dash:1},{f:x=>a[2]+2*(x-a[0]),col:DCOL.dim,dash:1},{f:EK.pl(xs.slice().reverse(),R.map(r=>r[1]).reverse()),col:DCOL.bone},{f:EK.pl(xs.slice().reverse(),R.map(r=>r[2]).reverse()),col:DCOL.red}],pts:R.flatMap(r=>[[r[0],r[1],DCOL.bone],[r[0],r[2],DCOL.red]])});
+  const m=R.length,sl=(i)=>m>1?(R[m-1][i]-R[m-2][i])/(R[m-1][0]-R[m-2][0]):NaN;
+  meta.innerHTML=`Pente mesurée sur les deux derniers maillages : énergie <b>${EK.fmt(sl(1),2)}</b> (trait plein clair, attendu 1), L² <b>${EK.fmt(sl(2),2)}</b> (rouge, attendu 2). Diviser h par 2 divise l’erreur d’énergie par 2, l’erreur L² par 4. La norme d’énergie est celle où Galerkin est <b>optimal</b> (meilleure approximation dans V_h) ; le gain en L² vient d’un argument de dualité (Aubin–Nitsche), invisible dans la norme d’énergie.`})}
+});
 
 /* Guides de lecture des schémas — EDP */
 var SIMG=window.SIMG||(window.SIMG={});
@@ -3721,6 +3735,11 @@ SI('spcoer',["**La situation :** une forme bilinéaire 1D sur ]0, 1[, a(v, v) = 
 "**La coercivité :** il existe α > 0 tel que a(v, v) ≥ α‖v‖²_{H¹} pour toute v de l'espace. Le schéma calcule le meilleur α (plus petite valeur propre, éléments finis à 40 mailles) et trace la fonction v qui l'atteint.",
 "**Les conditions au bord changent l'espace :** Dirichlet impose v = 0 (la fonction tracée s'y annule), Neumann et Robin laissent v libre au bord.",
 "**Pourquoi c'est ici :** l'encadré dit que l'ellipticité se lit à l'œil nu, mais que la coercivité dépend aussi des termes d'ordre inférieur et du bord. Le schéma compare le test rapide et la réponse exacte."]);
+Object.assign(SIMG,{spenorm:{v:"Les erreurs de la solution P1 en norme d'énergie et en norme L², en fonction du pas h, en échelle log-log.",x:"log₁₀ h.",y:"log₁₀ de l'erreur.",c:"second membre f ; maillage le plus fin.",r:"En norme d'énergie, l'erreur est en h (pente 1) : c'est la norme où Galerkin est la meilleure approximation. En norme L², elle est en h² (pente 2), par dualité (Aubin–Nitsche)."}});
+SI('spenorm',["**La situation :** −u″ = f sur ]0, 1[, u nulle aux deux bouts, résolue par éléments finis P1 avec n = 2, 4, 8, … mailles de pas h = 1/n.",
+"**Les deux erreurs :** en norme d'énergie, ‖u − u_h‖ₐ = (∫|u′ − u_h′|²)^{1/2} (elle mesure l'erreur sur les pentes) ; en norme L², ‖u − u_h‖ = (∫|u − u_h|²)^{1/2} (elle mesure l'erreur sur les valeurs).",
+"**L'échelle log-log :** une erreur en C·h^p y devient une droite de pente p. Les pointillés montrent les pentes 1 et 2.",
+"**Pourquoi c'est ici :** l'encadré dit que Galerkin est la meilleure approximation en norme d'énergie, ce qui donne l'ordre h, et qu'en norme L² on gagne un ordre de plus. On mesure les deux."]);
 
 {
 const $=s=>document.querySelector(s);
