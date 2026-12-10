@@ -10,6 +10,26 @@ Ce document ne refait pas le cours : il apprend à **lire** une équation. Devan
 Les équations, les théorèmes et les exercices cités viennent de ton cours (ch. 2 à 4), du sujet blanc et des exercices d'entraînement. **Toute l'interprétation physique est un ajout de Claude** : ton poly ne la donne pas. Les exemples hors programme (Black–Scholes, Fisher–KPP, poutres) sont signalés comme tels.
 :::
 
+:::box
+**Le cadre du cours** · *ajout de Claude, à garder sous les yeux*
+
+Toute phrase du type « pour démontrer l'existence, il faut… » ne vaut que **dans un cadre**. Celui de ton cours est précis :
+
+- **Les équations :** EDP **linéaires**, **elliptiques**, **coercives** : Poisson, diffusion \(-\operatorname{div}(k\nabla u)\), advection-réaction \(b\cdot\nabla u + cu\), bilaplacien. L'équation de la chaleur n'y apparaît que côté numérique (schémas, CFL).
+- **La notion de solution :** la solution **faible**, cherchée dans un espace de Hilbert (\(H^1\), \(H^2\), avec ou sans conditions au bord).
+- **La méthode :** formulation variationnelle, puis **Lax–Milgram** pour l'existence et l'unicité, puis **Galerkin** et éléments finis pour le calcul. Elle est « passe-partout » au sens précis où elle marche pour **tout** problème linéaire coercif, quelles que soient la forme du domaine et la régularité des coefficients (pourvu qu'ils soient bornés).
+
+**Ce qui est hors du cadre**, et qui a ses propres méthodes :
+
+- linéaire **non coercif** (Helmholtz, \(-\Delta u - \kappa^2 u = f\) avec \(\kappa^2\) grand) : alternative de Fredholm ;
+- linéaire **d'évolution** (chaleur, ondes) : Galerkin en temps, semi-groupes ;
+- **non linéaire** : minimisation (méthode directe : compacité faible et semi-continuité), Galerkin + compacité (Leray pour Navier–Stokes), opérateurs monotones, points fixes (Banach, Schauder), solutions de viscosité ou entropiques, flots de gradient dans l'espace de Wasserstein (transport optimal), et, pour les seules équations **intégrables** comme KdV, la diffusion inverse.
+
+**La question à se poser** devant une affirmation : *pour quelle classe d'EDP, et pour quelle notion de solution ?* Dans ce document, sauf mention contraire, la réponse est : linéaire, elliptique, coercive, solution faible dans un Hilbert.
+:::
+
+[[sim:spcadre]]
+
 ## 1. L'idée mère : une EDP est un bilan
 
 :::box
@@ -46,7 +66,7 @@ La loi de flux \(q\), qui dit comment la quantité s'écoule, viendra à la sect
 La section 1 a montré que la loi physique est un bilan **intégral**. Ici, on en tire la conséquence : pourquoi le cours remplace l'équation ponctuelle par une formulation faible, et pourquoi on ne perd rien en le faisant. Les sections 3 et 4 détailleront les deux raisons mathématiques (l'espace, puis la preuve d'existence).
 :::
 
-On remplace « \(-\Delta u = f\) en tout point » par « \(\int \nabla u\cdot\nabla v = \int f v\) pour toute fonction test \(v\) ». Pourquoi se compliquer la vie ? Il y a six raisons, de natures différentes : deux viennent des données, une des mathématiques, une de la physique, deux du calcul.
+On remplace « \(-\Delta u = f\) en tout point » par « \(\int \nabla u\cdot\nabla v = \int f v\) pour toute fonction test \(v\) ». Pourquoi se compliquer la vie ? Il y a six raisons, de natures différentes : deux viennent des données, une des mathématiques, une de la physique, deux du calcul. Elles sont énoncées **dans le cadre du cours** (encadré du début) ; chacune dit aussi ce qui reste vrai en dehors.
 
 :::box
 **Une idée à corriger d'abord**
@@ -54,25 +74,21 @@ On remplace « \(-\Delta u = f\) en tout point » par « \(\int \nabla u\cdot\na
 On entend parfois : « la formulation classique fabrique une solution trop régulière pour être réaliste ». C'est l'inverse. La formulation classique **exige** une solution \(C^2\) (deux dérivées partout, continues), et **rien ne garantit qu'il en existe une**. Le problème n'est pas une solution trop belle, c'est une solution qui n'existe pas. L'affaiblissement élargit l'espace où l'on cherche, pour être sûr d'y trouver quelqu'un.
 :::
 
-**Raison 1 · Les données sont irrégulières, donc la solution classique n'existe pas.** Une charge ponctuelle (un Dirac), une source qui saute (deux zones chauffées différemment), un coefficient \(k\) discontinu (deux matériaux collés), un domaine à coins : dans tous ces cas, aucune fonction \(C^2\) ne vérifie l'équation. La régularité de \(u\) est plafonnée par celle des données : deux dérivées de plus que \(f\), jamais plus (régularité elliptique). Exemple : la corde tirée par un doigt prend une forme de tente (section 12). Elle existe, mais pas au sens classique.
+**Raison 1 · Les données sont irrégulières, donc la solution classique n'existe pas.** Une charge ponctuelle (un Dirac), une source qui saute (deux zones chauffées différemment), un coefficient \(k\) discontinu (deux matériaux collés), un domaine à coins : dans tous ces cas, aucune fonction \(C^2\) ne vérifie l'équation. La régularité de \(u\) est plafonnée par celle des données : pour un opérateur elliptique d'ordre 2 à coefficients et domaine réguliers, \(u\) a deux dérivées de plus que \(f\), pas davantage (régularité elliptique : \(f \in H^k \Rightarrow u \in H^{k+2}\)). Exemple : la corde tirée par un doigt prend une forme de tente (section 12). Elle existe, mais pas au sens classique. *Hors du cadre :* cette raison vaut pour toutes les EDP, c'est la plus générale.
 
 [[sim:spr1]]
 
-**Raison 2 · Pour démontrer l'existence, il faut un espace complet.** C'est la raison mathématique principale, développée aux sections 3 et 4. Pour les EDP **non linéaires**, la méthode générale pour prouver qu'une solution existe consiste à fabriquer une suite de candidats de plus en plus proches (par exemple en faisant descendre l'énergie), puis à passer à la limite. *(Pour les EDP linéaires, il existe des méthodes directes, sans suite d'approximations : voir l'encadré « Une nuance » ci-dessous.)* Ce passage à la limite exige que l'espace soit **complet** pour la norme qui mesure la proximité, ici la norme d'énergie \(\big(\int|\nabla v|^2\big)^{1/2}\). Or l'espace \(C^2\) n'est **pas complet** pour cette norme : une suite de fonctions lisses peut converger en énergie vers une fonction à coin (schéma ci-dessous). \(H^1\) est exactement cet espace complété. Sans lui, Lax–Milgram n'a pas de prise.
+**Raison 2 · Pour démontrer l'existence, il faut un espace complet pour la norme d'énergie.** C'est la raison mathématique principale, développée aux sections 3 et 4. Dans le cadre du cours, l'existence vient de **Lax–Milgram** (ou de **Riesz** quand \(a\) est symétrique). Ce sont des théorèmes sur les espaces de **Hilbert** : ils exigent que l'espace soit complet pour la norme qui mesure l'énergie, \(\big(\int|\nabla v|^2\big)^{1/2}\). On n'a pas à construire soi-même de suite d'approximations : la complétude travaille **à l'intérieur** de leur preuve (pour Riesz, la projection sur un sous-espace fermé ; dans le cas symétrique, la suite minimisante de la section 4). Or l'espace \(C^2\) n'est **pas complet** pour cette norme : une suite de fonctions lisses peut converger en énergie vers une fonction à coin (schéma ci-dessous). \(H^1\) est exactement cet espace complété. Sans lui, Lax–Milgram n'a pas de prise.
 
 [[sim:spr2]]
 
 :::box
-**Deux nuances** · *ajout de Claude, suite à tes remarques*
+**Ce que la raison 2 ne dit pas** · *ajout de Claude, suite à tes remarques*
 
-**Linéaire ou non linéaire.** Pour une EDP **linéaire** comme Poisson, on n'a pas besoin de construire une suite d'approximations. Dans le cas symétrique, \(a(u,v)\) est un produit scalaire équivalent à celui de \(H^1_0\), et \(b\) est une forme linéaire continue : le **théorème de Riesz** donne directement un unique \(u\) tel que \(a(u,v) = b(v)\) pour tout \(v\). Dans le cas non symétrique, Lax–Milgram conclut par un argument d'opérateur (image fermée et dense, section 4). La suite minimisante est surtout l'outil des problèmes **non linéaires** (méthode directe du calcul des variations, Galerkin + compacité). Attention cependant : la complétude ne disparaît pas en linéaire, elle est **cachée dans Riesz**, dont la preuve (projection sur un sous-espace fermé) utilise elle-même que l'espace est complet. C'est pour cela que \(H^1\), et pas \(C^2\), reste indispensable.
+- **La complétude est une garantie, pas une obligation absolue.** Elle sert quand on ne sait d'une suite qu'une chose : qu'elle est de Cauchy. Si l'on peut montrer autrement qu'une suite converge, ou si l'on a une formule explicite (fonction de Green), on s'en passe. La théorie classique de Schauder obtient même des solutions \(C^2\) quand \(f\) est höldérienne, mais en travaillant dans \(C^{2,\alpha}\), qui est complet **pour sa propre norme**.
+- **Hors du cadre du cours**, l'existence passe par d'autres outils (encadré du début). En non linéaire, la complétude seule ne suffit plus en général : il faut de la **compacité** (méthode directe, Galerkin + compacité) ou de la **monotonie**. Et les équations **intégrables** (KdV) se résolvent exactement par diffusion inverse, sans suite d'approximations.
 
-**Garantie, pas obligation.** La complétude n'est pas **obligatoire** pour démontrer une existence : c'est une **garantie**. Si l'on sait montrer directement qu'une suite de candidats converge, et que sa limite reste dans l'espace, on n'en a pas besoin. On peut aussi avoir une formule explicite (fonction de Green), un argument de monotonie (méthode de Perron) ou de compacité (Arzelà–Ascoli). La théorie classique de Schauder construit d'ailleurs des solutions \(C^2\) quand \(f\) est höldérienne, mais dans \(C^{2,\alpha}\), qui est complet **pour sa propre norme**.
-
-Ce qui impose la complétude ici est plus précis. Dans la méthode d'énergie (section 4), la seule chose qu'on sait de la suite minimisante, c'est qu'elle est **de Cauchy pour la norme d'énergie** (étape 3). Rien d'autre ne garantit qu'elle converge. Il faut donc un espace complet **pour cette norme-là**. \(C^2\) ne l'est pas : la suite peut filer vers une tente. \(H^1\) l'est.
-:::
-
-**Raison 3 · La physique est déjà « faible ».** La loi physique est un **bilan intégral** sur tout volume (section 1), ou un **principe variationnel** : minimum de l'énergie potentielle, principe des travaux virtuels en mécanique. L'équation ponctuelle n'en est qu'une conséquence, quand tout est assez lisse. La formulation variationnelle est donc **plus proche** de la physique que l'équation classique. D'ailleurs « \(\int \nabla u \cdot \nabla v = \int f v\) pour tout \(v\) » se lit en mécanique : *le travail des efforts intérieurs égale le travail des charges, pour tout déplacement virtuel \(v\)*.
+**Raison 3 · La physique est déjà « faible ».** La loi physique est un **bilan intégral** sur tout volume (section 1), ou un **principe variationnel** : minimum de l'énergie potentielle, principe des travaux virtuels en mécanique. L'équation ponctuelle n'en est qu'une conséquence, quand tout est assez lisse. La formulation variationnelle est donc **plus proche** de la physique que l'équation classique. Le principe variationnel n'existe que si \(a\) est **symétrique** ; le bilan intégral, lui, vaut toujours. D'ailleurs « \(\int \nabla u \cdot \nabla v = \int f v\) pour tout \(v\) » se lit en mécanique : *le travail des efforts intérieurs égale le travail des charges, pour tout déplacement virtuel \(v\)*.
 
 [[sim:spr3]]
 
@@ -91,7 +107,7 @@ Ce qui impose la complétude ici est plus précis. Dans la méthode d'énergie (
 :::box
 **L'idée à retenir · on ne perd rien**
 
-Affaiblir **élargit** la notion de solution, sans rien jeter. Si une solution classique existe, elle vérifie aussi la formulation faible (sens EDP ⇒ FV), et par unicité c'est **la même** que celle donnée par Lax–Milgram. Et si les données sont régulières, la régularité elliptique permet de **remonter** : la solution faible est en fait \(H^2\), puis \(C^2\), donc classique. On passe par le faible pour démontrer, puis on remonte quand c'est possible.
+Affaiblir **élargit** la notion de solution, sans rien jeter. Si une solution classique existe, elle vérifie aussi la formulation faible (sens EDP ⇒ FV), et par unicité c'est **la même** que celle donnée par Lax–Milgram. Et si les données sont régulières, la régularité elliptique permet de **remonter** : pour Poisson sur un domaine régulier (ou convexe), \(f \in L^2\) donne \(u \in H^2\) ; si de plus \(f\) est höldérienne et le domaine régulier, \(u\) est \(C^2\), donc classique (Schauder). On passe par le faible pour démontrer, puis on remonte quand c'est possible.
 :::
 
 [[sim:sptrou]]

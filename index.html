@@ -2521,6 +2521,28 @@ spr6(el){EK.mk(el,'Raison 6 · Les éléments finis ont des coins','−u″ = f,
   let e=0;for(let i=0;i<2000;i++){const x=(i+.5)/2000;e+=(du(x)-duh(x))**2/2000}
   meta.innerHTML=`Erreur d’énergie ‖u′ − u_h′‖ = <b>${EK.fmt(Math.sqrt(e),3)}</b>. Dans l’équation classique, −u_h″ = f est absurde : u_h″ = 0 dans chaque maille (et f ≠ 0), et aux ${n-1} nœuds intérieurs u_h″ n’existe pas (coins, traits verticaux). Dans la forme faible ∫ u_h′ v′ = ∫ f v, il suffit des pentes en marches : <b>u_h est admissible</b>, et Galerkin, c’est cette même formulation posée sur les fonctions P1.`})}
 });
+Object.assign(DSIM,{
+/* Cadre du cours — trier une équation */
+spcadre(el){const E=[
+ ['−Δu = f, u = 0 au bord','linéaire','elliptique (ordre 2)','oui (Poincaré)',1,'Formulation faible dans H¹₀, Lax–Milgram (ici Riesz, a symétrique).'],
+ ['−div(k∇u) + b·∇u + c u = f, div b = 0, c ≥ 0','linéaire','elliptique (ordre 2)','oui si k ≥ k₀ > 0',1,'Lax–Milgram (a non symétrique à cause du transport).'],
+ ['Δ²u = f, plaque encastrée','linéaire','elliptique (ordre 4)','oui dans H²₀',1,'Formulation faible dans H²₀, Lax–Milgram.'],
+ ['∂ₜu − Δu = f','linéaire','parabolique','—',2,'Dans ton cours : traitée côté numérique (schémas en temps, CFL). Son existence se démontre par Galerkin en temps ou par semi-groupes, hors du cadre elliptique.'],
+ ['−Δu − κ²u = f (Helmholtz)','linéaire','elliptique (ordre 2)','non si κ² est grand',0,'Lax–Milgram ne s’applique plus. On utilise l’alternative de Fredholm (coercivité « à un compact près »).'],
+ ['∂ₜₜu − Δu = 0 (ondes)','linéaire','hyperbolique','—',0,'Estimations d’énergie + Galerkin, ou semi-groupes. Pas de lissage : les singularités se propagent.'],
+ ['−Δu + u³ = f','non linéaire','elliptique (ordre 2)','—',0,'Minimisation de J(v) = ½∫|∇v|² + ¼∫v⁴ − ∫f v (méthode directe : compacité faible + semi-continuité), ou opérateurs monotones.'],
+ ['Navier–Stokes 3D','non linéaire','parabolique (avec contrainte div u = 0)','—',0,'Galerkin + compacité (Leray) : existence de solutions faibles. Leur unicité est un problème ouvert.'],
+ ['∂ₜu + u ∂ₓu = 0 (Burgers sans viscosité)','non linéaire','hyperbolique (loi de conservation)','—',0,'Des chocs apparaissent : solutions entropiques (Kružkov), limites de viscosité évanescente.'],
+ ['KdV : ∂ₜu + 6u ∂ₓu + ∂ₓ³u = 0','non linéaire','dispersive, intégrable','—',0,'Diffusion inverse : résolution exacte en passant par un problème linéaire. Réservé aux équations intégrables.']];
+  const L=['hors du cours','dans le cours','en partie (numérique seulement)'];
+  dhead(el,'Dans le cadre du cours, ou pas ?','Choisis une équation, puis dis si elle entre dans le cadre du cours (linéaire, elliptique, coercive, solution faible dans un Hilbert). La fiche complète s’affiche ensuite.');
+  const b=document.createElement('div');b.className='t5';el.appendChild(b);let e=0,ans=null;
+  const draw=()=>{const Q=E[e];b.innerHTML=`<div class="t5opts">${E.map((q,i)=>`<button class="t5b${i===e?' sel':''}" data-e="${i}">${i+1}</button>`).join('')}</div><div class="t5card t5big">${Q[0]}</div>
+<div class="t5opts">${L.map((l,j)=>`<button class="t5b${ans===null?'':j===Q[4]?' ok':ans===j?' ko':''}" data-m="${j}">${l}</button>`).join('')}</div>
+<p class="t5fb">${ans===null?'':`<b class="${ans===Q[4]?'t5y':'t5n'}">${ans===Q[4]?'Juste.':'Non : '+L[Q[4]]+'.'}</b> ${Q[1]} · ${Q[2]} · coercive : ${Q[3]}.<br>${Q[5]}`}</p>`;
+    b.querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>{e=+x.dataset.e;ans=null;draw()});
+    b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{if(ans===null){ans=+x.dataset.m;draw()}})};draw()}
+});
 
 /* Guides de lecture des schémas — EDP */
 var SIMG=window.SIMG||(window.SIMG={});
@@ -3667,6 +3689,10 @@ SI('spr6',["**La situation :** −u″ = f, u nulle au bord, résolue par élém
 "**Une fonction P1 :** affine dans chaque maille, continue, avec un coin à chaque nœud. Sa pente u_h′ est en marches ; sa dérivée seconde vaut 0 dans les mailles et n'existe pas aux nœuds.",
 "**Ce qu'on compare :** u et u_h, puis leurs pentes, puis u_h″.",
 "**Pourquoi c'est ici :** c'est la raison 6. u_h n'a aucun sens dans l'équation classique mais est parfaitement admissible dans la forme faible, qui ne demande qu'une dérivée."]);
+Object.assign(SIMG,{spcadre:{v:"Dix équations, à classer : dans le cadre du cours, en partie, ou hors du cours.",x:"—",y:"—",c:"équation ; ta réponse.",r:"Le cours traite les EDP linéaires elliptiques coercives, par formulation faible dans un Hilbert et Lax–Milgram. Hors de ce cadre, chaque classe d'EDP a ses propres méthodes."}});
+SI('spcadre',["**Le cadre du cours :** EDP linéaires, elliptiques (ordre 2 ou 4), coercives ; solutions faibles dans un Hilbert (H¹, H²) ; existence par Lax–Milgram ; calcul par Galerkin et éléments finis. L'équation de la chaleur n'y apparaît que côté numérique.",
+"**Les mots à vérifier :** linéaire (u n'apparaît qu'au premier degré) ; elliptique, parabolique ou hyperbolique (le type) ; coercive (a(v, v) ≥ α‖v‖² pour tout v).",
+"**Pourquoi c'est ici :** toute affirmation du type « pour démontrer l'existence, il faut… » ne vaut que pour une classe d'EDP. Classer l'équation d'abord évite d'appliquer une règle hors de son domaine."]);
 
 {
 const $=s=>document.querySelector(s);
