@@ -15,6 +15,7 @@
 <script>window.CARNET_PWA=1;if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})});let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)location.reload();had=true})})</script>
 
 <title>Carnet de révision</title>
+<meta name="claude:search" content="Carnet de révision personnel : des étagères par matière (cours d’école et certifications) qui rangent fiches de synthèse, documents de compréhension, QCM de vérification et simulations interactives, avec un programme de travail daté jusqu’aux examens. Fond bleu nuit, rendu des formules mathématiques. Aussi : classeur de révision, cahier de cours, planning d’examens.">
 <style>
 @font-face{font-family:'Architects Daughter';font-style:normal;font-weight:400;font-display:swap;src:url(lib/fonts/architects-daughter-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Kalam';font-style:normal;font-weight:400;font-display:swap;src:url(lib/fonts/kalam-latin-400-normal.woff2) format('woff2')}
@@ -3726,7 +3727,19 @@ const BUILTIN=[
  {id:'bpsqcours1',course:'physstat',title:'Questions de cours & interprétations — préparation examen',key:'physstat-questions-cours',md:'ps/questions-cours',nat:'synthese'},
  {id:'bpscorrig1',course:'physstat',title:'Corrigés express — TD1 (fin), TD3, TD4, TD5 et exercices d’examen',key:'physstat-corriges-express',md:'ps/corriges-express',nat:'synthese'},
  {id:'bdataqcm01',course:'data',title:'QCM complet — Data Analysis (48 questions)',key:'data-analysis-cm1-cm2',md:'da/qcm-complet',nat:'verif'},
- {id:'btoeicp5gd',course:'toeic',title:'TOEIC Partie 5 — Guide complet pour le sans-faute',key:'toeic-p5',md:'toeic/p5',nat:'profond',nopdf:true}
+ {id:'btoeicp5gd',course:'toeic',title:'TOEIC Partie 5 — Guide complet pour le sans-faute',key:'toeic-p5',md:'toeic/p5',nat:'profond',nopdf:true},
+ {id:'bibmodemp1',course:'bifurcations',title:'Instabilité — mode d’emploi de l’épreuve (à lire en premier)',key:'instab-outils',md:'ib/outils',nat:'synthese',nopdf:true},
+ {id:'bibseance6',course:'bifurcations',title:'Séance de synthèse 6 — poutre et plaque, question par question',key:'instab-seance6',md:'ib/seance6',nat:'synthese',nopdf:true},
+ {id:'bibch1fich',course:'bifurcations',title:'Ch. 1 — Modèles simples et notions de stabilité',key:'instab-ch1',md:'ib/ch1',nat:'synthese',nopdf:true},
+ {id:'bibch1prof',course:'bifurcations',title:'Ch. 1 en profondeur — stabilité et bifurcation, de zéro',key:'instab-ch1-profond',md:'ib/ch1-profond',nat:'profond',nopdf:true},
+ {id:'bibch2fich',course:'bifurcations',title:'Ch. 2 — Élasticité non linéaire, énergie, cadre de Koiter',key:'instab-ch2-comprehension',md:'ib/ch2',nat:'synthese'},
+ {id:'bibch2comp',course:'bifurcations',title:'Ch. 2 en profondeur — document de compréhension (PDF, 20 pages)',key:'instab-ch2-comprehension',nat:'profond'},
+ {id:'bibch3fich',course:'bifurcations',title:'Ch. 3 — Flambage des poutres : charge critique et post-flambage',key:'instab-ch3',md:'ib/ch3',nat:'synthese',nopdf:true},
+ {id:'bibch3prof',course:'bifurcations',title:'Ch. 3 en profondeur — le flambage des poutres',key:'instab-ch3-profond',md:'ib/ch3-profond',nat:'profond',nopdf:true},
+ {id:'bibch4fich',course:'bifurcations',title:'Ch. 4 — Flambage des plaques : von Kármán, plaque rectangulaire',key:'instab-ch4',md:'ib/ch4',nat:'synthese',nopdf:true},
+ {id:'bibch4prof',course:'bifurcations',title:'Ch. 4 en profondeur — le flambage des plaques',key:'instab-ch4-profond',md:'ib/ch4-profond',nat:'profond',nopdf:true},
+ {id:'bibch5fich',course:'bifurcations',title:'Ch. 5 — Méthodes numériques : valeurs propres, Newton-Raphson, Riks',key:'instab-ch5',md:'ib/ch5',nat:'synthese',nopdf:true},
+ {id:'bibch5prof',course:'bifurcations',title:'Ch. 5 en profondeur — faire calculer le flambage par l’ordinateur',key:'instab-ch5-profond',md:'ib/ch5-profond',nat:'profond',nopdf:true}
 ].map((d,i)=>{const nat=d.md||NATIVE.includes(d.key);return Object.assign(d,{kind:'doc',fmt:nat?'md':'pdf',src:nat?'docs/'+(d.md||d.key)+'.md':null,url:'docs/'+d.key+'.pdf',builtin:true,created:Date.UTC(2026,11,4)+i,text:''})});
 const NATS=[['synthese','Fiche','Le cours remis en ordre en une à deux pages, à relire en 10 min (synthèse et éclair ne font qu’un)'],['profond','Profond','Compréhension profonde'],['verif','Vérification','Questions pour savoir si c’est acquis']];
 const BNAT={bdataanaly:'synthese',bphysstatc:'synthese',buqcoursvx:'profond',bsmartdevi:'profond',bsdondesem:'profond',bsdmagneti:'profond',bsdmesosco:'profond',bsdsupraco:'profond',bsdquestio:'verif',bedpsobole:'profond',bedpannexe:'profond',bedpfinite:'profond'};
