@@ -30,6 +30,26 @@ Toute phrase du type « pour démontrer l'existence, il faut… » ne vaut que *
 
 [[sim:spcadre]]
 
+:::box
+**Elliptique ? Coercive ? Ce qui se voit à l'œil nu** · *ajout de Claude*
+
+**L'ellipticité se lit sur la partie d'ordre le plus élevé, et seulement sur elle.** À l'ordre 2, on écrit la partie principale \(-\sum a_{ij}\,\partial_{ij}u\). L'équation est elliptique si la matrice \(A = (a_{ij})\) est définie positive, **uniformément** elliptique si \(A\xi\cdot\xi \ge k_0|\xi|^2\) avec \(k_0 > 0\) partout (pour un \(k\) scalaire : \(k(x) \ge k_0 > 0\), le coefficient ne s'approche pas de 0). En 2D, pour \(p\,u_{xx} + 2q\,u_{xy} + r\,u_{yy}\) (lettres choisies pour ne pas confondre avec \(b\) et \(c\)), c'est \(q^2 - pr < 0\). Les termes \(b\cdot\nabla u\) et \(cu\) ne changent **jamais** le type. Exemples : \(-\Delta u\) elliptique, \(u_{xx} - u_{yy}\) hyperbolique, \(\partial_t u - \Delta u\) parabolique, \(\Delta^2 u\) elliptique d'ordre 4.
+
+**La coercivité ne se lit pas sur l'équation seule** : elle dépend aussi des termes d'ordre inférieur, des conditions au bord (donc de l'espace \(V\)) et du domaine. Elliptique n'implique pas coercive : \(-\Delta u - \kappa^2 u\) avec Dirichlet est elliptique mais pas coercive dès que \(\kappa^2 \ge \lambda_1\) ; \(-\Delta u\) en Neumann pur est elliptique mais pas coercive sur \(H^1\) (les constantes ne coûtent rien).
+
+**Le test rapide** (conditions **suffisantes**, dans le cadre du cours) :
+
+1. **Partie principale** : \(k \ge k_0 > 0\).
+2. **Quelque chose tue les constantes** : une partie du bord en Dirichlet (Poincaré), ou \(c \ge c_0 > 0\), ou Robin avec \(\alpha > 0\) sur tout le bord.
+3. **Les termes d'ordre inférieur ne gâchent rien** : \(c \ge 0\), \(\alpha \ge 0\). Pour le transport, avec \(v \in H^1_0\), \(\int (b\cdot\nabla v)v = -\tfrac12\int (\operatorname{div} b)\,v^2\) : il suffit que \(c - \tfrac12\operatorname{div} b \ge 0\). Sans Dirichlet, il s'ajoute \(\tfrac12\int_{\partial\Omega} (b\cdot n)\,v^2\) : il faut \(b\cdot n \ge 0\) là où le bord est libre (le courant sort).
+
+Si le test échoue, il faut **comparer les tailles**. Exemple : \(-k\Delta u + cu\) avec Dirichlet, \(k\) et \(c\) constants, est coercive **si et seulement si** \(c > -k\lambda_1\).
+
+**Le lien entre les deux (inégalité de Gårding).** Un opérateur uniformément elliptique est toujours coercif **à un terme \(L^2\) près** : \(a(v,v) + \mu\|v\|_{L^2}^2 \ge \alpha\|v\|_{H^1}^2\). Les termes d'ordre inférieur et le bord ne peuvent abîmer la coercivité qu'à ce niveau. Quand ils l'abîment (Helmholtz), on ne passe plus par Lax–Milgram mais par l'alternative de Fredholm.
+:::
+
+[[sim:spcoer]]
+
 ## 1. L'idée mère : une EDP est un bilan
 
 :::box

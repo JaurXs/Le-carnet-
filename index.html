@@ -2543,6 +2543,29 @@ spcadre(el){const E=[
     b.querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>{e=+x.dataset.e;ans=null;draw()});
     b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{if(ans===null){ans=+x.dataset.m;draw()}})};draw()}
 });
+Object.assign(DSIM,{
+/* Coercivité : le test à l'œil nu contre le calcul */
+spcoer(el){
+  const jac=A=>{const n=A.length,V=A.map((r,i)=>r.map((_,j)=>i===j?1:0));for(let sw=0;sw<30;sw++){let off=0;for(let p=0;p<n;p++)for(let q=p+1;q<n;q++)off+=A[p][q]*A[p][q];if(off<1e-22)break;
+    for(let p=0;p<n;p++)for(let q=p+1;q<n;q++){if(Math.abs(A[p][q])<1e-14)continue;const th=(A[q][q]-A[p][p])/(2*A[p][q]),t=Math.sign(th||1)/(Math.abs(th)+Math.sqrt(th*th+1)),c=1/Math.sqrt(t*t+1),s=t*c;
+      for(let k=0;k<n;k++){const akp=A[k][p],akq=A[k][q];A[k][p]=c*akp-s*akq;A[k][q]=s*akp+c*akq}for(let k=0;k<n;k++){const apk=A[p][k],aqk=A[q][k];A[p][k]=c*apk-s*aqk;A[q][k]=s*apk+c*aqk}
+      for(let k=0;k<n;k++){const vkp=V[k][p],vkq=V[k][q];V[k][p]=c*vkp-s*vkq;V[k][q]=s*vkp+c*vkq}}}return{d:A.map((r,i)=>r[i]),V}};
+  EK.mk(el,'Coercive ou pas ? Le test rapide, puis le calcul','a(v,v) = ∫ k v′² + ∫ b v′ v + ∫ c v² (+ termes de bord) sur ]0,1[. Le schéma calcule la vraie constante α = min a(v,v) / ‖v‖²_{H¹} et montre la fonction v la plus « bon marché ».',
+  EK.SEG('bc',['Dirichlet aux deux bouts','Dirichlet à gauche, libre à droite','Neumann pur','Robin (α_R) aux deux bouts'])+EK.S('k (diffusion)','k',.1,2,.05,1)+EK.S('c (réaction)','c',-15,5,.1,0)+EK.S('b (transport, constant)','b',-4,4,.1,0)+EK.S('α_R (Robin)','ar',-2,2,.05,.5),250,({v,F,meta})=>{
+  const N=40,h=1/N,k=v.k,c=v.c,b=v.b,bc=v.bc;const fixL=bc<=1,fixR=bc===0;const idx=[];for(let i=0;i<=N;i++)if(!(i===0&&fixL)&&!(i===N&&fixR))idx.push(i);const n=idx.length;
+  const S=Array.from({length:n},()=>new Array(n).fill(0)),G=Array.from({length:n},()=>new Array(n).fill(0)),pos=new Map(idx.map((g,i)=>[g,i]));
+  const add=(M,i,j,val)=>{if(pos.has(i)&&pos.has(j))M[pos.get(i)][pos.get(j)]+=val};
+  for(let e=0;e<N;e++){const a=e,d=e+1;const Ke=[[1/h,-1/h],[-1/h,1/h]],Me=[[h/3,h/6],[h/6,h/3]];[[a,0],[d,1]].forEach(([I,ii])=>[[a,0],[d,1]].forEach(([J,jj])=>{add(S,I,J,k*Ke[ii][jj]+c*Me[ii][jj]);add(G,I,J,Ke[ii][jj]+Me[ii][jj])}))}
+  const bL=bc===3?v.ar-b/2:(bc===2?-b/2:0),bR=bc===3?v.ar+b/2:(bc>=1?b/2:0);add(S,0,0,bL);add(S,N,N,bR);
+  const L=Array.from({length:n},()=>new Array(n).fill(0));for(let i=0;i<n;i++)for(let j=0;j<=i;j++){let s=G[i][j];for(let m=0;m<j;m++)s-=L[i][m]*L[j][m];L[i][j]=i===j?Math.sqrt(s):s/L[j][j]}
+  const Li=X=>{const Y=X.map(r=>r.slice());for(let col=0;col<n;col++)for(let i=0;i<n;i++){let s=Y[i][col];for(let m=0;m<i;m++)s-=L[i][m]*Y[m][col];Y[i][col]=s/L[i][i]}return Y};
+  const T=M=>M[0].map((_,j)=>M.map(r=>r[j]));const C=T(Li(T(Li(S))));const {d,V}=jac(C);let im=0;for(let i=1;i<n;i++)if(d[i]<d[im])im=i;const al=d[im];
+  const y=V.map(r=>r[im]),z=new Array(n).fill(0);for(let i=n-1;i>=0;i--){let s=y[i];for(let m=i+1;m<n;m++)s-=L[m][i]*z[m];z[i]=s/L[i][i]}
+  const U=new Array(N+1).fill(0);idx.forEach((g,i)=>U[g]=z[i]);let mx=Math.max(...U.map(Math.abs))||1;const sg=U.reduce((s,q)=>s+q,0)<0?-1:1;const W=U.map(q=>sg*q/mx);
+  dplot(F,{xr:[0,1],yr:[-1.1,1.1],zero:1,xl:'la fonction v qui coûte le moins (normalisée)',curves:[{f:EK.pl(W.map((_,i)=>i*h),W),col:al>0?DCOL.bone:DCOL.red}]});
+  const ok=s=>s?'✓':'✗',kill=bc<=1||c>0||(bc===3&&v.ar>0),low=c>=0&&(bc===0||(bc===1&&b>=0)||(bc===2&&b===0)||(bc===3&&v.ar-b/2>=0&&v.ar+b/2>=0));
+  meta.innerHTML=`Test rapide : ${ok(k>0)} partie principale k = ${EK.fmt(k,2)} > 0 · ${ok(kill)} quelque chose tue les constantes · ${ok(low)} les termes d'ordre inférieur ne gâchent rien.<br>Calcul : α ≈ <b>${Math.abs(al)<1e-6?'0':EK.fmt(al,3)}</b> → ${al>1e-3?'<b>coercive</b>.':'<b>pas coercive</b> : la fonction tracée ne coûte rien (ou moins que rien).'} ${kill&&low&&k>0?'':al>1e-3?'Le test rapide échouait, mais la forme reste coercive : le test donne des conditions <b>suffisantes</b>, pas nécessaires (il faut alors comparer les tailles).':''}${bc===0&&c<0?` Ici, avec Dirichlet : coercive si et seulement si c > −kπ² = ${EK.fmt(-k*Math.PI**2,3)}.`:''}`})}
+});
 
 /* Guides de lecture des schémas — EDP */
 var SIMG=window.SIMG||(window.SIMG={});
@@ -3693,6 +3716,11 @@ Object.assign(SIMG,{spcadre:{v:"Dix équations, à classer : dans le cadre du co
 SI('spcadre',["**Le cadre du cours :** EDP linéaires, elliptiques (ordre 2 ou 4), coercives ; solutions faibles dans un Hilbert (H¹, H²) ; existence par Lax–Milgram ; calcul par Galerkin et éléments finis. L'équation de la chaleur n'y apparaît que côté numérique.",
 "**Les mots à vérifier :** linéaire (u n'apparaît qu'au premier degré) ; elliptique, parabolique ou hyperbolique (le type) ; coercive (a(v, v) ≥ α‖v‖² pour tout v).",
 "**Pourquoi c'est ici :** toute affirmation du type « pour démontrer l'existence, il faut… » ne vaut que pour une classe d'EDP. Classer l'équation d'abord évite d'appliquer une règle hors de son domaine."]);
+Object.assign(SIMG,{spcoer:{v:"La fonction v qui rend a(v,v) le plus petit possible, à norme H¹ fixée.",x:"x.",y:"v (normalisée).",c:"conditions au bord ; k, c, b ; α_R pour Robin.",r:"α > 0 : coercive. Le test rapide donne des conditions suffisantes ; le calcul tranche. Neumann pur sans c > 0 : la constante ne coûte rien ; Dirichlet avec c < 0 : coercive tant que c > −kπ²."}});
+SI('spcoer',["**La situation :** une forme bilinéaire 1D sur ]0, 1[, a(v, v) = ∫ k v′² + ∫ b v′ v + ∫ c v², plus, selon le bord, les termes ½ b v(1)² − ½ b v(0)² (qui viennent de ∫ b v′ v = ½[b v²]) et, en Robin, α_R (v(0)² + v(1)²).",
+"**La coercivité :** il existe α > 0 tel que a(v, v) ≥ α‖v‖²_{H¹} pour toute v de l'espace. Le schéma calcule le meilleur α (plus petite valeur propre, éléments finis à 40 mailles) et trace la fonction v qui l'atteint.",
+"**Les conditions au bord changent l'espace :** Dirichlet impose v = 0 (la fonction tracée s'y annule), Neumann et Robin laissent v libre au bord.",
+"**Pourquoi c'est ici :** l'encadré dit que l'ellipticité se lit à l'œil nu, mais que la coercivité dépend aussi des termes d'ordre inférieur et du bord. Le schéma compare le test rapide et la réponse exacte."]);
 
 {
 const $=s=>document.querySelector(s);
