@@ -100,7 +100,7 @@ Affaiblir **élargit** la notion de solution, sans rien jeter. Si une solution c
 
 :::box
 **Où on va** · *transition ajoutée par Claude*
-La section 2 a dit qu'il faut un espace **complet** pour démontrer l'existence. Reste à savoir lequel. Ici, on montre que l'énergie de l'équation choisit l'espace à notre place, et pourquoi \(L^2\), \(C^2\) ou \(H^2\) échouent là où \(H^1\) réussit.
+La section 2 a montré que l'existence repose sur un espace **complet** (directement pour la méthode d'énergie, et à l'intérieur de Riesz en linéaire). Reste à savoir lequel. Ici, on montre que l'énergie de l'équation choisit l'espace à notre place, et pourquoi \(L^2\), \(C^2\) ou \(H^2\) échouent là où \(H^1\) réussit.
 :::
 
 C'est la question qui débloque tout : *qu'est-ce qui fait que c'est \(H^1\), et pas \(L^2\), \(C^1\) ou \(H^2\) ?* Réponse courte : **\(H^1\) est l'ensemble des fonctions d'énergie finie, et c'est le seul espace où l'énergie est à la fois contrôlée et complète.**
@@ -203,7 +203,7 @@ En injectant \(q = -k\nabla u\) dans le bilan stationnaire, on obtient \(-\opera
 - La loi de flux \(q = -k\nabla u\) : le flux descend la pente, du chaud vers le froid ; \(k > 0\) mesure la facilité de passage.
 - Même loi, quatre noms : Fourier, Fick, Darcy, Ohm.
 - Matériau anisotrope : \(k\) devient une matrice \(K\), le flux n'est plus parallèle au gradient ; l'ellipticité dit que le flux va toujours vers le froid.
-- Le bloc \(k\nabla u\) est le flux lui-même : on ne le développe jamais.
+- Le bloc \(k\nabla u\) est le flux lui-même (au signe près) : on ne le développe jamais.
 :::
 
 [[sim:spgrad]]
@@ -267,7 +267,7 @@ Avec une source \(f \ge 0\) : \(-\Delta u = f \ge 0\) dit que \(u\) est partout 
 
 :::box
 **Où on va** · *transition ajoutée par Claude*
-La diffusion (sections 5 à 7) échange entre voisins. Le terme suivant de l'équation générale agit **sans voisins**, sur place. C'est lui qui, dans les exos, rend la coercivité gratuite.
+La diffusion (sections 5 à 7) échange entre voisins. Le terme suivant de l'équation générale agit **sans voisins**, sur place. Quand \(c \ge c_0 > 0\), c'est lui qui, dans les exos, donne la coercivité sans Poincaré.
 :::
 
 Le terme \(cu\) (sans dérivée) est une **production ou une perte proportionnelle à \(u\) lui-même**, sur place, sans échange avec les voisins.
@@ -296,7 +296,7 @@ Physiquement : la perte \(cu\) **ancre la solution**. Même si aucun bord n'impo
 
 :::box
 **Où on va** · *transition ajoutée par Claude*
-Après la diffusion (ordre 2) et la réaction (ordre 0), le terme d'ordre 1 : le transport par un courant. C'est le seul qui brise la symétrie de \(a\), d'où l'encadré « et quand \(a\) n'est pas symétrique ? » de la section 4.
+Après la diffusion (ordre 2) et la réaction (ordre 0), le terme d'ordre 1 : le transport par un courant. Avec une diffusion symétrique (\(k\) scalaire ou \(K\) symétrique), c'est lui qui brise la symétrie de \(a\), d'où l'encadré « et quand \(a\) n'est pas symétrique ? » de la section 4.
 :::
 
 Le terme \(b\cdot\nabla u\) décrit une quantité **transportée par un écoulement** de vitesse \(b(x)\) : de la fumée dans le vent, un polluant dans une rivière, de la chaleur dans un fluide qui circule.
@@ -444,7 +444,7 @@ La nature choisit l'équilibre qui réalise le meilleur compromis : se déformer
 
 :::box
 **Où on va** · *transition ajoutée par Claude*
-Jusqu'ici, tout était d'ordre 2. Le bilaplacien du sujet blanc est d'ordre 4 : la même logique s'applique (énergie, essentiel / naturel), avec un sens physique pour chaque dérivée.
+Jusqu'ici, tout était d'ordre 2 en espace. Le bilaplacien du sujet blanc est d'ordre 4 : la même logique s'applique (énergie, essentiel / naturel), avec un sens physique pour chaque dérivée.
 :::
 
 \(\Delta^2 u = f\) (en 1D, \(EI\,u'''' = f\)) est l'équation d'une **plaque** ou d'une **poutre** en flexion *(complément de mécanique, hors poly)*. Chaque dérivée a un sens :
