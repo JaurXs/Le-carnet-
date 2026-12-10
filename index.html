@@ -2581,6 +2581,205 @@ spenorm(el){EK.mk(el,'L’erreur de Galerkin : en norme d’énergie et en norme
   meta.innerHTML=`Pente mesurée sur les deux derniers maillages : énergie <b>${EK.fmt(sl(1),2)}</b> (trait plein clair, attendu 1), L² <b>${EK.fmt(sl(2),2)}</b> (rouge, attendu 2). Diviser h par 2 divise l’erreur d’énergie par 2, l’erreur L² par 4. La norme d’énergie est celle où Galerkin est <b>optimal</b> (meilleure approximation dans V_h) ; le gain en L² vient d’un argument de dualité (Aubin–Nitsche), invisible dans la norme d’énergie.`})}
 });
 
+/* ===== Analyse et conception des systèmes de production : schémas (ajout de Claude) ===== */
+const AK={
+  box(x,cx,cy,w,h,t,col,fill){x.fillStyle=fill||'rgba(26,46,106,.9)';x.strokeStyle=col;x.lineWidth=1.5;x.fillRect(cx-w/2,cy-h/2,w,h);x.strokeRect(cx-w/2,cy-h/2,w,h);
+    x.fillStyle=col;x.font='12px system-ui';x.textAlign='center';x.textBaseline='middle';String(t).split('\n').forEach((s,i,a)=>x.fillText(s,cx,cy+(i-(a.length-1)/2)*14));x.textBaseline='alphabetic'},
+  arrow(x,a,b,c,d,col,lw=1.5){x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();const an=Math.atan2(d-b,c-a);x.beginPath();x.moveTo(c,d);x.lineTo(c-8*Math.cos(an-.4),d-8*Math.sin(an-.4));x.lineTo(c-8*Math.cos(an+.4),d-8*Math.sin(an+.4));x.closePath();x.fill()},
+  hbars(F,rows,max,o={}){const{x,w,h}=F;x.clearRect(0,0,w,h);const L=o.lw||150,n=rows.length,bh=Math.min(26,(h-10)/n-6);
+    rows.forEach((r,i)=>{const y=8+i*(bh+6);x.fillStyle=DCOL.dim;x.font='12px system-ui';x.textAlign='right';x.fillText(r[0],L-6,y+bh*.7);
+      const ww=Math.max(0,(w-L-70)*Math.min(1,r[1]/max));x.fillStyle=r[2]||'rgba(149,166,220,.55)';x.fillRect(L,y,ww,bh);x.fillStyle=DCOL.bone;x.textAlign='left';x.fillText(r[3]!==undefined?r[3]:EK.fmt(r[1],1),L+ww+6,y+bh*.7)})},
+  f0:v=>(+v).toLocaleString('fr-FR',{maximumFractionDigits:0}),
+  f1:v=>(+v).toLocaleString('fr-FR',{maximumFractionDigits:1}),
+  f2:v=>(+v).toLocaleString('fr-FR',{maximumFractionDigits:2}),
+  f3:v=>(+v).toLocaleString('fr-FR',{maximumFractionDigits:3}),
+  pct:v=>(100*v).toLocaleString('fr-FR',{maximumFractionDigits:1})+' %'
+};
+Object.assign(DSIM,{
+/* ---------- Chapitre 1 ---------- */
+acneutre(el){const S=[['« Installer un évaporateur triple effet »','Réduire la teneur en eau jusqu’à la concentration cible.'],
+  ['« Mettre un convoyeur entre A et B »','Transférer le flux de A vers B au débit requis, sans dégradation.'],
+  ['« Utiliser un robot pour palettiser »','Former et sécuriser les unités logistiques à la cadence requise.'],
+  ['« Ajouter une 2e salle de consultation »','Réduire le temps d’attente des patients avant prise en charge.'],
+  ['« Ajouter 20 lits »','Absorber les variations de la demande d’hospitalisation en maintenant le niveau de service.'],
+  ['« Réduire la teneur en eau jusqu’à 28 °Brix »',null]];
+  EK.mk(el,'Le test de neutralité technologique','Choisis un énoncé, puis ton verdict. Question à se poser : pourrait-on le satisfaire par plusieurs solutions différentes ?',
+  EK.SEG('s',S.map((_,i)=>'Énoncé '+(i+1)))+EK.SEG('r',['c’est une solution','c’est un besoin neutre']),0,({v,meta})=>{
+    const [e,ref]=S[v.s],isSol=!!ref,ok=(v.r===0)===isSol;
+    meta.innerHTML=`<b>${e}</b><br>${ok?'✓ Juste.':'✗ Pas tout à fait.'} ${isSol?`C’est une <b>solution</b> : une seule technologie peut le satisfaire. Version neutre : <i>${ref}</i> Plusieurs solutions redeviennent possibles.`:`C’est un <b>besoin</b> : évaporation multi-effet, recompression de vapeur ou membranes peuvent toutes le satisfaire. Le critère (°Brix) et le niveau (28) sont donnés sans nommer de machine.`}`})},
+acmatur(el){const H=[['R-01 Brix 28 ± 1','V',.15,.9],['R-02 débit de campagne 20 t/h','O',.5,.85],['R-03 disponibilité ≥ 95 %','H',.85,.8],['R-04 coût ≤ X MAD/t','O',.5,.6],['R-05 énergie ≤ X kWh/t','H',.8,.4]];
+  EK.mk(el,'Quelle hypothèse tester d’abord ? Incertitude × impact','Place une donnée dans la grille avec ses deux curseurs, ou choisis une exigence du cours. Le quadrant dit quoi faire.',
+  EK.SEG('h',H.map(h=>h[0].split(' ')[0]))+EK.SEG('m',['exigence du cours','mes curseurs'])+EK.S('incertitude','u',0,1,.05,.5)+EK.S('impact sur la décision','i',0,1,.05,.5),260,({v,F,meta})=>{
+    const{x,w,h}=F;x.clearRect(0,0,w,h);const L=60,T=10,W=w-L-20,Hh=h-50;let u=v.u,im=v.i,lab='ta donnée';if(v.m===0){u=H[v.h][2];im=H[v.h][3];lab=H[v.h][0]+' ('+H[v.h][1]+')'}
+    const q=[['SURVEILLER',0,0],['VALIDER AVANT DÉCISION',1,0],['DOCUMENTER / DIFFÉRER',0,1],['PRIORITÉ : RECHERCHER / TESTER',1,1]];
+    q.forEach(([t,a,b])=>{const X=L+a*W/2,Y=T+(1-b)*Hh/2;x.fillStyle=a&&b?'rgba(243,104,127,.22)':'rgba(149,166,220,.12)';x.fillRect(X+2,Y+2,W/2-4,Hh/2-4);EK.text(x,t,X+W/4,Y+Hh/4,DCOL.bone,'center','11px system-ui')});
+    EK.text(x,'impact →',L+W/2,h-14,DCOL.dim,'center');x.save();x.translate(16,T+Hh/2);x.rotate(-Math.PI/2);EK.text(x,'incertitude →',0,0,DCOL.dim,'center');x.restore();
+    const px=L+im*W,py=T+(1-u)*Hh;x.fillStyle=DCOL.red;x.beginPath();x.arc(px,py,7,0,7);x.fill();
+    const qd=(im>=.5?1:0)+(u>=.5?2:0),act=['à surveiller','à valider avant toute décision engageante','à documenter, on peut différer','à rechercher et tester en priorité'][qd];
+    meta.innerHTML=`<b>${lab}</b> : criticité ∝ incertitude × impact = ${AK.f2(u*im)}. Cette donnée est <b>${act}</b>.${v.m===0?' (Placement illustratif : le statut V/O/H donne l’incertitude, l’impact est mon estimation.)':''}`})},
+acnaif(el){EK.mk(el,'Le calcul naïf, erreur par erreur','Active ou désactive chaque erreur du calcul « naturel ». Barres : tonnes de tomates par tonne de concentré, tonnage à acheter, nombre de remplisseuses.',
+  EK.SEG('a',['TRS juste (capacité)','TRS divisé comme un rendement'],1)+EK.SEG('b',['qualité comptée une fois','qualité comptée deux fois'],1)+EK.SEG('c',['fûts comptés en fûts','« 8 fûts/h » lus 8 t/h'],1),230,({v,F,meta})=>{
+    const tt=6.65*(v.a?2.78:1)*(v.b?1.05:1),Mt=.1*tt,rem=Math.ceil(36.2*(v.a?1.25:1)*(v.b?1.02:1)*(v.c?.2:1)-1e-9);
+    AK.hbars(F,[['t de tomates / t',tt,null,AK.f1(tt)+' t/t (physique ≈ 6,6)'],['tomates à acheter',Mt,Mt>1.44?'rgba(243,104,127,.6)':null,AK.f2(Mt)+' Mt (Maroc : 1,44 Mt)'],['remplisseuses',rem/2,rem<37?'rgba(243,104,127,.6)':null,rem+' (juste : 37)']],20);
+    meta.innerHTML=`${v.a?'<b>TRS divisé comme un rendement</b> : des heures perdues comptées comme des tonnes perdues (× 2,78). ':''}${v.b?'<b>Qualité comptée deux fois</b> (× 1,05). ':''}${v.c?'<b>Erreur d’unité</b> : 8 fûts/h de 200 kg = 1,6 t/h, pas 8 t/h (÷ 5). ':''}${!v.a&&!v.b&&!v.c?'Calcul juste : ≈ 6,6 t de tomates par tonne, 0,66 Mt, 37 remplisseuses.':''} ${rem<37?'Le dernier poste est <b>sous</b>-dimensionné : les erreurs ne vont pas toutes dans le même sens.':''}`})},
+/* ---------- Étape 2 ---------- */
+acinterf(el){const I=[['Vapeur → évaporateur','vapeur livrée sous une pression plus basse que celle des garanties : l’évaporateur n’atteint pas sa capacité',[3]],
+  ['Eau de refroidissement → condenseur','eau plus chaude l’été : vide dégradé au dernier effet, évaporation en baisse en pleine campagne',[3]],
+  ['Électricité → ligne','micro-coupure : le stérilisateur s’arrête, lot non stérile, plusieurs heures de nettoyage et de redémarrage',[4,3]],
+  ['Contrôle-commande','un automate par équipementier : stérilisation non tracée, lots non libérables',[5]],
+  ['Apports → réception','fosse calculée sur la moyenne : files de camions de plusieurs heures en pointe, tomates qui se dégradent',[0]],
+  ['Production → effluents','station calculée sur le débit moyen : la vidange d’une NEP la dépasse, rejets non conformes, arrêt imposé possible',[0,1,2,3,4,5]],
+  ['Conditionnement → logistique','évacuation des fûts sous-dimensionnée : les fûts s’accumulent, la remplisseuse s’arrête, puis l’évaporateur',[5,4,3]]];
+  EK.mk(el,'Une interface mal définie arrête des machines parfaites','Choisis une interface et dis si elle est bien ou mal définie. Les blocs rouges sont ceux qui s’arrêtent ou perdent leur capacité.',
+  EK.SEG('i',I.map((a,k)=>String(k+1)))+EK.SEG('d',['bien définie','mal définie'],1),200,({v,F,meta})=>{
+    const{x,w,h}=F;x.clearRect(0,0,w,h);const B=['Recevoir','Préparer','Extraire','Concentrer','Stabiliser','Expédier'],n=B.length,bw=Math.min(92,(w-20)/n-10),y=h/2;
+    const hit=v.d?I[v.i][2]:[];B.forEach((b,k)=>{const cx=10+(k+.5)*(w-20)/n;AK.box(x,cx,y,bw,40,b,hit.includes(k)?DCOL.red:DCOL.bone,hit.includes(k)?'rgba(243,104,127,.25)':null);if(k<n-1)AK.arrow(x,cx+bw/2,y,cx+(w-20)/n-bw/2,y,DCOL.dim)});
+    EK.text(x,'Interface '+(v.i+1)+' : '+I[v.i][0],w/2,24,v.d?DCOL.red:DCOL.green,'center','13px system-ui');
+    meta.innerHTML=v.d?`<b>Mal définie</b> : ${I[v.i][1]}. Chaque machine est conforme ; c’est l’échange entre elles qui échoue.`:`<b>Bien définie</b> : objet échangé, niveau requis, conditions, responsable nommé, criticité. Rien ne s’arrête.`})},
+/* ---------- Étape 3 ---------- */
+actemps(el){EK.mk(el,'Du temps calendaire au temps utile','Règle la campagne et les pertes. Le débit à installer se calcule sur la dernière barre, jamais sur la première.',
+  EK.S('jours de campagne','j',60,150,5,90)+EK.S('heures par jour','hj',8,24,1,24)+EK.S('disponibilité A','a',.8,1,.01,.9)+EK.S('performance × qualité','pq',.8,1,.01,.95),210,({v,F,meta})=>{
+    const ouv=v.j*v.hj,fon=ouv*v.a,ut=fon*v.pq;
+    AK.hbars(F,[['calendaire',8760,null,'8 760 h'],['ouverture',ouv,null,AK.f0(ouv)+' h'],['fonctionnement',fon,null,AK.f0(fon)+' h'],['utile',ut,'rgba(143,176,138,.7)',AK.f0(ut)+' h ('+AK.pct(ut/8760)+' du calendrier)']],8760);
+    meta.innerHTML=`TRS = ${AK.f3(v.a*v.pq)}. Débits de conception : <b>${AK.f0(655000/ut)} t/h de tomates</b>, <b>${AK.f1(100000/ut)} t/h de concentré</b>. Sur le calendrier, on aurait trouvé ${AK.f1(100000/8760)} t/h de concentré : ${AK.f1(100000/ut/(100000/8760))} fois trop peu.`})},
+acbilan(el){EK.mk(el,'Le bilan matière, poste par poste','La matière sèche (MS) se conserve : c’est elle qui relie la tomate au fût. Change les données et regarde chaque poste dans sa propre unité.',
+  EK.S('tomates (t/h)','q',200,500,1,357)+EK.S('Brix de la tomate','b',3.5,6,.1,4.5)+EK.S('MS récupérée','r',.85,1,.01,.95)+EK.S('pertes de masse (tri, extraction)','p',0,.12,.01,.06)+EK.S('Brix du concentré','bc',18,38,1,28)+EK.S('masse d’un fût (t)','f',.2,.3,.005,.245),240,({v,F,meta})=>{
+    const ms=v.q*v.b/100,jus=v.q*(1-v.p),msj=ms*v.r,con=msj/(v.bc/100),eau=jus-con,per=v.q-jus,fu=con/v.f;
+    AK.hbars(F,[['tomates',v.q,null,AK.f0(v.q)+' t/h (MS '+AK.f1(ms)+')'],['pertes',per,null,AK.f1(per)+' t/h'],['jus',jus,null,AK.f0(jus)+' t/h (MS '+AK.f1(msj)+')'],['eau évaporée',eau,'rgba(127,167,201,.7)',AK.f0(eau)+' t/h → condensats'],['concentré',con,'rgba(143,176,138,.7)',AK.f1(con)+' t/h'],['fûts',fu/4,null,AK.f0(fu)+' fûts/h, un toutes les '+AK.f1(3600/fu)+' s']],v.q);
+    meta.innerHTML=`Bouclage : ${AK.f1(per)} + ${AK.f1(eau)} + ${AK.f1(con)} = ${AK.f1(per+eau+con)} t/h ✓. Pour 1 t de tomates : ${AK.f3(con/v.q)} t de concentré, soit <b>${AK.f2(v.q/con)} t de tomates par tonne de concentré</b>. Pour 100 000 t/an : ${AK.f0(100000/con)} h de marche.`})},
+acbrix(el){const D=[3.9,4.1,4.2,4.3,4.4,4.6,4.7,4.8,4.9,5.1];EK.mk(el,'L’évaporateur est acheté en eau : quel Brix de conception ?','Choisis le Brix sur lequel tu dimensionnes. Gauche : concentré produit selon le Brix de la tomate. Droite : les 10 jours du cours, en rouge ceux où l’objectif de 54 t/h n’est pas tenu.',
+  EK.S('Brix de conception','bd',3.9,5.1,.1,4.5),230,({v,F,meta})=>{
+    const E=54*(28-v.bd)/v.bd,Q=b=>E*b/(28-b),P=EK.panels(F,2);
+    dplot(P[0],{xr:[3.8,5.2],yr:[0,70],xl:'Brix de la tomate',curves:[{f:Q,col:DCOL.bone}],hl:[[54,DCOL.green]],vlines:[[v.bd,DCOL.red]]});
+    dplot(P[1],{xr:[.5,10.5],yr:[0,70],xl:'jour (classé par Brix)',bars:D.map((b,i)=>[i+1,Q(b)]),hl:[[54,DCOL.green]]});
+    const k=D.filter(b=>Q(b)<54-1e-9).length;
+    meta.innerHTML=`Évaporateur : <b>${AK.f0(E)} t/h d’eau</b> (${E>=280?'+':''}${AK.f0(100*(E/280.4-1))} % par rapport au calcul sur la moyenne 4,5). À 4,0 °Brix il donnerait ${AK.f1(Q(4))} t/h. <b>${k} jour${k>1?'s':''} sur 10</b> sous les 54 t/h. Le cours retient 4,2 (2 jours sur 10) : c’est le risque accepté, écrit et justifié.`})},
+acprofil(el){const A=[5200,7150,8650,11350,12500,11200,10900,9700,9400,8850,7250,5500,4150];EK.mk(el,'Capacité calée sur la moyenne ou sur la pointe ?','Profil des apports reconstruit pour retrouver les chiffres de la diapositive (moyenne 8 600 t/j, pointe 12 500 t/j). Déplace la capacité de la ligne.',
+  EK.S('capacité de la ligne (t/j)','c',8000,13000,100,8600),240,({v,F,meta})=>{
+    const tot=A.reduce((s,a)=>s+a,0),lost=A.reduce((s,a)=>s+Math.max(0,a-v.c),0),used=A.reduce((s,a)=>s+Math.min(a,v.c),0)/(v.c*A.length);
+    dplot(F,{xr:[.5,13.5],yr:[0,14000],xl:'semaine de campagne (t/j)',bars:A.map((a,i)=>[i+1,a]),hl:[[v.c,DCOL.red],[8600,DCOL.dim]]});
+    meta.innerHTML=`Apports perdus : <b>${AK.pct(lost/tot)}</b> (≈ ${AK.f0(lost*7)} t de tomates sur la campagne). Utilisation moyenne : <b>${AK.pct(used)}</b>. Capacité : +${AK.f0(100*(v.c/8600-1))} % par rapport à la moyenne. Ce qui dépasse la ligne rouge est <b>perdu, pas différé</b> : la tomate ne se garde que quelques heures.`})},
+actakt(el){EK.mk(el,'Takt, temps de cycle et goulot à la réception','Les camions (15 t) arrivent au rythme imposé par la récolte. Chaque étape doit sortir un camion au moins aussi vite qu’il en arrive : CT ÷ m ≤ takt.',
+  EK.SEG('p',['apports sur 12 h (714 t/h)','apports sur 20 h (428 t/h)'],1)+EK.S('ponts-bascules (1,8 min)','m1',1,4,1,2)+EK.S('laborantins (6 min)','m2',1,7,1,3)+EK.S('quais de déchargement (40 min)','m3',5,40,1,20),240,({v,F,meta})=>{
+    const R=v.p?428/15:714/15,tt=60/R,st=[['pesée',1.8,v.m1],['laboratoire',6,v.m2],['déchargement',40,v.m3]],ct=st.map(s=>s[1]/s[2]);
+    dplot(F,{xr:[.5,3.5],yr:[0,Math.max(4,1.3*Math.max(...ct))],xl:'pesée · laboratoire · déchargement (min par camion)',bars:ct.map((c,i)=>[i+1,c]),bw:.6,hl:[[tt,DCOL.red]]});
+    const cap=st.map(s=>60*s[2]/s[1]),cmin=Math.min(...cap),g=cap.indexOf(cmin),u=R/cmin;
+    meta.innerHTML=`Arrivées : ${AK.f1(R)} camions/h, <b>takt ${AK.f2(tt)} min</b> (ligne rouge). Capacités : ${cap.map((c,i)=>st[i][0]+' '+AK.f0(c)+'/h').join(', ')}. ${u>1?`<b>Goulot : ${st[g][0]}</b> (u = ${AK.f2(u)}) : la file gagne ${AK.f1(R-cmin)} camions/h, la ligne ne reçoit que ${AK.f0(cmin*15)} t/h.`:`Tout suit : étape la plus chargée ${st[g][0]}, u = ${AK.f2(u)}${u>.9?' (proche de 1 : files à la moindre variabilité)':''}.`}`})},
+/* ---------- Étape 4 ---------- */
+acfosse(el){EK.mk(el,'La fosse sur une journée de pointe','Même tonnage (8 568 t), livré entre 6 h et 6 h + H ; la ligne traite 357 t/h, 24 h/24. Courbe : le stock en fosse.',
+  EK.S('durée des livraisons H (h)','H',8,24,.5,12),230,({v,F,meta})=>{
+    const Q=8568,R=357,ra=Q/v.H,I=t=>t<=v.H?(ra-R)*t:Math.max(0,(ra-R)*v.H-R*(t-v.H)),Im=(ra-R)*v.H,Ib=Im/2,Wb=Ib/R,Wm=Im/R;
+    dplot(F,{xr:[0,24],yr:[0,4600],xl:'heures après 6 h',curves:[{f:I,col:DCOL.bone,fill:1}],vlines:[[v.H,DCOL.red]],hl:[[Ib,DCOL.green]]});
+    meta.innerHTML=`Livraisons à ${AK.f1(ra)} t/h. Stock maximal <b>${AK.f0(Im)} t</b> à ${AK.f1(6+v.H)} h. Stock moyen (ligne verte) ${AK.f0(Ib)} t → Little : séjour moyen <b>${AK.f1(Wb)} h</b>. Attente de la dernière tonne (FIFO, sortie constante) : <b>${AK.f1(Wm)} h</b> = 24 − H. ${Wm<=8?'✓ ≤ 8 h':'✗ > 8 h : il faut H ≥ 16 h'}.`})},
+acflux(el){EK.mk(el,'Courbes cumulées : le stock se lit en vertical, l’attente en horizontal','A(t) : tonnes arrivées depuis 6 h. D(t) : tonnes sorties. Choisis une tonne (par son rang dans la journée) et suis-la.',
+  EK.S('durée des livraisons H (h)','H',8,24,.5,12)+EK.S('tonne suivie (rang, en % de la journée)','k',1,100,1,100),240,({v,F,meta})=>{
+    const Q=8568,R=357,ra=Q/v.H,A=t=>Math.min(Q,ra*t),D=t=>Math.min(Q,R*t),q=Q*v.k/100,ta=q/ra,td=q/R;
+    dplot(F,{xr:[0,24],yr:[0,9000],xl:'heures après 6 h (t cumulées)',curves:[{f:A,col:DCOL.red},{f:D,col:DCOL.blue}],vlines:[[ta,DCOL.dim],[td,DCOL.dim]],hl:[[q,DCOL.green]]});
+    meta.innerHTML=`Rouge : arrivées A(t) ; bleu : sorties D(t). La tonne n° ${AK.f0(q)} arrive à ${AK.f1(6+ta)} h et sort à ${AK.f1(6+td)} h : <b>attente ${AK.f1(td-ta)} h</b> (écart horizontal). À son arrivée, le stock est A − D = <b>${AK.f0(A(ta)-D(ta))} t</b> (écart vertical). En FIFO, son attente vaut ce stock ÷ 357 = ${AK.f1((A(ta)-D(ta))/R)} h.`})},
+aclittle(el){const st={L:[[0,3],[1,4],[2,2],[4,4],[6,3]]};EK.mk(el,'Little : la même aire, comptée deux fois','Cinq lots dans la fosse, observée 10 h. Choisis un lot et déplace son arrivée ou sa durée. En haut : chaque lot est une barre. En bas : combien de lots sont présents chaque heure.',
+  EK.SEG('l',['L1','L2','L3','L4','L5'])+EK.S('arrivée (h)','a',0,9,1,0)+EK.S('séjour (h)','d',1,6,1,3),270,({v,F,meta,c})=>{
+    const L=st.L;if(st.last!==v.l){st.last=v.l;c.querySelector('[data-k=a]').value=L[v.l][0];c.querySelector('[data-k=d]').value=L[v.l][1];v.a=L[v.l][0];v.d=L[v.l][1];c.querySelectorAll('input[data-k]').forEach(i=>i.parentNode.querySelector('b').textContent=i.value)}
+    L[v.l]=[Math.min(v.a,10-v.d),v.d];const{x,w,h}=F;x.clearRect(0,0,w,h);const L0=40,Wd=w-L0-20,cw=Wd/10,rh=16;
+    L.forEach(([a,d],i)=>{x.fillStyle=i===v.l?'rgba(243,104,127,.6)':'rgba(149,166,220,.55)';x.fillRect(L0+a*cw,8+i*(rh+3),d*cw,rh);EK.text(x,'L'+(i+1),L0-6,8+i*(rh+3)+12,DCOL.dim,'right');EK.text(x,d+' h',L0+(a+d)*cw+4,8+i*(rh+3)+12,DCOL.bone)});
+    const cnt=Array.from({length:10},(_,k)=>L.filter(([a,d])=>a<=k&&k<a+d).length),y0=h-24,sc=22;
+    cnt.forEach((n,k)=>{x.fillStyle='rgba(143,176,138,.6)';x.fillRect(L0+k*cw+2,y0-n*sc,cw-4,n*sc);EK.text(x,String(n),L0+(k+.5)*cw,y0-n*sc-4,DCOL.bone,'center');EK.text(x,k+'h',L0+k*cw,h-8,DCOL.dim,'center','10px system-ui')});
+    const S=L.reduce((s,l)=>s+l[1],0),Sc=cnt.reduce((s,n)=>s+n,0);
+    meta.innerHTML=`Par lignes (séjours) : ${L.map(l=>l[1]).join(' + ')} = <b>${S} lot·h</b>. Par colonnes (stock heure par heure) : ${cnt.join(' + ')} = <b>${Sc} lot·h</b>. Même aire. T = 10 h : R = 5/10 = 0,5 lot/h, W̄ = ${S}/5 = ${AK.f1(S/5)} h, Ī = ${Sc}/10 = ${AK.f1(Sc/10)} lot = R × W̄ = ${AK.f1(.5*S/5)} ✓.`})},
+acentrepot(el){EK.mk(el,'L’entrepôt : produire en quelques mois, vendre toute l’année','100 kt de concentré produits pendant la campagne, vendus régulièrement. Stock = production cumulée − ventes cumulées.',
+  EK.S('durée de la campagne (mois)','c',1,6,.5,3)+EK.S('durée des ventes (mois)','s',6,12,.5,12),220,({v,F,meta})=>{
+    const P=t=>Math.min(100,100*t/v.c),V=t=>Math.min(100,100*t/v.s),I=t=>Math.max(0,P(t)-V(t));
+    let ar=0;for(let i=0;i<1200;i++){ar+=I((i+.5)*.01)*.01}const pk=I(v.c),Ib=ar/12,W=Ib/(100/12);
+    dplot(F,{xr:[0,12],yr:[0,100],xl:'mois depuis le début de campagne (kt)',curves:[{f:P,col:DCOL.green,dash:1},{f:V,col:DCOL.blue,dash:1},{f:I,col:DCOL.bone,fill:1}],hl:[[Ib,DCOL.red]]});
+    meta.innerHTML=`Pic <b>${AK.f1(pk)} kt</b> au mois ${AK.f1(v.c)} ; aire ${AK.f0(ar)} kt·mois ; stock moyen sur l’année (rouge) <b>${AK.f1(Ib)} kt</b>. Little : séjour moyen = ${AK.f1(Ib)} ÷ ${AK.f1(100/12)} kt/mois = <b>${AK.f1(W)} mois</b>. Surface de l’entrepôt : sur le pic, pas sur la moyenne.`})},
+/* ---------- Étapes 5-6 ---------- */
+aclots(el){EK.mk(el,'Une cuve par lots évapore ce que sa paroi transmet','Q = U × A × ΔT. Un lot : 31 t d’eau à évaporer pour 6 t de concentré. Chaleur latente ≈ 2 300 kJ/kg.',
+  EK.S('U (kW/m²·K)','U',.5,2.5,.1,1)+EK.S('surface chauffée A (m²)','A',20,400,5,50)+EK.S('écart de température ΔT (K)','dT',20,80,1,50),210,({v,F,meta})=>{
+    const Q=v.U*v.A*v.dT,ev=Q/2300*3.6,tc=31/ev,cyc=tc+.5,pc=6/cyc,n=Math.ceil(54/pc-1e-9);
+    AK.hbars(F,[['puissance',Q/1000,null,AK.f0(Q)+' kW'],['eau évaporée',ev,null,AK.f1(ev)+' t/h'],['durée de concentration',tc,'rgba(243,104,127,.55)',AK.f1(tc)+' h'],['cuves pour 54 t/h',n/10,null,n+' cuves (naïf : 14)']],Math.max(20,Q/1000,tc,n/10));
+    meta.innerHTML=`Cycle réel : ${AK.f1(tc)} h de concentration + 30 min de remplissage et vidange = ${AK.f1(cyc)} h. Une cuve sort ${AK.f2(pc)} t/h de concentré ; il en faut <b>${n}</b>. Pour concentrer en 1 h, il faudrait ≈ ${AK.f0(31000*2300/3600/(v.U*v.dT))} m² de paroi. <i>Et c’est optimiste : la paroi mouillée diminue quand le niveau baisse.</i>`})},
+aceffets(el){EK.mk(el,'Combien d’effets ? Énergie contre capital','Vapeur ≈ 308/N t/h, surface ≈ 1 840 × N m² (ordres de grandeur du cours). Coût annuel = vapeur achetée + annuité de la surface (0,117).',
+  EK.S('nombre d’effets N','N',1,8,1,4)+EK.S('heures de marche par an','hr',1000,8000,100,1840)+EK.S('prix de la vapeur (€/t)','p',10,50,1,25)+EK.S('coût installé (€/m²)','cm',2000,6000,100,3500),240,({v,F,meta})=>{
+    const a=308*v.hr*v.p/1e6,b=1840*v.cm*.117/1e6,C=N=>a/N+b*N,Ns=Math.sqrt(a/b);
+    dplot(F,{xr:[1,9],yr:[0,Math.max(5,1.1*C(1),C(9))],xl:'nombre d’effets N (M€/an)',curves:[{f:C,col:DCOL.bone},{f:N=>a/N,col:DCOL.red,dash:1},{f:N=>b*N,col:DCOL.blue,dash:1}],vlines:[[Ns,DCOL.green],[v.N,DCOL.dim]]});
+    meta.innerHTML=`Optimum <b>N* = √(a/b) = ${AK.f1(Ns)}</b> (vert). Pour N = ${v.N} : vapeur ${AK.f0(308/v.N)} t/h (≈ ${AK.f0(308/v.N*2200/3600)} MW), surface ≈ ${AK.f0(1840*v.N)} m², coût ${AK.f2(C(v.N))} M€/an. Rouge : énergie a/N ; bleu : capital b·N. Plus d’heures de marche ou une vapeur plus chère poussent N* vers le haut.`})},
+acmulti(el){const C=['vapeur','investissement','suivi des apports','résilience','qualité','simplicité'],O={A:[2,4,2,2,3,5],B:[4,3,2,2,3,4],C:[4,2,5,5,4,3],X:[5,5,5,1,5,5]};
+  EK.mk(el,'Somme pondérée : ce que les poids décident','Poids normalisés à 100 %. Les notes de A, B et C sont celles du cours ; X est l’option fictive du cours (5 partout, mais une seule ligne : 1 en résilience).',
+  C.map((c,i)=>EK.S(c,'w'+i,0,40,1,[25,20,20,15,10,10][i])).join('')+EK.SEG('x',['sans X','avec X'])+EK.SEG('m',['somme pondérée','avec veto : résilience ≥ 2']),230,({v,F,meta})=>{
+    const w=C.map((_,i)=>v['w'+i]),sw=w.reduce((s,a)=>s+a,0)||1,ks=v.x?['A','B','C','X']:['A','B','C'];
+    const sc=ks.map(k=>[k,O[k].reduce((s,n,i)=>s+n*w[i],0)/sw,v.m&&O[k][3]<2]);
+    dplot(F,{xr:[.5,ks.length+.5],yr:[0,5],xl:ks.join(' · ')+' (score sur 5)',bars:sc.map((s,i)=>[i+1,s[2]?0:s[1]]),bw:.6});
+    const ok=sc.filter(s=>!s[2]).sort((p,q)=>q[1]-p[1]);
+    meta.innerHTML=`Poids réels : ${C.map((c,i)=>c+' '+AK.f0(100*w[i]/sw)+' %').join(', ')}. Scores : ${sc.map(s=>s[0]+' '+(s[2]?'éliminée (veto)':AK.f2(s[1]))).join(' · ')}. <b>Classement : ${ok.map(s=>s[0]).join(' > ')}</b>. ${v.x&&!v.m?'X gagne : le 1 en résilience a disparu dans la moyenne (compensation totale).':''}`})},
+acrempl(el){const K=[['manuel assisté',163.7,.794],['semi-automatique',126.7,.866],['automatique',106.7,.894]];EK.mk(el,'Têtes de remplissage et tampon aseptique','Demande : 222,3 fûts/h (54,5 t/h, fûts de 245 kg). Un arrêt du remplissage remplit le tampon ; la marge des têtes le vide ensuite.',
+  EK.SEG('k',K.map(k=>k[0]),1)+EK.S('nombre de têtes','n',6,16,1,10)+EK.S('durée de l’arrêt (min)','t',0,60,1,30)+EK.S('volume du tampon (m³)','V',10,50,1,30),230,({v,F,meta})=>{
+    const [nm,cy,trs]=K[v.k],cad=3600/cy*trs,cap=v.n*cad,u=222.3/cap,Vt=v.V*1.115,dr=cap*.245-54.5,acc=54.5*v.t/60,ov=acc>Vt;
+    const Ilev=t=>{const t1=v.t/60;if(t<=t1)return Math.min(Vt,54.5*t);return Math.max(0,Math.min(Vt,acc)-dr*(t-t1))};
+    dplot(F,{xr:[0,8],yr:[0,Math.max(Vt,acc)*1.15],xl:'heures (t de concentré dans le tampon)',curves:[{f:Ilev,col:DCOL.bone,fill:1}],hl:[[Vt,DCOL.red]]});
+    meta.innerHTML=`${nm} : cycle ${AK.f1(cy)} s, TRS ${trs}, <b>${AK.f1(cad)} fûts/h par tête</b>. ${v.n} têtes : ${AK.f0(cap)} fûts/h, <b>u = ${AK.f2(u)}</b>${u>1?' ✗ la demande n’est pas tenue':''}. Tampon ${v.V} m³ = ${AK.f1(Vt)} t = ${AK.f0(Vt/54.5*60)} min d’arrêt couvert. ${ov?'<b>✗ Débordement : le stérilisateur doit s’arrêter.</b> ':''}${dr>0?`Vidange à ${AK.f1(dr)} t/h : vide en ${AK.f1(Math.min(Vt,acc)/dr)} h.`:'<b>Aucune marge : le tampon ne se vide jamais.</b>'}`})},
+/* ---------- TD 3 ---------- */
+actrs(el){EK.mk(el,'Décomposer le TRS : disponibilité × performance × qualité','Poste de 8 h sur la remplisseuse (temps de cycle théorique 13 s). Valeurs du TD 3 par défaut.',
+  EK.S('pause planifiée (min)','pz',0,60,1,30)+EK.S('pannes (min)','pn',0,60,.5,22)+EK.S('changement de lot et NEP (min)','ne',0,60,.1,18.4)+EK.S('attente de concentré (min)','at',0,40,1,10)+EK.S('fûts remplis','n',1000,2000,1,1588)+EK.S('fûts conformes (% des remplis)','qq',90,100,.1,97.8),240,({v,F,meta})=>{
+    const TR=480-v.pz,TF=TR-v.pn-v.ne-v.at,net=v.n*13/60,nb=Math.round(v.n*v.qq/100),ut=nb*13/60;
+    if(net>TF){meta.innerHTML='Impossible : '+v.n+' fûts à 13 s demandent '+AK.f1(net)+' min, plus que le temps de fonctionnement ('+AK.f1(TF)+' min). Baisse le nombre de fûts ou les arrêts.';F.x.clearRect(0,0,F.w,F.h);return}
+    const A=TF/TR,P=net/TF,Q=nb/v.n,T=A*P*Q;
+    AK.hbars(F,[['ouverture',480,null,'480 min'],['temps requis T_R',TR,null,AK.f1(TR)+' min'],['fonctionnement T_F',TF,null,AK.f1(TF)+' min   A = '+AK.f3(A)],['temps net n·t_c',net,null,AK.f1(net)+' min   P = '+AK.f3(P)],['temps utile',ut,'rgba(143,176,138,.7)',AK.f1(ut)+' min   Q = '+AK.f3(Q)]],480,{lw:130});
+    meta.innerHTML=`<b>TRS = ${AK.f3(A)} × ${AK.f3(P)} × ${AK.f3(Q)} = ${AK.f3(T)}</b> (directement : ${nb} × 13 s / T_R = ${AK.f3(ut/TR)}). Débit réel ${AK.f0(nb/(TR/60))} fûts/h contre 277 théorique. ${T>=.76?'✓ ≥ 0,76 (TRS minimal du TD 1)':'✗ < 0,76 : la ligne ne tient plus la demande'}. Pertes : disponibilité ${AK.f1(TR-TF)} min, performance ${AK.f1(TF-net)} min, qualité ${AK.f1(net-ut)} min.`})},
+acdispo(el){const N=['laveur','broyeur','échangeur','raffineuse','pompe'];EK.mk(el,'Disponibilité en série, redondance et marges empilées','Gauche : cinq équipements en série sans stock (pannes indépendantes). Double l’un d’eux (un seul suffit). Droite : n étapes qui prennent chacune une marge sur l’annonce de l’aval.',
+  N.map((n,i)=>EK.S(n,'a'+i,.85,1,.005,[.98,.97,.95,.96,.97][i])).join('')+EK.SEG('d',['rien doublé',...N.map(n=>'doubler '+n)],0)+EK.S('marge par étape (%)','mg',0,20,1,10)+EK.S('nombre d’étapes','ne',1,8,1,6),230,({v,F,meta})=>{
+    const a=N.map((_,i)=>v['a'+i]),b=a.map((x,i)=>v.d===i+1?1-(1-x)**2:x),A0=a.reduce((p,x)=>p*x,1),A1=b.reduce((p,x)=>p*x,1),P=EK.panels(F,2);
+    dplot(P[0],{xr:[.5,5.5],yr:[.8,1],xl:'équipements (disponibilité)',bars:b.map((x,i)=>[i+1,x]),bw:.6,hl:[[A1,DCOL.red]]});
+    const k=Array.from({length:v.ne},(_,i)=>(1+v.mg/100)**(v.ne-i));
+    dplot(P[1],{xr:[.5,v.ne+.5],yr:[0,Math.max(2,k[0]*1.1)],xl:'étape (capacité / besoin)',bars:k.map((x,i)=>[i+1,x]),bw:.6,hl:[[1,DCOL.green]]});
+    meta.innerHTML=`Série : A = ∏ Aᵢ = ${AK.f3(A0)}${v.d?` ; en doublant le ${N[v.d-1]} : 1 − (1 − ${a[v.d-1]})² = ${AK.f3(b[v.d-1])}, chaîne <b>${AK.f3(A1)}</b> (+${AK.f1(100*(A1-A0))} points)`:''} (ligne rouge). Marges : la première étape est surdimensionnée de <b>${AK.f0(100*(k[0]-1))} %</b> (${AK.f2(1+v.mg/100)}^${v.ne}).`})},
+/* ---------- Implantation et équilibrage ---------- */
+acequil(el){const T={A:12,B:18,C:10,D:22,E:15,F:9,G:20,H:14,I:11,J:16,K:8,L:13},P={A:'',B:'A',C:'A',D:'B',E:'BC',F:'C',G:'DE',H:'EF',I:'G',J:'GH',K:'IJ',L:'K'};
+  const succ=k=>{const s=new Set();const go=z=>Object.keys(P).forEach(j=>{if(P[j].includes(z)&&!s.has(j)){s.add(j);go(j)}});go(k);return s};
+  const RPW={};Object.keys(T).forEach(k=>{RPW[k]=T[k]+[...succ(k)].reduce((s,j)=>s+T[j],0)});
+  EK.mk(el,'Équilibrer la ligne de bag-in-box','Les 12 tâches du TD 4 (168 s de travail). Choisis la cadence et la règle : chaque barre est un poste, la ligne rouge est le takt.',
+  EK.S('demande (cartons/h)','d',90,160,5,120)+EK.SEG('r',['LCR (la plus longue)','RPW (poids positionnel)']),250,({v,F,meta})=>{
+    const tt=3600/v.d,done=[],stn=[],key=k=>v.r?RPW[k]:T[k];
+    if(Math.max(...Object.values(T))>tt){F.x.clearRect(0,0,F.w,F.h);meta.innerHTML=`Takt ${AK.f1(tt)} s < tâche D (22 s) : impossible avec une seule ligne. Il faut des postes en parallèle.`;return}
+    while(done.length<12){const cur=[];let ld=0;for(;;){const av=Object.keys(T).filter(k=>!done.includes(k)&&[...P[k]].every(p=>done.includes(p))&&ld+T[k]<=tt+1e-9);if(!av.length)break;av.sort((a,b)=>key(b)-key(a)||a.localeCompare(b));const k=av[0];cur.push(k);done.push(k);ld+=T[k]}stn.push([cur,ld])}
+    const n=stn.length,nmin=Math.ceil(168/tt-1e-9),E=168/(n*tt),Sm=Math.max(...stn.map(s=>s[1])),SI=Math.sqrt(stn.reduce((s,[,l])=>s+(Sm-l)**2,0));
+    const{x,w,h}=F;x.clearRect(0,0,w,h);const L=30,bw=Math.min(60,(w-L-20)/n-8),sc=(h-40)/Math.max(tt*1.15,Sm);
+    stn.forEach(([ts,l],i)=>{let y=h-24;const cx=L+i*(bw+8);ts.forEach(k=>{const hh=T[k]*sc;x.fillStyle='rgba(149,166,220,.55)';x.fillRect(cx,y-hh,bw,hh-1);EK.text(x,k,cx+bw/2,y-hh/2+4,DCOL.bone,'center');y-=hh});EK.text(x,'P'+(i+1),cx+bw/2,h-8,DCOL.dim,'center','11px system-ui')});
+    const yt=h-24-tt*sc;x.strokeStyle=DCOL.red;x.setLineDash([4,3]);x.beginPath();x.moveTo(L-6,yt);x.lineTo(w-8,yt);x.stroke();x.setLineDash([]);EK.text(x,'takt '+AK.f1(tt)+' s',w-10,yt-4,DCOL.red,'right');
+    meta.innerHTML=`Takt ${AK.f1(tt)} s. <b>${n} postes</b> (N_min = ⌈168/${AK.f1(tt)}⌉ = ${nmin}). Efficacité ${AK.pct(E)}, temps perdu ${AK.f0(n*tt-168)} s par cycle, SI = ${AK.f1(SI)} s. ${v.r?'Poids RPW : '+Object.keys(T).sort((a,b)=>RPW[b]-RPW[a]).map(k=>k+' '+RPW[k]).join(', ')+'.':''}${v.d===120?' À 6 postes, il faudrait ≤ 12 s de temps mort au total ; le poste de D en impose 8 et celui de L au moins 9 : impossible.':''}`})},
+acimplant(el){const W={RP:10,PE:10,SD:9,ES:8,MS:6,PR:3,MR:2,DR:1},CF={A:'RPEMSD',B:'RPEMDS',C:'REPSMD',D:'RMDPES',V:'RDMPES'},NM={R:'réception',P:'préparation',E:'évaporation',S:'stérilisation',M:'magasin',D:'entrepôt'};
+  const st={g:'RMDPES'};EK.mk(el,'Comparer des implantations : Σ poids × distance','Grille 2 × 3, cases de 40 m × 30 m, distance rectilinéaire. Rangée du haut sur la route. Choisis une configuration du TD 4, puis échange deux cases pour améliorer.',
+  EK.SEG('c',['A en ligne','B en U','C désordonnée','D proposée','variante'],3)+EK.SEG('i',['1','2','3','4','5','6'])+EK.SEG('j',['1','2','3','4','5','6'],1)+EK.BTN('échanger les deux cases','sw')+EK.BTN('revenir à la configuration','rs'),230,({v,F,meta})=>{
+    const key=['A','B','C','D','V'][v.c];if(st.k!==key||st.reset){st.k=key;st.g=CF[key];st.reset=0}
+    const g=st.g,pos=z=>{const i=g.indexOf(z);return[40*(i%3),30*Math.floor(i/3)]},d=(a,b)=>{const p=pos(a),q=pos(b);return Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])};
+    let C=0;const det=Object.entries(W).map(([k,w])=>{const dd=d(k[0],k[1]);C+=w*dd;return k[0]+'→'+k[1]+' '+w+'×'+dd});
+    const{x,w,h}=F;x.clearRect(0,0,w,h);const cw=Math.min(150,(w-40)/3),ch=Math.min(80,(h-50)/2),ox=(w-3*cw)/2,oy=28;
+    EK.text(x,'ROUTE (nord)',w/2,14,DCOL.dim,'center','11px system-ui');
+    const ctr=z=>{const i=g.indexOf(z);return[ox+(i%3+.5)*cw,oy+(Math.floor(i/3)+.5)*ch]};
+    Object.entries(W).forEach(([k,ww])=>{const[a,b]=[ctr(k[0]),ctr(k[1])];x.strokeStyle='rgba(243,104,127,'+(.15+ww/14)+')';x.lineWidth=1+ww/2.5;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(a[0],b[1]);x.lineTo(b[0],b[1]);x.stroke()});
+    [...g].forEach((z,i)=>{const cx=ox+(i%3+.5)*cw,cy=oy+(Math.floor(i/3)+.5)*ch;AK.box(x,cx,cy,cw-14,ch-14,z+' · '+(i+1)+'\n'+NM[z],(v.i===i||v.j===i)?DCOL.green:DCOL.bone)});
+    const dEM=d('E','M'),road=g.indexOf('R')<3&&g.indexOf('D')<3,hum=!(dEM===30||dEM===40);
+    meta.innerHTML=`Haut : ${g.slice(0,3)} · bas : ${g.slice(3)}. <b>Coût C = ${C}</b> (${det.join(', ')}). Route (R et D en haut) : ${road?'✓':'✗'}. E ne touche pas M : ${hum?'✓':'✗'}. Repères : D 1 960 (optimum sans contrainte), variante RDM/PES 2 120 (meilleure avec les deux contraintes).`},
+  {btn:k=>{const gi=g=>+el.querySelector(`.dctl .seg[data-g=${g}] .on`).dataset.v;if(k==='sw'){const a=[...st.g],i=gi('i'),j=gi('j');[a[i],a[j]]=[a[j],a[i]];st.g=a.join('')}else st.reset=1}})},
+aclabnord(el){const n={REC:2,PRE:3,PCH:6,MIC:5,STK:2,LAV:2,DEC:1,BUR:3},FL={'REC-PRE':40,'PRE-PCH':30,'MIC-LAV':30,'PRE-MIC':25,'PCH-LAV':20,'PRE-STK':20,'PCH-BUR':18,'MIC-BUR':15,'REC-BUR':12,'LAV-DEC':12,'REC-STK':10,'MIC-STK':10,'PCH-DEC':8,'PRE-LAV':8,'PCH-STK':15,'STK-LAV':5},X=['PCH-MIC','DEC-PRE','DEC-STK','DEC-BUR'];
+  const path=[[1,2],[1,1],[2,1],[2,2],[3,2],[3,1],[4,1],[4,2],[5,2],[5,1],[6,1],[6,2],[6,3],[6,4],[5,4],[5,3],[4,3],[4,4],[3,4],[3,3],[2,3],[2,4],[1,4],[1,3]],m=Math.sqrt(15);
+  const COL={REC:'#e6c34a',PRE:'#8fb08a',PCH:'#7fa7c9',MIC:'#d9a3d6',STK:'#b59a74',LAV:'#95a6dc',DEC:'#f3687f',BUR:'#ece5da'};
+  const PRE0=[['REC','PRE','BUR','MIC','DEC','LAV','PCH','STK'],['REC','PRE','PCH','MIC','LAV','DEC','STK','BUR'],['STK','REC','PRE','PCH','BUR','MIC','LAV','DEC']];
+  const st={s:PRE0[0].slice(),k:0};const Z=Object.keys(n);
+  EK.mk(el,'LabNord, méthode des bandes : une séquence = un plan','Les zones remplissent le chemin (serpentin sur la grille 6 × 4 modules de 15 m²) dans l’ordre de la séquence. Échange deux zones de la séquence et regarde le coût et les contraintes.',
+  EK.SEG('p',['optimum de M2','ordre « naturel »','autre départ'])+EK.SEG('i',Z,0)+EK.SEG('j',Z,1)+EK.BTN('échanger ces deux zones','sw'),280,({v,F,meta})=>{
+    if(st.k!==v.p||st.reset){st.k=v.p;st.s=PRE0[v.p].slice();st.reset=0}
+    const a={};let q=0;st.s.forEach(z=>{for(let r=0;r<n[z];r++){a[path[q].join()]=z;q++}});
+    const C={};Z.forEach(z=>{const ms=Object.keys(a).filter(k=>a[k]===z).map(k=>k.split(',').map(Number));C[z]=[ms.reduce((s,c)=>s+(c[0]-.5)*m,0)/ms.length,ms.reduce((s,c)=>s+(c[1]-.5)*m,0)/ms.length]});
+    let cost=0;Object.entries(FL).forEach(([k,f])=>{const[p,r]=k.split('-');cost+=f*(Math.abs(C[p][0]-C[r][0])+Math.abs(C[p][1]-C[r][1]))});
+    const bad=[];Object.keys(a).forEach(k=>{const[i,j]=k.split(',').map(Number);[[i+1,j],[i,j+1]].forEach(([p,r])=>{const b=a[p+','+r];if(!b)return;const z=a[k];if(X.includes(z+'-'+b)||X.includes(b+'-'+z))bad.push(z+'–'+b)})});
+    ['REC','DEC'].forEach(z=>{if(!Object.keys(a).some(k=>{const[i,j]=k.split(',').map(Number);return a[k]===z&&(i===1||i===6||j===1||j===4)}))bad.push(z+' pas au bord')});
+    const{x,w,h}=F;x.clearRect(0,0,w,h);const cs=Math.min((w-20)/6,(h-20)/4),ox=(w-6*cs)/2,oy=8;
+    Object.keys(a).forEach(k=>{const[i,j]=k.split(',').map(Number),z=a[k];x.fillStyle=COL[z];x.globalAlpha=.55;x.fillRect(ox+(i-1)*cs+1,oy+(j-1)*cs+1,cs-2,cs-2);x.globalAlpha=1});
+    Z.forEach(z=>{EK.text(x,z,ox+C[z][0]/m*cs,oy+C[z][1]/m*cs+4,'#0b1530','center','bold 12px system-ui')});
+    x.strokeStyle='rgba(230,236,252,.5)';x.lineWidth=1;x.beginPath();path.forEach(([i,j],t)=>{const X0=ox+(i-.5)*cs,Y0=oy+(j-.5)*cs;t?x.lineTo(X0,Y0):x.moveTo(X0,Y0)});x.stroke();
+    const ub=[...new Set(bad)];
+    meta.innerHTML=`Séquence : ${st.s.join(' → ')}. <b>Coût ${AK.f1(cost)} m/jour</b> (optimum de M2 : 2 820,8 ; M1 formes libres : 2 625,9). Contraintes : ${ub.length?'<b>✗ '+ub.join(', ')+'</b>':'✓ toutes respectées (PCH–MIC séparées, DEC loin de PRE, STK, BUR ; REC et DEC au bord)'}.`},{btn:()=>{const gi=g=>+el.querySelector(`.dctl .seg[data-g=${g}] .on`).dataset.v;const i=st.s.indexOf(Z[gi('i')]),j=st.s.indexOf(Z[gi('j')]);[st.s[i],st.s[j]]=[st.s[j],st.s[i]]}})}
+});
+
 /* Guides de lecture des schémas — EDP */
 var SIMG=window.SIMG||(window.SIMG={});
 var _XG='position x dans ]0, 1[.';
@@ -2819,6 +3018,125 @@ cube:{v:"Un cube OLAP : on choisit deux axes de lecture et une tranche.",x:"(tab
 dajoin:{v:"Clients (1) et Commandes (∗) reliés par id_client.",x:"(tables)",c:"type de jointure.",r:"La cardinalité 1 → ∗ dit combien de lignes de chaque côté ; le type de jointure dit quelles lignes on garde."},
 ratio:{v:"Des ventes et marges par produit, et deux façons d'agréger un ratio.",x:"(tableau)",c:"ventes et marges.",r:"Somme des ratios ≠ ratio des sommes : on agrège les numérateurs et dénominateurs, puis on divise."}
 });
+
+/* ---------- Analyse et conception des systèmes de production : guides et intros des schémas (ajout de Claude) ---------- */
+var SIMG=window.SIMG||(window.SIMG={});function SI(id,a){(SIMG[id]=SIMG[id]||{}).i=a}
+Object.assign(SIMG,{
+acneutre:{v:"Un énoncé d'exigence et ton verdict.",x:"—",y:"—",c:"l'énoncé ; ton verdict (solution ou besoin).",r:"Un énoncé qui nomme une machine ferme le choix. Le besoin neutre donne le critère et le niveau sans nommer de technologie : plusieurs solutions restent possibles."},
+acmatur:{v:"Une grille incertitude × impact, coupée en quatre quadrants, et un point pour la donnée choisie.",x:"incertitude sur la valeur (0 = connue, 1 = inconnue).",y:"impact sur la décision (0 = aucun, 1 = la décision bascule).",c:"une exigence du cours (R-01 à R-05) ou tes propres curseurs.",r:"On ne teste pas tout : on teste d'abord ce qui est à la fois incertain et capable de changer la décision (quadrant en haut à droite)."},
+acnaif:{v:"Trois barres : tonnes de tomates par tonne de concentré, tonnage de tomates à acheter, nombre de remplisseuses.",x:"valeur de chaque grandeur.",y:"les trois grandeurs.",c:"chacune des trois erreurs, activée ou non.",r:"Chaque erreur change le résultat d'un facteur entier (× 2,78, × 1,05, ÷ 5) et elles ne vont pas toutes dans le même sens : le calcul faux surdimensionne l'achat et sous-dimensionne le conditionnement."},
+acinterf:{v:"Les six fonctions de la ligne en chaîne ; en rouge celles qui s'arrêtent.",x:"ordre des fonctions, de la réception à l'expédition.",y:"—",c:"l'interface ; bien ou mal définie.",r:"Toutes les machines peuvent être conformes et la ligne s'arrêter quand même : la défaillance est dans l'échange entre deux blocs, d'où la fiche d'interface."},
+actemps:{v:"Quatre barres de temps : calendaire, ouverture, fonctionnement, utile.",x:"heures par an.",y:"les quatre niveaux de temps.",c:"jours de campagne, heures par jour, disponibilité A, performance × qualité.",r:"Le débit à installer = production annuelle ÷ temps utile. Diviser par le calendrier sous-estime le débit d'un facteur 3 à 4 pour une campagne de 90 jours."},
+acbilan:{v:"Les flux de chaque poste, chacun dans son unité : tomates, pertes, jus, eau évaporée, concentré, fûts.",x:"débit (t/h, ou fûts/h pour la dernière barre).",y:"les postes.",c:"débit de tomates, Brix de la tomate, MS récupérée, pertes de masse, Brix du concentré, masse d'un fût.",r:"La matière sèche se conserve : concentré = MS récupérée ÷ Brix du concentré. Le bilan boucle (pertes + eau + concentré = tomates), et c'est l'eau, pas le concentré, qui dimensionne l'évaporateur."},
+acbrix:{v:"Gauche : concentré produit selon le Brix de la tomate. Droite : les 10 jours du cours.",x:"gauche : Brix de la tomate ; droite : jours classés par Brix.",y:"concentré produit (t/h).",c:"le Brix de conception.",r:"L'évaporateur est fixé en eau évaporée. Une tomate plus pauvre en matière sèche demande plus d'eau à évaporer par tonne de concentré : dimensionner sur la moyenne rate l'objectif les jours pauvres. Le choix du Brix de conception est un risque accepté."},
+acprofil:{v:"Les apports de tomates semaine par semaine sur la campagne, et la capacité de la ligne (ligne rouge).",x:"semaine de campagne.",y:"apports (t/j).",c:"la capacité de la ligne.",r:"Calée sur la moyenne, la ligne perd tout ce qui dépasse en pointe (la tomate ne se stocke pas). Calée sur la pointe, elle tourne à vide le reste du temps. Le bon niveau est un arbitrage."},
+actakt:{v:"Le temps de cycle effectif de chaque étape de réception (barres) et le takt (ligne rouge).",x:"pesée, laboratoire, déchargement.",y:"minutes par camion.",c:"durée des apports ; nombre de ponts-bascules, de laborantins, de quais.",r:"Une étape suit si CT ÷ m ≤ takt. La plus chargée (u le plus grand) est le goulot ; si u > 1, la file grandit sans fin."},
+acfosse:{v:"Le stock de tomates dans la fosse au cours d'une journée de pointe.",x:"heures après 6 h.",y:"stock (t).",c:"la durée H des livraisons.",r:"Plus les livraisons sont concentrées, plus le pic est haut et plus la dernière tonne attend (24 − H heures). Pour tenir 8 h d'attente, il faut étaler les livraisons sur au moins 16 h."},
+acflux:{v:"Les arrivées cumulées A(t) (rouge) et les sorties cumulées D(t) (bleu).",x:"heures après 6 h.",y:"tonnes cumulées.",c:"durée H des livraisons ; tonne suivie.",r:"À un instant, l'écart vertical A − D est le stock. Pour une tonne, l'écart horizontal entre son arrivée et sa sortie est son attente."},
+aclittle:{v:"En haut, les séjours des cinq lots ; en bas, le nombre de lots présents heure par heure.",x:"heures (0 à 10).",y:"haut : lots ; bas : lots présents.",c:"le lot ; son arrivée ; sa durée de séjour.",r:"La somme des séjours et la somme des stocks horaires mesurent la même aire. D'où Ī = R × W̄ : stock moyen = débit × séjour moyen."},
+acentrepot:{v:"Production cumulée (vert), ventes cumulées (bleu) et stock en entrepôt (surface).",x:"mois depuis le début de campagne.",y:"kt.",c:"durée de la campagne ; durée des ventes.",r:"Le stock monte pendant la campagne et redescend avec les ventes. On dimensionne l'entrepôt sur le pic ; le stock moyen sert à Little (séjour moyen) et aux coûts."},
+aclots:{v:"Puissance transmise, eau évaporée, durée de concentration et nombre de cuves nécessaires.",x:"valeur de chaque grandeur.",y:"les quatre grandeurs.",c:"U, surface A, écart ΔT.",r:"Une cuve n'évapore que ce que sa paroi transmet (Q = U A ΔT). Avec une surface réaliste, un lot dure plusieurs heures : le calcul « 1 h par lot » sous-estime fortement le nombre de cuves."},
+aceffets:{v:"Le coût annuel selon le nombre d'effets : énergie (rouge), capital (bleu), total.",x:"nombre d'effets N.",y:"M€ par an.",c:"N ; heures de marche ; prix de la vapeur ; coût installé de la surface.",r:"Plus d'effets : moins de vapeur, plus de surface. Le total a un minimum en N* = √(a/b) ; plus on marche longtemps ou plus la vapeur est chère, plus N* monte."},
+acmulti:{v:"Le score pondéré de chaque option.",x:"options A, B, C (et X).",y:"score sur 5.",c:"les six poids ; X présente ou non ; veto ou non.",r:"Les poids décident du classement. Une somme pondérée compense tout : une option nulle sur un critère vital (X) peut gagner. Un seuil éliminatoire (veto) empêche cela."},
+acrempl:{v:"Le niveau du tampon aseptique pendant et après un arrêt du remplissage, et sa capacité (ligne rouge).",x:"heures.",y:"t de concentré dans le tampon.",c:"technologie de remplissage ; nombre de têtes ; durée de l'arrêt ; volume du tampon.",r:"Le tampon absorbe l'arrêt (il se remplit à 54,5 t/h) et la marge des têtes le vide ensuite. Sans marge (u proche de 1), il ne se vide jamais ; trop petit, il déborde et arrête le stérilisateur."},
+actrs:{v:"La cascade des temps d'un poste de 8 h, de l'ouverture au temps utile.",x:"minutes.",y:"les niveaux de temps.",c:"pause, pannes, changement de lot et NEP, attente, fûts remplis, fûts conformes.",r:"TRS = A × P × Q = temps utile ÷ temps requis. Chaque perte se range dans une seule case : arrêt (A), lenteur (P) ou non-conformité (Q)."},
+acdispo:{v:"Gauche : disponibilité de chaque équipement et de la chaîne (rouge). Droite : surdimensionnement de chaque étape quand chacune prend une marge.",x:"gauche : équipements ; droite : étapes.",y:"gauche : disponibilité ; droite : capacité ÷ besoin.",c:"disponibilités ; équipement doublé ; marge par étape ; nombre d'étapes.",r:"En série, les disponibilités se multiplient : la chaîne est moins disponible que son pire maillon. Doubler le maillon le plus faible rapporte le plus. Des marges prises à chaque étape se multiplient aussi : 10 % sur 6 étapes donnent + 77 % en tête."},
+acequil:{v:"Chaque barre est un poste de travail, empilant ses tâches ; la ligne rouge est le takt.",x:"postes P1, P2, …",y:"secondes de travail par carton.",c:"demande (cartons/h) ; règle d'affectation.",r:"Le nombre de postes est au moins ⌈168 ÷ takt⌉, mais les précédences et les durées indivisibles en imposent souvent plus. L'efficacité et le SI mesurent le temps mort."},
+acimplant:{v:"La grille 2 × 3 du site, les six zones, et les flux entre zones (trait plus épais = poids plus fort).",x:"position est-ouest.",y:"position nord-sud (route en haut).",c:"configuration ; deux cases à échanger.",r:"Le coût C = Σ poids × distance se lit sur le schéma : on rapproche les paires lourdes. Le meilleur plan sans contrainte (D) peut violer une contrainte ; le meilleur plan admissible coûte un peu plus."},
+aclabnord:{v:"Le plan du laboratoire : chaque zone occupe des modules le long du serpentin, dans l'ordre de la séquence.",x:"6 colonnes de modules.",y:"4 rangées de modules.",c:"séquence de départ ; deux zones à échanger.",r:"Avec la méthode des bandes, choisir un plan revient à choisir un ordre de zones. On cherche l'ordre de coût minimal qui respecte toutes les contraintes d'adjacence et de bord."}
+});
+SI('acneutre',["**La situation :** au début d'un projet, on écrit les exigences, c'est-à-dire ce que le système doit faire, avant de choisir les machines.",
+"**Solution** = un énoncé qui nomme déjà une technologie (un évaporateur, un convoyeur, un robot). **Besoin neutre** = un énoncé qui dit *quoi obtenir* et *à quel niveau*, sans dire *avec quoi*.",
+"**°Brix** : pourcentage de matière sèche soluble dans le produit (28 °Brix ≈ 28 % de matière sèche).",
+"**Pourquoi c'est ici :** une exigence qui nomme une solution élimine toutes les autres avant même de les avoir comparées."]);
+SI('acmatur',["**La situation :** les données du projet n'ont pas toutes la même fiabilité. Il faut décider lesquelles vérifier en premier.",
+"**R-01 … R-05** : les cinq exigences du cours (Brix, débit, disponibilité, coût, énergie). **V / O / H** : leur maturité, **V** validée, **O** ordre de grandeur, **H** hypothèse.",
+"**Incertitude** : à quel point la valeur peut être fausse. **Impact** : à quel point la décision changerait si elle l'était.",
+"**Pourquoi c'est ici :** on ne peut pas tout mesurer ; on teste d'abord ce qui peut faire basculer le choix."]);
+SI('acnaif',["**La situation :** l'usine doit produire 100 000 t/an de concentré. On calcule combien de tomates acheter et combien de remplisseuses installer.",
+"**TRS** (taux de rendement synthétique) : part du temps où la ligne produit vraiment de bonnes pièces. C'est un rapport de *temps*, qui réduit la capacité ; ce n'est pas un rendement matière qui réduit les tonnes.",
+"**Qualité** : part des produits conformes. Elle est déjà dans le TRS ; la recompter une deuxième fois gonfle le besoin.",
+"**Fût** : l'emballage du concentré ; une cadence en fûts/h n'est pas une cadence en t/h (il faut multiplier par la masse d'un fût).",
+"**Pourquoi c'est ici :** chacune de ces erreurs est « naturelle » ; le schéma montre leur poids."]);
+SI('acinterf',["**La situation :** la ligne est découpée en six fonctions (recevoir, préparer, extraire, concentrer, stabiliser, expédier), confiées à des fournisseurs différents.",
+"**Interface** : ce qui passe d'un bloc à un autre (vapeur, eau, électricité, données, produit). Elle est **bien définie** quand on a écrit l'objet échangé, le niveau requis, les conditions, le responsable et la criticité.",
+"**Pourquoi c'est ici :** chaque fournisseur garantit sa machine, personne ne garantit l'échange. Le schéma montre quel bloc tombe quand l'échange échoue."]);
+SI('actemps',["**La situation :** on veut 100 000 t/an de concentré et 655 000 t de tomates, mais l'usine ne tourne que pendant la campagne de récolte.",
+"**Calendaire** : 8 760 h par an. **Ouverture** : heures où l'usine est ouverte (jours de campagne × heures par jour). **Fonctionnement** : ouverture × A. **Utile** : fonctionnement × performance × qualité.",
+"**A** (disponibilité) : part du temps d'ouverture sans arrêt. **Performance** : vitesse réelle ÷ vitesse nominale. **Qualité** : part conforme. Leur produit est le TRS.",
+"**Pourquoi c'est ici :** le débit à installer se calcule sur le temps utile ; c'est la première conversion du dimensionnement."]);
+SI('acbilan',["**La situation :** on suit la matière de la tomate au fût de concentré.",
+"**MS** (matière sèche) : ce qui reste quand on enlève l'eau. Le **Brix** donne la part de MS : 4,5 °Brix = 4,5 % de la masse de tomate.",
+"**MS récupérée** : part de la MS de la tomate qui finit dans le jus (le reste part avec les peaux et les pépins). **Pertes de masse** : tonnage enlevé au tri et à l'extraction.",
+"**Eau évaporée** : ce que l'évaporateur retire du jus pour passer du Brix du jus au Brix du concentré.",
+"**Pourquoi c'est ici :** la MS ne disparaît pas ; c'est le fil qui relie chaque poste à sa propre unité (t/h de tomates, t/h d'eau, fûts/h)."]);
+SI('acbrix',["**La situation :** l'évaporateur se dimensionne en tonnes d'eau évaporées par heure. Le Brix de la tomate varie d'un jour à l'autre.",
+"**Brix de conception** : la valeur de Brix sur laquelle on calcule l'eau à évaporer. **Objectif** : 54 t/h de concentré à 28 °Brix.",
+"Pour un évaporateur fixé, une tomate moins riche en MS donne moins de concentré : il faut évaporer plus d'eau par tonne produite.",
+"**Pourquoi c'est ici :** dimensionner sur la moyenne laisse des jours sous l'objectif ; le choix du Brix de conception fixe combien de jours on accepte de rater."]);
+SI('acprofil',["**La situation :** les apports de tomates ne sont pas réguliers : ils montent en début de campagne, culminent, puis retombent.",
+"**Capacité de la ligne** : tonnage maximal traité par jour. **Moyenne** : 8 600 t/j ; **pointe** : 12 500 t/j.",
+"Ce que la ligne ne traite pas le jour même est **perdu** : la tomate mûre se dégrade en quelques heures.",
+"**Pourquoi c'est ici :** c'est le choix entre perdre des apports (capacité basse) et payer une ligne sous-utilisée (capacité haute). Le profil a été reconstruit pour retrouver les chiffres du cours."]);
+SI('actakt',["**La situation :** les camions de 15 t arrivent à la réception, sont pesés, échantillonnés au laboratoire, puis déchargés.",
+"**Takt** : temps entre deux arrivées de camions (60 ÷ camions par heure). **CT** : temps de cycle d'une étape pour un camion. **m** : nombre de postes en parallèle (ponts-bascules, laborantins, quais).",
+"**u** (taux d'utilisation) = arrivées ÷ capacité. **Goulot** : l'étape au u le plus élevé.",
+"**Pourquoi c'est ici :** une étape suit le flux seulement si CT ÷ m ≤ takt ; sinon, la file s'allonge et la ligne manque de tomates."]);
+SI('acfosse',["**La situation :** la **fosse** est le bassin où l'on déverse les tomates avant traitement. Un jour de pointe, 8 568 t arrivent entre 6 h et 6 h + H.",
+"**H** : durée des livraisons. La ligne traite 357 t/h sans arrêt, 24 h sur 24.",
+"Tant que les camions livrent plus vite que 357 t/h, le stock monte ; ensuite, il se vide à 357 t/h.",
+"**Pourquoi c'est ici :** le stock maximal dimensionne la fosse, et l'attente de la dernière tonne doit rester sous 8 h pour que la tomate ne se dégrade pas."]);
+SI('acflux',["**La situation :** même journée de pointe que la fosse, vue en **courbes cumulées**.",
+"**A(t)** : tonnes arrivées depuis 6 h. **D(t)** : tonnes sorties vers la ligne. **Rang** d'une tonne : sa place dans l'ordre d'arrivée.",
+"**FIFO** (premier entré, premier sorti) : les tonnes sortent dans l'ordre où elles sont arrivées.",
+"**Pourquoi c'est ici :** le même schéma donne le stock (écart vertical) et l'attente (écart horizontal). C'est la base de la loi de Little."]);
+SI('aclittle',["**La situation :** on observe la fosse pendant 10 h. Cinq lots y entrent et en sortent.",
+"**Séjour** : durée d'un lot dans la fosse. **Stock** : nombre de lots présents à un instant.",
+"**R** : débit d'entrée (lots par heure). **W̄** : séjour moyen. **Ī** : stock moyen.",
+"**Pourquoi c'est ici :** on compte la même aire de deux façons, par lot ou par heure. C'est la preuve de Ī = R × W̄, qu'on utilise ensuite pour la fosse et l'entrepôt."]);
+SI('acentrepot',["**La situation :** le concentré est produit pendant la campagne (quelques mois) mais vendu régulièrement toute l'année.",
+"**Production cumulée** : kt produites depuis le début. **Ventes cumulées** : kt vendues. Le **stock** est leur différence.",
+"**Pic** : stock maximal ; **stock moyen** : moyenne sur l'année.",
+"**Pourquoi c'est ici :** l'entrepôt se dimensionne sur le pic ; le stock moyen donne, avec Little, le temps moyen passé en stock."]);
+SI('aclots',["**La situation :** on compare l'évaporation en **cuve par lots** : on remplit, on chauffe jusqu'au Brix voulu, on vide.",
+"**Q** : puissance transmise à travers la paroi (kW). **U** : coefficient d'échange de la paroi. **A** : surface chauffée. **ΔT** : écart de température entre vapeur de chauffe et produit.",
+"**Chaleur latente** : énergie pour évaporer 1 kg d'eau (≈ 2 300 kJ). Un lot demande d'évaporer 31 t d'eau pour obtenir 6 t de concentré.",
+"**Pourquoi c'est ici :** la durée d'un lot n'est pas un choix ; elle découle de ce que la paroi peut transmettre."]);
+SI('aceffets',["**La situation :** dans un évaporateur **multi-effet**, la vapeur produite par un effet chauffe l'effet suivant. Plus d'effets : moins de vapeur achetée, mais plus de surface d'échange.",
+"**N** : nombre d'effets. **a** : coût annuel de la vapeur pour N = 1 ; **b** : annuité d'un « effet » de surface. **Annuité** (0,117) : part du coût d'investissement comptée chaque année.",
+"**Pourquoi c'est ici :** c'est l'arbitrage énergie contre capital, qui fixe le nombre d'effets."]);
+SI('acmulti',["**La situation :** on compare trois concepts d'atelier (A, B, C) notés de 1 à 5 sur six critères.",
+"**Poids** : importance donnée à chaque critère (ramenée à 100 %). **Score** = Σ poids × note.",
+"**X** : option fictive du cours, excellente partout sauf en résilience (1). **Veto** : une note trop basse sur un critère vital élimine l'option.",
+"**Résilience** : capacité à continuer de produire malgré une panne ou un aléa.",
+"**Pourquoi c'est ici :** la décision dépend des poids, et une moyenne cache un défaut grave."]);
+SI('acrempl',["**La situation :** le concentré sort du stérilisateur en continu (54,5 t/h) et est mis en fûts de 245 kg par une **remplisseuse** à plusieurs têtes.",
+"**Tête** : poste de remplissage qui remplit un fût à la fois. **Cycle** : temps pour un fût. **u** : demande ÷ capacité des têtes.",
+"**Tampon aseptique** : cuve stérile entre stérilisateur et remplissage ; 1 m³ ≈ 1,115 t de concentré.",
+"**Pourquoi c'est ici :** pendant un arrêt du remplissage, le tampon se remplit ; ensuite, il ne se vide que grâce à la marge de capacité des têtes."]);
+SI('actrs',["**La situation :** un poste de 8 h (480 min) sur la remplisseuse, avec un temps de cycle théorique t_c de 13 s par fût.",
+"**T_R** (temps requis) : ouverture moins les arrêts planifiés. **T_F** (fonctionnement) : T_R moins les pannes, changements de lot, NEP et attentes.",
+"**NEP** : nettoyage en place. **Temps net** : fûts remplis × 13 s. **Temps utile** : fûts conformes × 13 s.",
+"**A** = T_F ÷ T_R, **P** = temps net ÷ T_F, **Q** = conformes ÷ remplis. **TRS** = A × P × Q.",
+"**Pourquoi c'est ici :** le TRS du TD 1 était une hypothèse ; le TD 3 le mesure et dit d'où viennent les pertes."]);
+SI('acdispo',["**La situation :** cinq équipements en **série** (laveur, broyeur, échangeur, raffineuse, pompe), sans stock entre eux : si un seul s'arrête, toute la chaîne s'arrête.",
+"**Disponibilité** Aᵢ : part du temps où l'équipement i marche. Pannes indépendantes : la chaîne vaut A = ∏ Aᵢ.",
+"**Doubler** un équipement : en mettre deux en parallèle, l'un suffit ; il ne manque que si les deux sont en panne : 1 − (1 − Aᵢ)².",
+"**Marges empilées** : chaque étape prend une marge sur ce que l'étape suivante lui demande ; les marges se multiplient.",
+"**Pourquoi c'est ici :** fiabilité et capacité se dimensionnent ensemble ; ces deux effets se cachent dans des calculs pourtant simples."]);
+SI('acequil',["**La situation :** une ligne manuelle de **bag-in-box** (poche dans un carton) fait 12 tâches, de A à L, qui durent 168 s au total.",
+"**Précédence** : certaines tâches doivent être finies avant d'autres. **Poste** : ensemble de tâches faites par un opérateur ; sa charge ne doit pas dépasser le takt.",
+"**Takt** = 3 600 ÷ demande (s par carton). **LCR** : on affecte d'abord la tâche disponible la plus longue. **RPW** : on affecte d'abord celle dont la durée plus celles de toutes ses suivantes est la plus grande.",
+"**Efficacité** = 168 ÷ (postes × takt). **SI** (indice de lissage) : mesure de l'écart entre les charges des postes.",
+"**Pourquoi c'est ici :** le nombre de postes fixe le coût de main-d'œuvre ; on cherche le minimum admissible."]);
+SI('acimplant',["**La situation :** six ateliers d'une conserverie (réception R, préparation P, évaporation E, stérilisation S, magasin M, entrepôt D) à placer sur une grille de 2 × 3 cases de 40 m × 30 m.",
+"**Poids** : intensité du flux entre deux ateliers. **Distance rectilinéaire** : on se déplace le long des allées (|Δx| + |Δy|).",
+"**Contraintes** : R et D au bord de la route (rangée du haut) ; E (humide) ne doit pas toucher M.",
+"**Pourquoi c'est ici :** une implantation se juge par C = Σ poids × distance, sous contraintes."]);
+SI('aclabnord',["**La situation :** le laboratoire LabNord compte 8 zones (réception REC, préparation PRE, chimie PCH, microbiologie MIC, stockage STK, laverie LAV, déchets DEC, bureaux BUR) à placer sur 6 × 4 modules de 15 m².",
+"**Méthode des bandes** : un chemin en serpentin parcourt les modules ; les zones le remplissent dans l'ordre d'une **séquence**, chacune avec son nombre de modules.",
+"**Coût** : Σ flux × distance rectilinéaire entre centres des zones (m/jour). **Contraintes** : PCH et MIC séparées ; DEC loin de PRE, STK et BUR ; REC et DEC au bord.",
+"**Pourquoi c'est ici :** la méthode transforme un plan en un ordre, qu'on peut améliorer en échangeant deux zones."]);
 
 var SIMG=window.SIMG||(window.SIMG={});function SI(id,a){(SIMG[id]=SIMG[id]||{}).i=a}
 SI('dapile',["**Ce qu'on représente :** la pile de stockage décisionnel que tu viens de lire, de bas en haut : systèmes opérationnels (le quotidien), ODS, Data Warehouse, Data Marts, puis les outils d'analyse.",
@@ -3812,7 +4130,21 @@ const BUILTIN=[
  {id:'bibch4fich',course:'bifurcations',title:'Ch. 4 — Flambage des plaques : von Kármán, plaque rectangulaire',key:'instab-ch4',md:'ib/ch4',nat:'synthese',nopdf:true},
  {id:'bibch4prof',course:'bifurcations',title:'Ch. 4 en profondeur — le flambage des plaques',key:'instab-ch4-profond',md:'ib/ch4-profond',nat:'profond',nopdf:true},
  {id:'bibch5fich',course:'bifurcations',title:'Ch. 5 — Méthodes numériques : valeurs propres, Newton-Raphson, Riks',key:'instab-ch5',md:'ib/ch5',nat:'synthese',nopdf:true},
- {id:'bibch5prof',course:'bifurcations',title:'Ch. 5 en profondeur — faire calculer le flambage par l’ordinateur',key:'instab-ch5-profond',md:'ib/ch5-profond',nat:'profond',nopdf:true}
+ {id:'bibch5prof',course:'bifurcations',title:'Ch. 5 en profondeur — faire calculer le flambage par l’ordinateur',key:'instab-ch5-profond',md:'ib/ch5-profond',nat:'profond',nopdf:true},
+ {id:'bacf1',course:'anaco',title:'Ch. 1 — De l’intention stratégique au problème de conception',key:'ac-f1-cadrer',md:'ac/f1-cadrer',nat:'synthese',nopdf:true},
+ {id:'bacf2',course:'anaco',title:'Étapes 1-2 — Comprendre le besoin, définir le système',key:'ac-f2-besoin-systeme',md:'ac/f2-besoin-systeme',nat:'synthese',nopdf:true},
+ {id:'bacf3',course:'anaco',title:'Étape 3 — Quantifier les flux',key:'ac-f3-flux',md:'ac/f3-flux',nat:'synthese',nopdf:true},
+ {id:'bacf4',course:'anaco',title:'Étape 4 — Localiser les accumulations',key:'ac-f4-accumulations',md:'ac/f4-accumulations',nat:'synthese',nopdf:true},
+ {id:'bacf5',course:'anaco',title:'Étapes 5-6 — Choisir les solutions, dimensionner',key:'ac-f5-solutions',md:'ac/f5-solutions',nat:'synthese',nopdf:true},
+ {id:'bacf6',course:'anaco',title:'Implantation et équilibrage',key:'ac-f6-implantation',md:'ac/f6-implantation',nat:'synthese',nopdf:true},
+ {id:'bactd1',course:'anaco',title:'TD 1 — Analyse des flux et des temps de production',key:'ac-td1',md:'ac/td1',nat:'synthese',nopdf:true},
+ {id:'bactd2',course:'anaco',title:'TD 2 — Loi de Little et dimensionnement des flux',key:'ac-td2',md:'ac/td2',nat:'synthese',nopdf:true},
+ {id:'bactd3',course:'anaco',title:'TD 3 — Débits, capacités et TRS',key:'ac-td3',md:'ac/td3',nat:'synthese',nopdf:true},
+ {id:'bactd4',course:'anaco',title:'TD 4 — Équilibrage de ligne et implantation',key:'ac-td4',md:'ac/td4',nat:'synthese',nopdf:true},
+ {id:'bacp1',course:'anaco',title:'En profondeur — Temps et matière, du tonnage au débit',key:'ac-p1-temps-matiere',md:'ac/p1-temps-matiere',nat:'profond',nopdf:true},
+ {id:'bacp2',course:'anaco',title:'En profondeur — Stocks, attentes et loi de Little',key:'ac-p2-stocks-little',md:'ac/p2-stocks-little',nat:'profond',nopdf:true},
+ {id:'bacp3',course:'anaco',title:'En profondeur — Choisir, dimensionner, rendre robuste',key:'ac-p3-choisir-dimensionner',md:'ac/p3-choisir-dimensionner',nat:'profond',nopdf:true},
+ {id:'bacp4',course:'anaco',title:'En profondeur — Implanter, équilibrer',key:'ac-p4-implanter-equilibrer',md:'ac/p4-implanter-equilibrer',nat:'profond',nopdf:true}
 ].map((d,i)=>{const nat=d.md||NATIVE.includes(d.key);return Object.assign(d,{kind:'doc',fmt:nat?'md':'pdf',src:nat?'docs/'+(d.md||d.key)+'.md':null,url:'docs/'+d.key+'.pdf',builtin:true,created:Date.UTC(2026,11,4)+i,text:''})});
 const NATS=[['synthese','Fiche','Le cours remis en ordre en une à deux pages, à relire en 10 min (synthèse et éclair ne font qu’un)'],['profond','Profond','Compréhension profonde'],['verif','Vérification','Questions pour savoir si c’est acquis']];
 const BNAT={bdataanaly:'synthese',bphysstatc:'synthese',buqcoursvx:'profond',bsmartdevi:'profond',bsdondesem:'profond',bsdmagneti:'profond',bsdmesosco:'profond',bsdsupraco:'profond',bsdquestio:'verif',bedpsobole:'profond',bedpannexe:'profond',bedpfinite:'profond'};
