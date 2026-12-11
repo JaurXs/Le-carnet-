@@ -21,6 +21,19 @@
 
 [AJOUT] **Même lettre pour deux objets** : le poly note \(\gamma\) l'accélération dans l'équation (3), et aussi la déformation. Ne confonds pas.
 
+:::box
+**Trois contraintes, trois usages**
+
+[EXPLICATION]
+- **Cauchy (\(\sigma\))** : la contrainte **réelle** dans le monde déformé (pour savoir si ça casse).
+- **PK1 (\(T\) dans le cours, souvent noté \(P\))** : la force réelle ramenée sur le **dessin d'origine** (pour que le logiciel puisse calculer l'équilibre sur le maillage fixe).
+- **PK2 (\(S\))** : une contrainte **fictive sans rotation** (pour que le logiciel applique la loi du matériau sans se faire piéger si la pièce tourne).
+
+[AJOUT] Les liens exacts : \(T = (\det F)\,\sigma\,{}^tF^{-1}\) et \(S = F^{-1}T = (\det F)\,F^{-1}\sigma\,{}^tF^{-1}\). Si la pièce tourne en bloc d'une rotation \(Q\) en plus (\(F \to QF\)), \(\sigma\) devient \(Q\sigma\,{}^tQ\) et \(T\) devient \(QT\), mais \(S\) et \(\gamma\) ne changent pas : c'est pour ça que la loi du matériau s'écrit entre \(S\) et \(\gamma\).
+:::
+
+[[sim:ibpk]]
+
 ## 2. Le théorème des puissances virtuelles (PPV)
 
 [COURS] Diapos 8 à 11. On multiplie l'équation d'équilibre par un déplacement virtuel \(\delta u\) (un champ imaginaire quelconque, qui sert de test), on intègre sur \(\Omega_0\) et on intègre par parties :

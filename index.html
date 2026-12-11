@@ -2780,6 +2780,26 @@ aclabnord(el){const n={REC:2,PRE:3,PCH:6,MIC:5,STK:2,LAV:2,DEC:1,BUR:3},FL={'REC
     meta.innerHTML=`Séquence : ${st.s.join(' → ')}. <b>Coût ${AK.f1(cost)} m/jour</b> (optimum de M2 : 2 820,8 ; M1 formes libres : 2 625,9). Contraintes : ${ub.length?'<b>✗ '+ub.join(', ')+'</b>':'✓ toutes respectées (PCH–MIC séparées, DEC loin de PRE, STK, BUR ; REC et DEC au bord)'}.`},{btn:()=>{const gi=g=>+el.querySelector(`.dctl .seg[data-g=${g}] .on`).dataset.v;const i=st.s.indexOf(Z[gi('i')]),j=st.s.indexOf(Z[gi('j')]);[st.s[i],st.s[j]]=[st.s[j],st.s[i]]}})}
 });
 
+/* ===== Instabilités et bifurcations : schémas (ajout de Claude) ===== */
+Object.assign(DSIM,{
+ibpk(el){EK.mk(el,'Cauchy, PK1, PK2 : la même barre, trois façons de compter','Une barre est étirée (λ) puis tournée (θ). Le matériau suit S = E γ. Compare les trois tenseurs dans les axes fixes x, y quand seule la rotation change.',
+  EK.S('étirement λ','l',1,1.6,.01,1.3)+EK.S('rotation θ (°)','t',0,90,1,30),260,({v,F,meta})=>{
+    const l=v.l,th=v.t*Math.PI/180,c=Math.cos(th),s=Math.sin(th),g=(l*l-1)/2,S11=g,N=l*S11; /* E = 1, A0 = 1 */
+    const sg=[[N*c*c,N*c*s],[N*c*s,N*s*s]],T=[[N*c,0],[N*s,0]],Sm=[[S11,0],[0,0]],eps=c-1;
+    const{x,w,h}=F;x.clearRect(0,0,w,h);const W1=Math.min(w*.42,300),ox=30,oy=h-40,L=110;
+    x.strokeStyle=DCOL.dim;x.setLineDash([4,3]);x.strokeRect(ox,oy-12,L,24);x.setLineDash([]);EK.text(x,'Ω₀ (dessin d’origine)',ox,oy+28,DCOL.dim);
+    x.save();x.translate(ox,oy);x.rotate(-th);x.fillStyle='rgba(149,166,220,.45)';x.fillRect(0,-12,L*l,24);x.strokeStyle=DCOL.bone;x.strokeRect(0,-12,L*l,24);x.restore();
+    const ex=ox+L*l*c,ey=oy-L*l*s,ar=26+30*N;x.strokeStyle=DCOL.red;x.fillStyle=DCOL.red;x.lineWidth=2;x.beginPath();x.moveTo(ex,ey);x.lineTo(ex+ar*c,ey-ar*s);x.stroke();
+    x.beginPath();x.moveTo(ex+(ar+8)*c,ey-(ar+8)*s);x.lineTo(ex+ar*c-5*s,ey-ar*s-5*c);x.lineTo(ex+ar*c+5*s,ey-ar*s+5*c);x.fill();
+    EK.text(x,'Ω (déformée)',ex-10,ey-18,DCOL.bone,'right');EK.text(x,'x →',ox+W1-20,oy+28,DCOL.dim);
+    const mat=(X0,Y0,name,M,col,note)=>{EK.text(x,name,X0,Y0,col,'left','bold 13px system-ui');
+      M.forEach((r,i)=>r.forEach((q,j)=>EK.text(x,(Math.abs(q)<5e-4?0:q).toFixed(3),X0+10+j*62,Y0+22+i*18,DCOL.bone,'left','13px ui-monospace,monospace')));
+      x.strokeStyle=col;x.lineWidth=1;x.beginPath();x.moveTo(X0+4,Y0+8);x.lineTo(X0,Y0+8);x.lineTo(X0,Y0+44);x.lineTo(X0+4,Y0+44);x.moveTo(X0+130,Y0+8);x.lineTo(X0+134,Y0+8);x.lineTo(X0+134,Y0+44);x.lineTo(X0+130,Y0+44);x.stroke();
+      EK.text(x,note,X0+142,Y0+30,DCOL.dim,'left','11px system-ui')};
+    const X0=W1+40;mat(X0,14,'σ (Cauchy)',sg,DCOL.red,'tourne avec la pièce');mat(X0,84,'T = PK1',T,DCOL.blue,'non symétrique');mat(X0,154,'S = PK2',Sm,DCOL.green,'ne bouge pas avec θ');
+    meta.innerHTML=`Green-Lagrange γ₁₁ = (λ² − 1)/2 = <b>${g.toFixed(3)}</b>, le même pour tout θ ; la loi donne <b>S₁₁ = E γ₁₁ = ${S11.toFixed(3)} E</b>. Force par unité de surface initiale N/A₀ = λ S₁₁ = ${N.toFixed(3)} E. σ dépend de θ (ses composantes dans x, y changent) ; S non. <i>Le piège :</i> une loi écrite avec la déformation linéaire ε verrait, pour une rotation pure (λ = 1), ε₁₁ = cos θ − 1 = <b>${eps.toFixed(3)}</b> : une contrainte fictive ${Math.abs(eps)>1e-3?'non nulle':'nulle seulement à θ = 0'} sans aucun étirement.`})}
+});
+
 /* Guides de lecture des schémas — EDP */
 var SIMG=window.SIMG||(window.SIMG={});
 var _XG='position x dans ]0, 1[.';
@@ -3335,6 +3355,16 @@ SI('equadrature',["**La situation :** les coefficients B_i = ∫f φ_i du second
 SI('emaillage',["**La situation :** le dernier complément du texte, avec la correction : sur un maillage non uniforme, c'est le **plus grand** pas h_max qui pilote l'erreur.",
 "**Trois maillages, même nombre d'éléments N :** uniforme, une seule maille grossière, raffiné à gauche.",
 "**Ce qu'on voit :** l'erreur H¹ pour une solution lisse suit h_max, pas le plus petit pas. Une seule maille grossière suffit à tout gâcher."]);
+
+/* ---------- Instabilités et bifurcations : guides et intros (ajout de Claude) ---------- */
+var SIMG=window.SIMG||(window.SIMG={});function SI(id,a){(SIMG[id]=SIMG[id]||{}).i=a}
+Object.assign(SIMG,{ibpk:{v:"À gauche, la barre d'origine (pointillés) et la barre étirée puis tournée, avec la force. À droite, les trois tenseurs de contrainte dans les axes fixes x, y.",x:"gauche : axe x fixe.",y:"droite : lignes et colonnes des matrices (x, y).",c:"étirement λ ; rotation θ.",r:"Tourner la pièce sans l'étirer davantage change σ et T dans les axes fixes, pas S. C'est pour ça qu'on écrit la loi du matériau avec S et γ : une rotation ne crée aucune contrainte fictive."}});
+SI('ibpk',["**La situation :** une barre de section initiale A₀ est étirée dans sa longueur d'un facteur **λ** (sa section ne change pas, pour simplifier), puis tournée d'un angle **θ**. Le gradient de la transformation vaut F = R(θ) · diag(λ, 1), où R(θ) est la rotation.",
+"**γ** (Green-Lagrange) = ½(ᵗF F − 1) : ici γ₁₁ = (λ² − 1)/2, le reste nul. La rotation s'élimine dans ᵗF F.",
+"**Loi du matériau** (Saint-Venant–Kirchhoff, 1D) : S₁₁ = E γ₁₁. Les valeurs sont données en unités de E, avec A₀ = 1.",
+"**σ** = force ÷ surface actuelle, dans le monde déformé. **T** (PK1, noté P ailleurs) = force actuelle ÷ surface initiale, T = (det F) σ ᵗF⁻¹. **S** (PK2) = F⁻¹ T, symétrique.",
+"**ε** (déformation linéaire) = partie symétrique de F − 1 : c'est elle qui « se fait piéger » par la rotation.",
+"**Pourquoi c'est ici :** le § 1 introduit trois contraintes. Le schéma montre ce que chacune voit quand la pièce tourne, et pourquoi la loi s'écrit avec S et γ."]);
 
 var SIMG=window.SIMG||(window.SIMG={});function SI(id,a){(SIMG[id]=SIMG[id]||{}).i=a}
 SI('psqrtn',["**La situation :** tu mesures n fois la même grandeur, dont la vraie valeur est 10, et tu prends la moyenne. Chaque mesure = 10 + un biais + un bruit aléatoire. On répète cette expérience 400 fois pour voir où tombent les moyennes.",
