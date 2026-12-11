@@ -2782,6 +2782,19 @@ aclabnord(el){const n={REC:2,PRE:3,PCH:6,MIC:5,STK:2,LAV:2,DEC:1,BUR:3},FL={'REC
 
 /* ===== Instabilités et bifurcations : schémas (ajout de Claude) ===== */
 Object.assign(DSIM,{
+ibamp(el){const SY=[['poutre comprimée','charge P / charge critique','conservatif : oui, la méthode du ch. 2 (énergie, Koiter) s’applique et donne la même chose','Une valeur propre réelle passe par 0 : la poutre prend une nouvelle position fléchie, à gauche ou à droite (fourche symétrique)'],
+  ['Rayleigh-Bénard','Ra / Ra_c','conservatif : non (fluide visqueux, chaleur qui circule) : pas d’énergie potentielle, on passe par les valeurs propres des équations du mouvement','Une valeur propre réelle passe par 0 : des rouleaux de convection apparaissent, tournant dans un sens ou dans l’autre (fourche symétrique)'],
+  ['colonne sous charge suiveuse','charge / charge critique','conservatif : non (la charge tourne avec la colonne) : le critère d’énergie ne s’applique pas','Une paire complexe s = μ ± iω passe par 0 : la colonne se met à osciller (flottement, bifurcation de Hopf), son amplitude d’oscillation suit |A| = √μ']];
+  EK.mk(el,'Le même point d’arrivée : franchir le seuil','À gauche : les valeurs propres s de la dynamique linéarisée (plan complexe). À droite : l’amplitude a selon le paramètre. Monte le paramètre et regarde quelle valeur propre passe à droite de l’axe.',
+  EK.SEG('k',SY.map(q=>q[0]))+EK.S('paramètre λ / λc','l',.5,1.5,.01,.8),250,({v,F,meta})=>{
+    const H=v.k===2,mu=v.l-1,P=EK.panels(F,2);
+    const ev=H?[[mu,1.2],[mu,-1.2],[-1.1,.7],[-1.1,-.7],[-1.7,0]]:[[mu,0],[-.9,0],[-1.4,.6],[-1.4,-.6]];
+    dplot(P[0],{xr:[-2,.8],yr:[-2,2],xl:'Re s (Im s vertical)',zero:1,pts:ev.map(([r,i],j)=>[r,i,j<(H?2:1)?(mu>.005?DCOL.red:DCOL.green):DCOL.dim])});
+    const br=x=>x>=1?Math.sqrt(x-1):NaN;
+    dplot(P[1],{xr:[.5,1.5],yr:[-.8,.8],xl:SY[v.k][1]+(H?' (oscillation ± |A|)':' (amplitude a)'),zero:1,
+      curves:[{f:x=>x<=1?0:NaN,col:DCOL.green},{f:x=>x>=1?0:NaN,col:DCOL.red,dash:1},{f:br,col:DCOL.green,dash:H?1:0},{f:x=>-br(x),col:DCOL.green,dash:H?1:0}],
+      vlines:[[1,DCOL.dim],[v.l,DCOL.bone]],pts:mu>.005?[[v.l,Math.sqrt(mu),DCOL.bone],[v.l,-Math.sqrt(mu),DCOL.bone]]:[[v.l,0,DCOL.bone]]});
+    meta.innerHTML=`<b>${SY[v.k][0]}</b>, μ = λ/λc − 1 = ${mu.toFixed(2)}. ${Math.abs(mu)<.005?'Une valeur propre est exactement sur l’axe Re s = 0 : c’est le seuil λ = λc.':mu<0?'Toutes les valeurs propres sont à gauche (Re s < 0) : l’état de base est stable, a = 0.':'Une valeur propre critique est passée à droite : l’état de base est instable. '+SY[v.k][3]+'.'} Équation d’amplitude : <b>${H?'dA/dt = μA − |A|²A':'da/dt = μa − a³'}</b>, valable près du seuil. Système ${SY[v.k][2]}.`})},
 ibpk(el){EK.mk(el,'Cauchy, PK1, PK2 : la même barre, trois façons de compter','Une barre est étirée (λ) puis tournée (θ). Le matériau suit S = E γ. Compare les trois tenseurs dans les axes fixes x, y quand seule la rotation change.',
   EK.S('étirement λ','l',1,1.6,.01,1.3)+EK.S('rotation θ (°)','t',0,90,1,30),260,({v,F,meta})=>{
     const l=v.l,th=v.t*Math.PI/180,c=Math.cos(th),s=Math.sin(th),g=(l*l-1)/2,S11=g,N=l*S11; /* E = 1, A0 = 1 */
@@ -3365,6 +3378,13 @@ SI('ibpk',["**La situation :** une barre de section initiale A₀ est étirée d
 "**σ** = force ÷ surface actuelle, dans le monde déformé. **T** (PK1, noté P ailleurs) = force actuelle ÷ surface initiale, T = (det F) σ ᵗF⁻¹. **S** (PK2) = F⁻¹ T, symétrique.",
 "**ε** (déformation linéaire) = partie symétrique de F − 1 : c'est elle qui « se fait piéger » par la rotation.",
 "**Pourquoi c'est ici :** le § 1 introduit trois contraintes. Le schéma montre ce que chacune voit quand la pièce tourne, et pourquoi la loi s'écrit avec S et γ."]);
+Object.assign(SIMG,{ibamp:{v:"À gauche, les valeurs propres de la dynamique linéarisée dans le plan complexe ; la ou les valeurs critiques sont colorées. À droite, le diagramme de bifurcation : trait plein = stable, pointillés = instable (ou enveloppe de l'oscillation pour Hopf).",x:"gauche : partie réelle de s ; droite : paramètre λ/λc.",y:"gauche : partie imaginaire de s ; droite : amplitude.",c:"le système ; le paramètre λ/λc.",r:"Les trois systèmes franchissent le seuil quand une valeur propre passe à Re s > 0. Réelle : nouvelle position, fourche. Complexe : oscillation, Hopf. Seule la poutre a une énergie : pour les deux autres, la démarche du ch. 2 se fait avec les équations du mouvement."}});
+SI('ibamp',["**La situation :** trois systèmes qui perdent leur état de base quand un paramètre λ dépasse un seuil λc : une poutre comprimée (flambage), une couche de fluide chauffée par le bas (Rayleigh-Bénard, le paramètre est le nombre de Rayleigh Ra), une colonne poussée par une charge qui tourne avec elle (charge suiveuse).",
+"**Valeurs propres s** : on écrit les petites perturbations de l'état de base sous la forme e^{st}. Si toutes ont Re s < 0, les perturbations s'éteignent : l'état est stable. Le seuil λc est atteint quand une partie réelle passe par 0. Pour la poutre, on suppose un petit amortissement (sans lui, ses valeurs propres seraient sur l'axe imaginaire, ± iω, et se rejoindraient en 0 au flambage).",
+"**μ** = λ/λc − 1 : distance au seuil. **a** (ou **A**, complexe pour une oscillation) : amplitude du mode critique.",
+"**Conservatif** : système qui a une énergie potentielle (le ch. 2 s'applique). Le fluide et la charge suiveuse ne le sont pas.",
+"Les coefficients sont normalisés (−a³, −|A|²A) : seule la forme compte ici, pas les valeurs.",
+"**Pourquoi c'est ici :** le § 7 explique que l'équation d'amplitude est le point d'arrivée commun ; le schéma montre ce qui décide de sa forme."]);
 
 var SIMG=window.SIMG||(window.SIMG={});function SI(id,a){(SIMG[id]=SIMG[id]||{}).i=a}
 SI('psqrtn',["**La situation :** tu mesures n fois la même grandeur, dont la vraie valeur est 10, et tu prends la moyenne. Chaque mesure = 10 + un biais + un bruit aléatoire. On répète cette expérience 400 fois pour voir où tombent les moyennes.",

@@ -123,6 +123,41 @@ avec \(U_2\) solution de \(P_{1,1}(U_2, \delta u) + P_{2,1}(u_1, \delta u) = 0\)
 1. Écrire \(P(u,\lambda)\). 2. Identifier la solution fondamentale. 3. Écrire \(P_2\) ou \([K(\lambda)]\), chercher le \(\lambda\) qui la rend singulière : \(\lambda_c\) et \(u_1\). 4. Calculer \(P_3(u_1)\) : s'il est non nul, \(\lambda_1\) et c'est fini. Sinon \(\lambda_2\) avec \(P_4\). 5. Conclure sur la nature.
 :::
 
+## 7. Équation d'amplitude ou énergie : qui sert à quoi ?
+
+:::box
+**Où on va** · *transition ajoutée par Claude*
+
+Le ch. 1 donnait l'équation d'amplitude toute faite ; le ch. 2 a construit \(P_2, P_3, P_4\). Cette partie dit comment les deux se rejoignent, et ce qui reste vrai quand il n'y a plus d'énergie.
+:::
+
+[AJOUT] **En élasticité, l'équation d'amplitude est le résultat du ch. 2.** On garde seulement la composante de \(u\) sur le mode, \(u \approx a\,u_1\) : l'énergie devient une fonction d'une seule variable \(P(a)\), et l'équation d'amplitude du ch. 1 s'écrit \(\frac{da}{dt} = -\frac{dP}{da}\). \(P_2\) donne \(\lambda_c\) et le mode (ce que mesure \(a\)) ; \(P_3\) et \(P_4\) donnent \(C_2\) et \(C_3\). La vérification sur la barre ci-dessus le montre : les formules de Koiter redonnent \(\lambda_1 = C_2\) et \(\lambda_2 = C_3\). Le ch. 2 est l'**usine**, l'équation d'amplitude est le **produit fini** qu'on sait lire (ch. 1).
+
+[AJOUT] **Sans énergie, l'équation d'amplitude reste ; la construction du ch. 2 tombe.** Le critère « minimum d'énergie = stable » exige un système **conservatif**. Avec une charge suiveuse, du frottement ou un fluide, il n'y a plus d'énergie potentielle. On ne *pose* pas pour autant l'équation au hasard : on suit le même schéma en deux temps, avec les équations du mouvement à la place de l'énergie.
+
+1. **Linéaire** : linéariser autour de l'état de base, chercher des perturbations en \(e^{st}\). \(\lambda_c\) est la charge où la partie réelle d'une valeur propre \(s\) passe par 0 ; cette valeur propre donne le mode. (Équivalent de « \([K]\) devient singulière ».)
+2. **Non linéaire** : projeter les équations complètes sur ce mode pour obtenir \(C_2, C_3\). (Équivalent de \(P_3, P_4\) ; méthodes : variété centrale, échelles multiples, hors programme.)
+
+[AJOUT] **La forme est imposée, pas choisie.** Elle ne dépend que de la façon de franchir le seuil et des symétries :
+
+- valeur propre **réelle** qui passe par 0 → nouvelle position : \(\frac{da}{dt} = \mu a + C_2 a^2 + C_3 a^3\), avec \(C_2 = 0\) si le système est symétrique (\(a \leftrightarrow -a\)) ;
+- paire **complexe** qui passe par 0 → **oscillation** (bifurcation de Hopf) : amplitude complexe, \(\frac{dA}{dt} = \mu A + c\,\lvert A\rvert^2 A\). Exemple : le flottement d'une colonne sous charge suiveuse.
+
+Dans tous les cas \(\mu \approx \lambda - \lambda_c\) et l'équation ne vaut que **près du seuil** : un seul mode y devient instable, les autres sont amortis et le suivent. Loin du seuil, ou si deux modes deviennent critiques ensemble (certaines coques), il faut plusieurs amplitudes couplées.
+
+[AJOUT] **Le même point d'arrivée dans d'autres domaines.** Convection de Rayleigh-Bénard : une couche de fluide chauffée par le bas reste immobile tant que le nombre de Rayleigh \(Ra\) est sous \(Ra_c \approx 1708\) (parois rigides), puis des rouleaux apparaissent avec \(\frac{da}{dt} = \mu a - g a^3\), \(\mu \propto Ra - Ra_c\) : une fourche symétrique, comme le flambage. La conduction seule ne bifurque jamais (équation de la chaleur linéaire) : il faut la non-linéarité du couplage chaleur-mouvement. Historiquement, Landau (1944, écoulements) et Koiter (1945, flambage) sont arrivés à ce type d'équation chacun de son côté.
+
+[[sim:ibamp]]
+
+:::box
+**À retenir**
+
+- En élasticité (conservatif), l'équation d'amplitude est le **résultat** du ch. 2 : \(P_2 \to \lambda_c\) et le mode, \(P_3, P_4 \to C_2, C_3\).
+- Le ch. 2 sert à **obtenir** l'équation ; le ch. 1 à **l'interpréter** (\(\lambda_c\), type de bifurcation, branches, stabilité).
+- Hors conservatif, l'énergie tombe mais pas la démarche : valeurs propres de la dynamique linéarisée (\(\lambda_c\), mode), puis réduction non linéaire (coefficients).
+- La forme est fixée par le franchissement (réel → position, complexe → oscillation) et les symétries ; elle ne vaut que près du seuil.
+:::
+
 :::qcm Vérification — chapitre 2
 1. Pourquoi utilise-t-on \(\gamma\) plutôt que \(\varepsilon = \frac12(\nabla u + {}^t\nabla u)\) ?
 a) Parce que \(\gamma\) est linéaire en \(u\)
