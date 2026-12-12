@@ -2877,6 +2877,15 @@ ibland(el){EK.mk(el,'De Koiter à l’équation d’amplitude','On choisit les n
     const typ=Math.abs(l1)>1e-9?'asymétrique (λ₁ ≠ 0)':l2>0?'symétrique stable (λ₁ = 0, λ₂ > 0)':l2<0?'symétrique instable (λ₁ = 0, λ₂ < 0)':'dégénéré (λ₁ = λ₂ = 0 : il faut l’ordre suivant)';
     meta.innerHTML=`(42) : λ₁ = −3P₃/(2P′₂) = <b>${l1.toFixed(2)}</b> ; (44) : λ₂ = −2(P₄ − P₂(U₂))/P′₂ = <b>${l2.toFixed(2)}</b> → bifurcation <b>${typ}</b>. Équation d’amplitude obtenue : <b>da/dt = (λ − λc)a − ${l1.toFixed(2)} a² − ${l2.toFixed(2)} a³</b>, c’est (17)/(18) avec C₂ = λ₁, C₃ = λ₂. Équilibres : ${eq.map(a=>`a = ${a.toFixed(2)} (P̃″ = ${Ps(a).toFixed(2)}, pente de da/dt = ${(-Ps(a)).toFixed(2)} : ${Ps(a)>1e-9?'stable':'instable'})`).join(' ; ')}. La pente de da/dt est toujours −P̃″ : creux d’énergie ⇔ perturbation qui s’amortit. ${v.pu>v.p4&&Math.abs(l1)<1e-9?'Ici le couplage P₂(U₂) l’emporte sur P₄(u₁) : il rend la bifurcation instable.':''}`})}
 });
+Object.assign(DSIM,{
+ibmin(el){EK.mk(el,'Quelle racine compte ? La raideur de chaque mode','Poutre appui–appui. À gauche, la raideur de la poutre droite dans la direction de chaque mode sin(nπx/l), rapportée à sa valeur sans charge : 1 − F/Fₙ (vert > 0, rouge < 0). À droite, la forme A·sin(πx/l) : A est libre.',
+  EK.S('charge F / F₁ (F₁ = π²EI/l²)','f',0,10,.05,.5)+EK.S('amplitude A du mode 1','a',-1,1,.05,.5),240,({v,F,meta})=>{
+    const f=v.f,P=EK.panels(F,2),st=n=>1-f/(n*n);
+    dplot(P[0],{xr:[.5,4.5],yr:[-1.5,1.1],xl:'mode n (raideur relative)',zero:1,bars:[1,2,3,4].map(n=>[n,st(n)]),bw:.6,pts:[1,2,3,4].map(n=>[n,st(n),st(n)>1e-9?DCOL.green:Math.abs(st(n))<=1e-9?DCOL.bone:DCOL.red])});
+    dplot(P[1],{xr:[0,1],yr:[-1.1,1.1],xl:'position x/l (verticalement : flèche v)',zero:1,curves:[{f:x=>v.a*Math.sin(Math.PI*x),col:Math.abs(f-1)<.03?DCOL.bone:f<1?DCOL.green:DCOL.red}]});
+    const neg=[1,2,3,4].filter(n=>st(n)<-1e-9);
+    meta.innerHTML=`F = ${f.toFixed(2)} F₁. ${Math.abs(f-1)<.03?'<b>F = F₁ (kl = π)</b> : la raideur du mode 1 est nulle, v = A sin(πx/l) est un équilibre pour <b>n’importe quel A</b> : le calcul linéaire ne fixe pas la taille, d’où la convention A = 1.':f<1?'Toutes les raideurs sont positives : la poutre droite est <b>stable</b>, aucune forme courbée n’est un équilibre.':'Mode 1 de raideur négative : la poutre droite est <b>instable</b>'+(neg.length>1?` (et aussi les modes ${neg.slice(1).join(', ')})`:'')+'.'} Les charges critiques des modes sont F₁, 4F₁, 9F₁, 16F₁ (kl = π, 2π, 3π, 4π) : en montant la charge depuis 0, c’est toujours le mode 1 qui s’annule le premier. Les autres racines arrivent quand la poutre est déjà instable.`})}
+});
 
 /* Guides de lecture des schémas — EDP */
 var SIMG=window.SIMG||(window.SIMG={});
@@ -3474,6 +3483,12 @@ SI('ibland',["**La situation :** une vraie structure (un champ u), réduite sur 
 "**Les nombres de Koiter :** P₃(u₁) et P₄(u₁) sont l'énergie d'ordre 3 et 4 dans la direction du mode ; P₂(U₂) ≥ 0 est l'énergie de la correction U₂ dans les autres directions (positive car ces directions sont raides). On fixe P′₂(u₁) = −½, donc m = −2P′₂(u₁) = 1.",
 "**Ce qui est calculé :** λ₁ = −3P₃(u₁)/(2P′₂(u₁)) (42), λ₂ = −2(P₄(u₁) − P₂(U₂))/P′₂(u₁) (44), puis P̃(a) = −(λ − λc)a²/2 + λ₁a³/3 + λ₂a⁴/4 et da/dt = −∂P̃/∂a.",
 "**Pourquoi c'est ici :** l'annexe montre que le calcul de Koiter fabrique l'équation d'amplitude, et que la pente de da/dt en un équilibre vaut −P̃″/m : les deux analyses de stabilité disent la même chose."]);
+Object.assign(SIMG,{ibmin:{v:"À gauche, une barre par mode n = 1 à 4 : sa hauteur est la raideur de la poutre droite dans la direction sin(nπx/l), divisée par sa valeur sans charge : 1 − F/Fₙ = 1 − F/(n²F₁). À droite, la forme du mode 1 avec l'amplitude A choisie.",x:"gauche : numéro du mode ; droite : position le long de la poutre.",y:"gauche : raideur relative 1 − F/Fₙ ; droite : flèche v.",c:"la charge F/F₁ ; l'amplitude A.",r:"Monte F depuis 0 : la barre du mode 1 passe à zéro la première, en F = F₁, puis devient négative. C'est la plus petite racine kl = π. À ce moment précis, changer A ne change rien : tout A donne un équilibre."}});
+SI('ibmin',["**La situation :** la poutre appui–appui de longueur l, comprimée par F, du cas du cours.",
+"**Les modes** sin(nπx/l), n = 1, 2, 3… : les formes associées aux racines kl = nπ, de charges Fₙ = n²π²EI/l² = n²F₁.",
+"**La raideur dans la direction d'un mode** : P₂ = ½∫(EI v″² − F v′²) dx avec v = sin(nπx/l) vaut (l/4)(nπ/l)²(EI(nπ/l)² − F), soit (l/4)(nπ/l)⁴EI · (1 − F/Fₙ). Positive : la poutre résiste à cette forme. Négative : elle s'y effondre.",
+"**A** : l'amplitude du mode, que le calcul linéaire laisse libre.",
+"**Pourquoi c'est ici :** l'encadré juste au-dessus explique la convention A = 1 et le choix de la plus petite racine ; le schéma montre les deux."]);
 
 var SIMG=window.SIMG||(window.SIMG={});function SI(id,a){(SIMG[id]=SIMG[id]||{}).i=a}
 SI('psqrtn',["**La situation :** tu mesures n fois la même grandeur, dont la vraie valeur est 10, et tu prends la moyenne. Chaque mesure = 10 + un biais + un bruit aléatoire. On répète cette expérience 400 fois pour voir où tombent les moyennes.",

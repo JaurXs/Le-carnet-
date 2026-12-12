@@ -56,6 +56,22 @@ La recherche de \(F_c\) est un **problème aux valeurs propres** : on cherche le
 \(v(0) = v''(0) = 0\) et \(v(l) = v''(l) = 0\) donnent \(B = D = 0\), \(C = 0\) et \(A\sin(kl) = 0\). Pour une solution non nulle, \(A \neq 0\), donc \(\sin(kl) = 0\), soit \(kl = n\pi\). La plus petite valeur, \(kl = \pi\), donne
 \[ v(x) = \sin\frac{\pi x}{l},\qquad F_c = \frac{\pi^2 EI}{l^2}\quad \text{(charge critique d'Euler)} \]
 
+:::box
+**Deux étapes que le calcul saute** [AJOUT]
+
+**Pourquoi « \(A = 1\) » ?** Ce n'est pas un résultat, c'est un choix. Les conditions aux limites donnent seulement \(A\sin(kl) = 0\). Au seuil \(kl = \pi\), le problème est linéaire et homogène : si \(v = A\sin(\pi x/l)\) est solution, \(2v\), \(0{,}01\,v\) ou \(-v\) le sont aussi, pour **tout** \(A\). Le calcul linéaire fixe la **forme** du mode, pas sa **taille** : on écrit \(A = 1\) par convention (on normalise) pour nommer cette forme. La vraie amplitude n'est fixée que par l'analyse non linéaire (l'elastica, § 4 : \((F - F_c)/F_c \approx a^2/8\)). Même chose pour le mât plus bas : \(v = B(\cos kx - 1)\), et on prend \(B = -1\).
+
+**Pourquoi la plus petite valeur de \(kl\) ?** \(F = k^2 EI\) croît avec \(k\), donc les racines \(kl = \pi, 2\pi, 3\pi, \dots\) donnent des charges \(F_1 < F_2 < F_3 < \dots\) On charge en partant de 0 : la poutre droite rencontre d'abord \(F_1\), et c'est là qu'elle perd sa stabilité. Avec l'énergie du ch. 2, autour de la poutre droite :
+\[ P_2(v) = \frac12\int_0^l \left(EI\,v''^2 - F\,v'^2\right)dx. \]
+Pour l'appui–appui, \(v(0) = v(l) = 0\) impose \(\int_0^l v'\,dx = 0\), et l'inégalité de Wirtinger donne alors \(\int_0^l v''^2\,dx \geq (\pi/l)^2\int_0^l v'^2\,dx\), avec égalité seulement pour \(v \propto \sin(\pi x/l)\). Donc :
+- si \(F < \pi^2EI/l^2\), \(P_2(v) > 0\) pour **tout** \(v \neq 0\) : la poutre droite est stable ;
+- si \(F > \pi^2EI/l^2\), \(P_2 < 0\) dans la direction \(\sin(\pi x/l)\) : elle est instable.
+
+Les racines suivantes sont des équilibres d'une poutre **déjà instable** : on ne les atteint pas, sauf si un appui intermédiaire bloque le premier mode (le mode 2 devient alors le premier possible). C'est le « la plus petite valeur donne \(\lambda_c\) » du ch. 2, § 7.3.
+:::
+
+[[sim:ibmin]]
+
 ### Les trois autres cas (séance de synthèse 6, cas d'étude 1)
 
 [COURS] Ces cas ne sont pas dans le chapitre, mais la séance de synthèse 6 les traite avec la même méthode (questions 4 à 7). Le détail est dans la fiche de la séance.
