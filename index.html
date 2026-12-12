@@ -5300,7 +5300,8 @@ async function synCorrect(btn){const k=btn.dataset.k,d=DOCS.find(x=>x.id===btn.d
   btn.disabled=true;const ref=docText(d).slice(0,40000);
   const prompt=`${PROFIL}\n\nJaurès vient d'écrire DE MÉMOIRE une synthèse de ce qu'il faut retenir du chapitre « ${d.title} ». Corrige-la en t'appuyant sur SON cours ci-dessous. Réponds en français, en texte simple (formules en Unicode, pas de LaTeX, pas de Markdown), avec exactement ces rubriques :\nJUSTE : ce qui est correct (bref).\nÀ CORRIGER : chaque affirmation fausse, imprécise ou mal formulée, avec la formulation exacte et où c'est dans le cours. Sois rigoureux : ne valide jamais une affirmation approximative, précise les conditions de validité.\nIL MANQUE : les points importants à retenir qu'il a oubliés.\nVERDICT : une phrase (ce qu'il comprend bien, ce qu'il doit revoir).\nCOMPRÉHENSION : un pourcentage entier (ex. « COMPRÉHENSION : 65 % »), ton estimation de sa compréhension du chapitre d'après cette synthèse : part des notions essentielles du cours qu'il restitue correctement, en retirant pour chaque erreur de fond. Sois exigeant : 100 % = tout l'essentiel, exact, avec les conditions de validité.\nSi tu ajoutes quelque chose qui n'est pas dans son cours, dis-le.\n\nSon cours :\n${ref}\n\n---\nSa synthèse :\n${txt}`;
   out.innerHTML='<p class="syn-ct">Correction de Claude</p><span class="syn-run">…</span>';const sp=out.querySelector('.syn-run');
-  try{const r=await SAMPLE([{role:'user',content:prompt}],{modelTier:'default',cache:false,onText:({text})=>{sp.innerHTML=synEsc(text||'…').replace(/\n/g,'<br>')}});
+  const fin=t=>{try{localStorage.setItem('carnet-synth:'+k+':corr',t||'')}catch(_){}{const m=/COMPR[ÉE]HENSION\s*:\s*(\d{1,3})/i.exec(t||'');if(m&&d)pctSet(d.id,+m[1],'Claude',txt)}const o2=document.querySelector(`[data-c="${k}"]`);if(o2)o2.innerHTML='<p class="syn-ct">Correction de Claude</p>'+synEsc(t||'').replace(/\n/g,'<br>')};
+  try{const r=await SAMPLE([{role:'user',content:prompt}],{modelTier:'default',cache:false,onPaste:fin,onText:({text})=>{sp.innerHTML=synEsc(text||'…').replace(/\n/g,'<br>')}});
     try{localStorage.setItem('carnet-synth:'+k+':corr',r.text||'')}catch(_){}{const m=/COMPR[ÉE]HENSION\s*:\s*(\d{1,3})/i.exec(r.text||'');if(m&&d)pctSet(d.id,+m[1],'Claude',txt)}sp.innerHTML=synEsc(r.text||'').replace(/\n/g,'<br>')}
   catch(e){out.innerHTML='<p class="note">'+ERR(e)+'</p>'}finally{btn.disabled=false}}
 document.addEventListener('click',e=>{const b=e.target.closest('.syn-go');if(b)synCorrect(b)});
@@ -5363,12 +5364,13 @@ setInterval(()=>syncNow(),180000);
 
 // Claude par l'API (clé personnelle, gardée sur l'appareil seulement)
 function apiSample(){return async(input,opts={})=>{
-  const key=CL.key();if(!key)throw new Error('ajoute ta clé Claude dans ⚙ Compte et synchro (en bas à droite).');
   if(!navigator.onLine)throw new Error('pas de connexion internet. Claude revient dès que tu es en ligne ; le reste de l’app marche.');
   const messages=typeof input==='string'?[{role:'user',content:input}]:input.map(m=>({role:m.role,content:m.content}));
+  const key=CL.key();if(!key){clCopy(messages,opts);const e=new Error('pas de clé API : utilise « Copier pour Claude » (en bas de l’écran) et colle dans l’app Claude.');e.copy=1;throw e}
   const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','anthropic-beta':'server-side-fallback-2026-07-01'},
     body:JSON.stringify({model:CL.model(),max_tokens:16000,stream:true,fallbacks:'default',cache_control:{type:'ephemeral'},output_config:{effort:opts.modelTier==='complex'?'high':'medium'},messages})});
   if(!r.ok){let m='';try{const j=await r.json();m=(j.error&&j.error.message)||''}catch(e){}
+    if(r.status===401||r.status===403||/credit/i.test(m))clCopy(messages,opts);
     throw new Error(r.status===401?'clé Claude refusée : vérifie-la dans ⚙ Compte et synchro.':r.status===429?'trop de demandes d’un coup, attends une minute.':r.status===400&&/credit/i.test(m)?'plus de crédit sur ton compte API (console.anthropic.com → Billing).':'Claude a répondu '+r.status+(m?' : '+m:''))}
   const rd=r.body.getReader(),dec=new TextDecoder();let buf='',text='',stop='';
   for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
@@ -5380,6 +5382,16 @@ function apiSample(){return async(input,opts={})=>{
   return{text}}}
 if(!(window.claude&&window.claude.use))SAMPLE=apiSample();
 
+// Sans clé ou sans crédit : copier le travail pour l'app Claude (abonnement)
+function clCopy(messages,opts){const last=[...messages].reverse().find(m=>m.role==='user');const txt=last?String(last.content):'';
+  let t=document.querySelector('.clcopy');if(t)t.remove();t=document.createElement('div');t.className='clp clcopy';
+  t.innerHTML=`<h3>Copier pour Claude</h3><p class="note">Pas de clé API (ou plus de crédit) : l’app a tout préparé (ta fiche, ta demande, les consignes). Copie, puis colle dans l’app Claude (ton abonnement).</p>
+  <div class="syn-btns"><button class="btn clc-go">Copier pour Claude</button> <a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Ouvrir Claude</a> <button class="btn clc-x">Fermer</button></div><p class="note clc-msg"></p>
+  ${opts&&opts.onPaste?'<label>Colle ici la réponse de Claude<textarea class="synta clc-ans" rows="5"></textarea></label><div class="syn-btns"><button class="btn clc-ok">Enregistrer la réponse</button></div>':''}`;
+  document.body.appendChild(t);
+  t.querySelector('.clc-go').onclick=async()=>{const msg=t.querySelector('.clc-msg');try{await navigator.clipboard.writeText(txt);msg.textContent='Copié ('+Math.round(txt.length/1000)+' 000 caractères). Colle-le dans Claude.'}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');msg.textContent='Copié. Colle-le dans Claude.'}catch(_){msg.textContent='Copie impossible ici.'}ta.remove()}};
+  t.querySelector('.clc-x').onclick=()=>t.remove();
+  const ok=t.querySelector('.clc-ok');if(ok)ok.onclick=()=>{const v=t.querySelector('.clc-ans').value.trim();if(!v)return;opts.onPaste(v);t.remove()}}
 // Indicateur + réglages
 const clBox=document.createElement('div');clBox.className='clst';document.body.appendChild(clBox);
 function clStatus(){if(!clBox)return;const on=navigator.onLine,s=CL.tok()?(syBusy?'synchro…':syErr?'synchro en échec':syLast?'synchro '+syLast:'synchro prête'):'synchro off';
