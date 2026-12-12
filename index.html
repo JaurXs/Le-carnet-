@@ -360,7 +360,7 @@ h2[contenteditable=true]{outline:1px dashed #95a6dc;outline-offset:4px}
 .pg-seg button{font-size:12px;padding:6px 9px}.pg-seg .f-vert.on{color:#a9c9a3;border-color:#8fb08a}.pg-seg .f-orange.on{color:#e0a46a;border-color:#e0a46a}.pg-seg .f-rouge.on{color:#f0a0ad;border-color:var(--red);background:#692d35}.pg-seg .f-ratt.on{color:#e6c34a;border-color:#e6c34a;background:#1e3477}.pg-seg .f-valide.on{color:#a9c9a3;border-color:#8fb08a;background:#3e5543}
 .pg-rules{margin-top:24px;border:1px solid var(--line);padding:8px 14px;background:var(--panel)}.pg-rules summary{cursor:pointer;padding:4px 0}.pg-rules li{margin:6px 0;color:#d9e1f9}
 .les h2,.atl h2,.c3 h2{letter-spacing:.01em}.les h2::after,.atl h2::after{content:"";display:block;width:min(260px,60%);height:2px;margin-top:8px;background:currentColor;opacity:.55;border-radius:2px;transform:rotate(-.6deg)}
-.synb{margin:22px 0;padding:14px 16px;border:1.5px dashed #8fa6e8;border-radius:10px;background:rgba(255,255,255,.04)}.syn-h{font-weight:700;margin:0 0 4px}.syn-i{margin:0 0 8px;opacity:.85;font-size:.95em}.synta{width:100%;box-sizing:border-box;font:15px/1.5 system-ui;padding:8px;background:#13234f;color:#e6ecfc;border:1px solid #4262c0;border-radius:6px}.syn-s{font-size:.8em;opacity:.7;margin:4px 0 0}.syn-c{margin-top:8px}.syn-c summary{cursor:pointer;font-weight:600}.syn-old{padding:8px;margin-top:6px;border-left:3px solid #8fa6e8}.syn-l{margin:8px 0 0;font-size:.9em}.syn-btns{margin:8px 0 0}.syn-corr{margin-top:8px;line-height:1.5}.syn-ct{font-weight:700;margin:6px 0 4px}
+.synb{margin:22px 0;padding:14px 16px;border:1.5px dashed #8fa6e8;border-radius:10px;background:rgba(255,255,255,.04)}.syn-h{font-weight:700;margin:0;cursor:pointer;list-style:none}.syn-h::-webkit-details-marker{display:none}.syn-h::after{content:' ▾';opacity:.6}details.synb[open] .syn-h::after{content:' ▴'}details.synb[open] .syn-h{margin-bottom:6px}.syn-st{font-weight:400;opacity:.7;font-size:.9em}details.synb{padding:10px 16px}.syn-i{margin:0 0 8px;opacity:.85;font-size:.95em}.synta{width:100%;box-sizing:border-box;font:15px/1.5 system-ui;padding:8px;background:#13234f;color:#e6ecfc;border:1px solid #4262c0;border-radius:6px}.syn-s{font-size:.8em;opacity:.7;margin:4px 0 0}.syn-c{margin-top:8px}.syn-c summary{cursor:pointer;font-weight:600}.syn-old{padding:8px;margin-top:6px;border-left:3px solid #8fa6e8}.syn-l{margin:8px 0 0;font-size:.9em}.syn-btns{margin:8px 0 0}.syn-corr{margin-top:8px;line-height:1.5}.syn-ct{font-weight:700;margin:6px 0 4px}
 </style>
 </head>
 <body>
@@ -4425,15 +4425,16 @@ function frise(t){const A='2026-12-07',B='2027-01-22',N=dd(A,B)+1,W=24;let cols=
 let pgView='jour',pgOff=0,pgWi=null;
 const PGH0={matin:'09:00',aprem:'14:00',soir:'20:00'};
 const pgH=sl=>(PG.h&&PG.h[sl])||PGH0[sl];
+const BLK=()=>+(PG.blk||105),PAUSE=()=>BLK()>=105?20:15;
 const hm=m=>{m=Math.round(m);const h=Math.floor(m/60),n=m%60;return h+' h'+(n?' '+String(n).padStart(2,'0'):'')};
 const toM=s=>{const[a,b]=s.split(':').map(Number);return a*60+b};
 const dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'');
 const pgTx=t=>t.replace(/Dernière lecture éclair/,'Dernière relecture de la fiche').replace(/^Lectures? éclair/,'Relire la fiche').replace(/lecture éclair/g,'relecture de fiche').replace(/éclair/g,'relecture');
 const KL={F:['Fiche','écrire'],E:['Fiche','relire'],A:['Approfondi',''],T:['TD sans corrigé',''],S:['Simulation',''],M:['Court',''],P:['Projet',''],R:['Rattrapage',''],Q:['Assurance',''],B:['Bilan',''],O:['Libre',''],X:['Épreuve','']};
 function itMin(it){const t=it.t,mm=t.match(/(\d+)\s*min/),hh=t.match(/(\d+)\s*h\s*(\d+)/);
-  if(it.k==='O'||it.k==='X')return 0;if(it.k==='B'&&/tampon/i.test(t))return 75;if(mm&&it.k!=='F'&&it.k!=='A')return+mm[1];
+  if(it.k==='O'||it.k==='X')return 0;if(it.k==='B'&&/tampon/i.test(t))return BLK();if(mm&&it.k!=='F'&&it.k!=='A')return+mm[1];
   if(it.k==='S')return hh?(+hh[1])*60+(+hh[2]):105;if(it.k==='E')return 10;if(it.k==='M')return 20;if(it.k==='B')return 75;
-  return Math.max(1,it.n||1)*75}
+  return Math.max(1,it.n||1)*BLK()}
 /* place each visible item of a day on the clock */
 function pgPlan(D){const out=[];if(!D)return out;let cur=null,sl=null;
   D.it.forEach((it,i)=>{if(!visible(it))return;
@@ -4441,7 +4442,7 @@ function pgPlan(D){const out=[];if(!D)return out;let cur=null,sl=null;
     let m=itMin(it),s=cur;
     if(it.k==='X'){const x=it.t.match(/(\d{1,2})\s*h\s*(\d{2})?/);s=x?(+x[1])*60+(+(x[2]||0)):cur;m=0;cur=s+120}
     else if(it.k==='O'){m=0}
-    else cur=s+m+(m>=75?15:5);
+    else cur=s+m+(m>=60?PAUSE():5);
     out.push({it,i,k:itKey(D,i),s,m,D})});
   return out}
 const pgFrom=(D,slot)=>pgPlan(D).filter(p=>p.it.slot===slot);
@@ -4506,7 +4507,7 @@ function progRender(){const t=today(),el=$('#c-programme');if(!el)return;
   const tabs=[['jour','Ma journée'],['semaine','Emploi du temps'],['matieres','Mes matières'],['regles','Les règles']];
   let body='';
   if(pgView==='jour')body=`<div class="pg-dnav"><button class="btn" data-pgoff="-1">◀</button><h3>${pgOff===0?'Aujourd’hui':pgOff===1?'Demain':pgOff===-1?'Hier':''} <small>${frD(d,true)}</small></h3><button class="btn" data-pgoff="1">▶</button>${pgOff?'<button class="linkbtn" data-pgoff="0">revenir à aujourd’hui</button>':''}</div>${pgDayHTML(d,t)}
-<details class="pg-rules pg-hset"><summary>Mes horaires de travail (modifiables)</summary><p class="note">Les heures de la journée sont calculées à partir de ces débuts : un bloc dure 1 h 15, suivi de 15 min de pause ; une relecture de fiche, 10 min.</p>${['matin','aprem','soir'].map(sl=>`<label class="dl">${SL[sl]} <input type="time" data-pgh="${sl}" value="${pgH(sl)}"></label>`).join('')}</details>`;
+<details class="pg-rules pg-hset"><summary>Mes horaires de travail (modifiables)</summary><p class="note">Les heures de la journée sont calculées à partir de ces débuts : un bloc dure ${dur(BLK())}, suivi de ${PAUSE()} min de pause ; une relecture de fiche, 10 min.</p><label class="dl">Durée d’un bloc <select data-pgblk>${[75,90,105,120].map(v=>`<option value="${v}"${BLK()===v?' selected':''}>${dur(v)}</option>`).join('')}</select></label>${['matin','aprem','soir'].map(sl=>`<label class="dl">${SL[sl]} <input type="time" data-pgh="${sl}" value="${pgH(sl)}"></label>`).join('')}</details>`;
   else if(pgView==='semaine')body=pgWeekGrid(t);
   else if(pgView==='matieres')body=`<p class="note">Chaque matière suit la même logique dans le temps : <b>Fiche</b> (l’écrire, puis la relire 10 min de temps en temps) → <b>Approfondi</b> → <b>TD sans corrigé</b> → <b>Épreuve</b>. En surbrillance : la phase où tu es.</p>${pgEvol(t)}
 <h3>Rattrapages : le feu tricolore</h3><p class="note">Orange : de l’assurance apparaît dans tes journées. Rouge ou rattrapage officiel : la préparation du rattrapage s’ajoute au planning. Vert ou validé : tout disparaît.</p>${PROG.RATT.map(s=>{const S=PROG.SUBJ[s],dl2=PROG.DEADLINES.find(x=>x.s===s&&x.k==='rattrapage');return`<div class="pg-feu"><span><b>${esc(S.court)}</b><small>rattrapage ${frD(dl2.d)}</small></span><div class="seg pg-seg">${FEUX.map(([v,l])=>`<button data-pgfeu="${s}:${v}" class="f-${v}${feu(s)===v?' on':''}">${l}</button>`).join('')}</div></div>`}).join('')}
@@ -4567,7 +4568,7 @@ function progRender(){const t=today(),el=$('#c-programme');if(!el)return;
 <li>La semaine du 25 au 29 janvier : « 2e session, rattrapages » sur un onglet, « vacances » sur un autre.</li></ul>
 
 <details class="pg-rules"><summary><b>Les règles qui absorbent les imprévus</b></summary><ul>
-<li><b>1 bloc = 1 h 15</b>, téléphone hors de la pièce ; les 5 premières minutes servent à relire la fiche du bloc précédent.</li>
+<li><b>1 bloc = ${dur(BLK())}</b> (réglable dans « Mes horaires »), téléphone hors de la pièce ; les 5 premières minutes servent à relire la fiche du bloc précédent.</li>
 <li><b>60 % seulement</b> : en semaine, un bloc par soir, trois soirs (lundi, mardi, jeudi). Mercredi soir = tampon. Vendredi et samedi soirs libres.</li>
 <li><b>Un bloc raté ne se rajoute jamais au soir suivant</b> : il part dans le prochain tampon (mercredi soir, dimanche 16 h 45–18 h).</li>
 <li><b>Permuter plutôt qu’ajouter</b> : une réunion sur un soir prévu prend la place du tampon du mercredi.</li>
@@ -4594,7 +4595,7 @@ document.addEventListener('click',e=>{
   const wi=e.target.closest('[data-pgwi]');if(wi){pgWi=Math.max(0,Math.min(6,pgWi+(+wi.dataset.pgwi)));progRender();return}
   if(e.target.closest('[data-pgreset]')){if(confirmReset()){PG.done={};PG.mini={};pgSave();progRender()}return}
 });
-document.addEventListener('change',e=>{const i=e.target.closest('[data-pgh]');if(i&&i.value){PG.h=Object.assign({},PG.h||{},{[i.dataset.pgh]:i.value});pgSave();progRender();pgView='jour'}});
+document.addEventListener('change',e=>{const bk=e.target.closest('[data-pgblk]');if(bk){PG.blk=+bk.value;pgSave();progRender();pgView='jour';return}const i=e.target.closest('[data-pgh]');if(i&&i.value){PG.h=Object.assign({},PG.h||{},{[i.dataset.pgh]:i.value});pgSave();progRender();pgView='jour'}});
 let pgArm=0;function confirmReset(){const b=$('[data-pgreset]');if(Date.now()-pgArm<4000){pgArm=0;return true}pgArm=Date.now();if(b)b.textContent='Cliquer encore pour confirmer';return false}
 
 addEventListener('visibilitychange',()=>{if(!document.hidden){try{renderNav();if(location.hash==='#programme')progRender()}catch(e){}}});
@@ -5269,7 +5270,7 @@ const CHAINS=[['bibch1fich','bibch2fich','bibch3fich','bibch4fich','bibch5fich']
 const synEsc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const synGet=k=>{try{return localStorage.getItem('carnet-synth:'+k)||''}catch(e){return''}};
 function synRetenir(d){if(!d||!d.mdtext)return'';const out=[];const re=/:::box\s*\n\*\*(À retenir|Ce qu'il faut retenir)[^\n]*\n([\s\S]*?)\n:::/g;let m;while((m=re.exec(d.mdtext)))out.push(m[2]);return out.length?md(out.join('\n\n')):''}
-function synBox(k,title,hint,extra,doc){const v=synGet(k),cr=synGet(k+':corr');return`<div class="synb"><p class="syn-h">✎ ${title}</p><p class="syn-i">${hint}</p><textarea class="synta" data-k="${k}" rows="6" placeholder="Écris ici…">${synEsc(v)}</textarea><p class="syn-s" data-s="${k}">${v?'Enregistré sur cet appareil.':''}</p><p class="syn-btns"><button class="btn syn-off" data-k="${k}" data-doc="${doc}">Vérifier sans internet</button> <button class="btn syn-go" data-k="${k}" data-doc="${doc}">Faire corriger par Claude</button></p><div class="syn-corr" data-c="${k}">${cr?'<p class="syn-ct">Correction de Claude</p>'+synEsc(cr).replace(/\n/g,'<br>'):''}</div>${extra||''}</div>`}
+function synBox(k,title,hint,extra,doc){const v=synGet(k),cr=synGet(k+':corr');return`<details class="synb"><summary class="syn-h">✎ ${title}<span class="syn-st">${v?(cr?" · écrite et corrigée":" · écrite"):" · à écrire"}</span></summary><p class="syn-i">${hint}</p><textarea class="synta" data-k="${k}" rows="6" placeholder="Écris ici…">${synEsc(v)}</textarea><p class="syn-s" data-s="${k}">${v?'Enregistré sur cet appareil.':''}</p><p class="syn-btns"><button class="btn syn-off" data-k="${k}" data-doc="${doc}">Vérifier sans internet</button> <button class="btn syn-go" data-k="${k}" data-doc="${doc}">Faire corriger par Claude</button></p><div class="syn-corr" data-c="${k}">${cr?'<p class="syn-ct">Correction de Claude</p>'+synEsc(cr).replace(/\n/g,'<br>'):''}</div>${extra||''}</details>`}
 function synthWrap(d,html){const ch=CHAINS.find(c=>c.includes(d.id));if(!ch)return html;const i=ch.indexOf(d.id);let pre='';
   if(i>0){const p=DOCS.find(x=>x.id===ch[i-1]);if(p){const mine=synGet(p.id+':fin'),ret=synRetenir(p);
     pre=synBox(d.id+':debut','Avant de commencer : synthèse du chapitre précédent',`De mémoire, sans rouvrir « ${synEsc(p.title)} » : écris ce que tu en retiens (idées, formules, méthodes), puis compare.`,
