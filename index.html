@@ -360,6 +360,7 @@ h2[contenteditable=true]{outline:1px dashed #95a6dc;outline-offset:4px}
 .pg-seg button{font-size:12px;padding:6px 9px}.pg-seg .f-vert.on{color:#a9c9a3;border-color:#8fb08a}.pg-seg .f-orange.on{color:#e0a46a;border-color:#e0a46a}.pg-seg .f-rouge.on{color:#f0a0ad;border-color:var(--red);background:#692d35}.pg-seg .f-ratt.on{color:#e6c34a;border-color:#e6c34a;background:#1e3477}.pg-seg .f-valide.on{color:#a9c9a3;border-color:#8fb08a;background:#3e5543}
 .pg-rules{margin-top:24px;border:1px solid var(--line);padding:8px 14px;background:var(--panel)}.pg-rules summary{cursor:pointer;padding:4px 0}.pg-rules li{margin:6px 0;color:#d9e1f9}
 .les h2,.atl h2,.c3 h2{letter-spacing:.01em}.les h2::after,.atl h2::after{content:"";display:block;width:min(260px,60%);height:2px;margin-top:8px;background:currentColor;opacity:.55;border-radius:2px;transform:rotate(-.6deg)}
+.synb{margin:22px 0;padding:14px 16px;border:1.5px dashed #8fa6e8;border-radius:10px;background:rgba(255,255,255,.04)}.syn-h{font-weight:700;margin:0 0 4px}.syn-i{margin:0 0 8px;opacity:.85;font-size:.95em}.synta{width:100%;box-sizing:border-box;font:15px/1.5 system-ui;padding:8px;background:#13234f;color:#e6ecfc;border:1px solid #4262c0;border-radius:6px}.syn-s{font-size:.8em;opacity:.7;margin:4px 0 0}.syn-c{margin-top:8px}.syn-c summary{cursor:pointer;font-weight:600}.syn-old{padding:8px;margin-top:6px;border-left:3px solid #8fa6e8}.syn-l{margin:8px 0 0;font-size:.9em}
 </style>
 </head>
 <body>
@@ -4629,7 +4630,7 @@ function docView(c,d,ds){
   const i=ds.indexOf(d),moveOpts=SHELVES.map(s=>`<option value="${s.id}"${s.id===c.id?' selected':''}>${s.short}</option>`).join('');
   let body;
   if(d.kind==='gen')body=genView(d);
-  else if(d.src&&!d.showPdf)body=`<div class="body md native" id="mdv" data-id="${d.id}">${d.mdtext?md(d.mdtext):'<p class="note">Chargement…</p>'}</div>`;
+  else if(d.src&&!d.showPdf)body=`<div class="body md native" id="mdv" data-id="${d.id}">${d.mdtext?synthWrap(d,md(d.mdtext)):'<p class="note">Chargement…</p>'}</div>`;
   else if(d.fmt==='pdf'||d.showPdf)body=`<div class="pdfpages" id="pdfv" data-id="${d.id}"><p class="note">Chargement du PDF…</p></div>`;
   else body=`<div class="body md">${md(d.text)}</div>`;
   return`<article class="les on doc"><p class="where">${c.short} · document ${i+1} sur ${ds.length} · ajouté le ${dateFR(d.created)}${d.kind==='gen'?' · fiches faites par Claude à partir de ton document':''}</p>
@@ -4680,7 +4681,7 @@ ${SIMC[c.id]?`<li><button class="mi mchat" data-go="${c.id}-sim" aria-current="$
   if(view==='qcm'&&(QPOOL[c.id]||[]).length)qcmLocal(c.id);
   const pv=$('#pdfv');if(pv)renderPdf(pv.dataset.id);
   const mv=$('#mdv');if(mv){const d=DOCS.find(x=>x.id===mv.dataset.id);
-    if(d.mdtext){mountDsims(mv);renderTex(mv)}else fetch(d.src).then(r=>r.ok?r.text():Promise.reject()).then(t=>{d.mdtext=t;const m2=$('#mdv');if(m2&&m2.dataset.id===d.id){m2.innerHTML=md(t);mountDsims(m2);renderTex(m2)}}).catch(()=>{const m2=$('#mdv');if(m2)m2.innerHTML='<p class="note">Impossible de charger ce document.</p>'})}
+    if(d.mdtext){mountDsims(mv);renderTex(mv)}else fetch(d.src).then(r=>r.ok?r.text():Promise.reject()).then(t=>{d.mdtext=t;const m2=$('#mdv');if(m2&&m2.dataset.id===d.id){m2.innerHTML=synthWrap(d,md(t));mountDsims(m2);renderTex(m2)}}).catch(()=>{const m2=$('#mdv');if(m2)m2.innerHTML='<p class="note">Impossible de charger ce document.</p>'})}
 }
 
 /* ---------- navigation ---------- */
@@ -5261,6 +5262,23 @@ renderNav();addEventListener('hashchange',show);show();
   if(DB&&UID)pgSync();
   if(DB&&UID){try{const s=await DB.collection('data/users/'+UID).get();const n0=DOCS.length;s.docs.forEach(d=>addDoc(d.data()));if(DOCS.length!==n0){renderNav();show()}}catch(e){}}
 })();
+/* ---- Synthèses à écrire : fin de chapitre + rappel au début du suivant ---- */
+const CHAINS=[['bibch1fich','bibch2fich','bibch3fich','bibch4fich','bibch5fich'],['bibch1prof','bibch2comp','bibch3prof','bibch4prof','bibch5prof'],
+ ['bacf1','bacf2','bacf3','bacf4','bacf5','bacf6'],['bactd1','bactd2','bactd3','bactd4'],['bacp1','bacp2','bacp3','bacp4'],
+ ['bedpsobole','bedpannexe','bedpfinite'],['bsmartdevi','bsdondesem','bsdmagneti','bsdmesosco','bsdsupraco']];
+const synEsc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const synGet=k=>{try{return localStorage.getItem('carnet-synth:'+k)||''}catch(e){return''}};
+function synRetenir(d){if(!d||!d.mdtext)return'';const out=[];const re=/:::box\s*\n\*\*(À retenir|Ce qu'il faut retenir)[^\n]*\n([\s\S]*?)\n:::/g;let m;while((m=re.exec(d.mdtext)))out.push(m[2]);return out.length?md(out.join('\n\n')):''}
+function synBox(k,title,hint,extra){const v=synGet(k);return`<div class="synb"><p class="syn-h">✎ ${title}</p><p class="syn-i">${hint}</p><textarea class="synta" data-k="${k}" rows="6" placeholder="Écris ici…">${synEsc(v)}</textarea><p class="syn-s" data-s="${k}">${v?'Enregistré sur cet appareil.':''}</p>${extra||''}</div>`}
+function synthWrap(d,html){const ch=CHAINS.find(c=>c.includes(d.id));if(!ch)return html;const i=ch.indexOf(d.id);let pre='';
+  if(i>0){const p=DOCS.find(x=>x.id===ch[i-1]);if(p){const mine=synGet(p.id+':fin'),ret=synRetenir(p);
+    pre=synBox(d.id+':debut','Avant de commencer : synthèse du chapitre précédent',`De mémoire, sans rouvrir « ${synEsc(p.title)} » : écris ce que tu en retiens (idées, formules, méthodes), puis compare.`,
+      (mine?`<details class="syn-c"><summary>Comparer avec ma synthèse de fin de chapitre</summary><div class="syn-old">${synEsc(mine).replace(/\n/g,'<br>')}</div></details>`:'')+
+      (ret?`<details class="syn-c"><summary>Comparer avec les « À retenir » du chapitre</summary><div class="md">${ret}</div></details>`:'')+
+      `<p class="syn-l"><a href="#${p.course}-d-${p.id}">↩ Rouvrir le chapitre précédent</a></p>`)}}
+  const post=synBox(d.id+':fin','Ma synthèse du chapitre','Sans regarder : ce qu’il faut retenir de ce chapitre, en quelques lignes (idées clés, formules, méthodes d’exo). Tu la retrouveras au début du chapitre suivant pour te comparer.');
+  return pre+html+post}
+document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('synta'))return;try{localStorage.setItem('carnet-synth:'+t.dataset.k,t.value)}catch(_){}const s=document.querySelector(`[data-s="${t.dataset.k}"]`);if(s)s.textContent='Enregistré sur cet appareil.'});
 }
 
 </script>
