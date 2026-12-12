@@ -4616,7 +4616,7 @@ function renderNav(){
 }
 
 /* ---------- page d'un cours ---------- */
-const docText=d=>d.kind==='gen'?[d.data.resume,...(d.data.comprehension||[]).map(s=>s.titre+'\n'+(s.texte||[]).join('\n')+'\n'+(s.formules||[]).join('\n')+'\n'+(s.exemple||'')),...(d.data.fiches||[]).map(f=>f.recto+' : '+f.verso)].join('\n\n'):(d.text||'');
+const docText=d=>d.kind==='gen'?[d.data.resume,...(d.data.comprehension||[]).map(s=>s.titre+'\n'+(s.texte||[]).join('\n')+'\n'+(s.formules||[]).join('\n')+'\n'+(s.exemple||'')),...(d.data.fiches||[]).map(f=>f.recto+' : '+f.verso)].join('\n\n'):(d.mdtext?d.mdtext.replace(/\[\[(sim|img):[^\]]*\]\]/g,'').replace(/^:::(box|metier|qcm)?\s*/gm,''):(d.text||''));
 function genView(d){
   const D=d.data,an=D.annexe||{},pc=v=>Math.max(0,Math.min(100,Math.round(+v||0)));
   const fiches=`<p>${esc(D.resume)}</p><p class="note">Clique sur une fiche pour voir la réponse.</p><div class="flgrid">${(D.fiches||[]).map(f=>`<button class="flc"><span class="fr">${esc(f.recto)}</span><span class="fv">${esc(f.verso)}</span></button>`).join('')}</div>`;
@@ -4900,7 +4900,7 @@ async function chatSend(cid,q){
   if(!SAMPLE&&!window.CARNET_OFFLINE&&window.claude&&window.claude.use){st.textContent='Connexion à Claude…';try{SAMPLE=await window.claude.use('sample')}catch(e){}st.textContent=''}
   if(!SAMPLE){if(window.CARNET_OFFLINE)st.innerHTML='Hors ligne : '+onlineLink(cid+'-chat','ouvre la discussion en ligne')+' pour parler avec Claude.';else st.textContent='Claude ne répond pas dans cette fenêtre. Ouvre Le Carnet depuis claude.ai ou l’app Claude, connecté à ton compte, puis accepte la demande d’autorisation.';return}
   if(btn.disabled)return;btn.disabled=true;
-  const c=shelf(cid),ref=scope(cid,a.querySelector('.ch-mod').value,30000);
+  const c=shelf(cid),sel=a.querySelector('.ch-mod').value;await Promise.all((sel?DOCS.filter(d=>d.id===sel):docsOf(cid)).filter(d=>d.src&&!d.mdtext&&/\.md(\?|$)/.test(d.src)).map(d=>fetch(d.src).then(r=>r.ok?r.text():'').then(t=>{if(t)d.mdtext=t}).catch(()=>{})));const ref=scope(cid,sel,sel?120000:200000);
   const H=chatLoad(cid);H.push({role:'user',content:q});
   const ctx=`${PROFIL}\n\nTu es son tuteur pour le cours « ${c.name} ». Réponds en français, ton direct et bienveillant, en texte simple (formules en Unicode, pas de LaTeX). Appuie-toi d'abord sur SES documents ci-dessous ; si tu ajoutes quelque chose qui n'y est pas, dis-le clairement. Termine quand c'est utile par une petite question pour vérifier qu'il a compris.\n\n${ref?'Ses documents :\n'+ref:'Il n’a pas encore déposé de document pour ce cours.'}\n\n---\nPremière question de Jaurès :\n`;
   const msgs=H.slice(-16).map((m,i)=>({role:m.role,content:i===0&&m.role==='user'?ctx+m.content:m.content}));
