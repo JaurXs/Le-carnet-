@@ -360,7 +360,7 @@ h2[contenteditable=true]{outline:1px dashed #95a6dc;outline-offset:4px}
 .pg-seg button{font-size:12px;padding:6px 9px}.pg-seg .f-vert.on{color:#a9c9a3;border-color:#8fb08a}.pg-seg .f-orange.on{color:#e0a46a;border-color:#e0a46a}.pg-seg .f-rouge.on{color:#f0a0ad;border-color:var(--red);background:#692d35}.pg-seg .f-ratt.on{color:#e6c34a;border-color:#e6c34a;background:#1e3477}.pg-seg .f-valide.on{color:#a9c9a3;border-color:#8fb08a;background:#3e5543}
 .pg-rules{margin-top:24px;border:1px solid var(--line);padding:8px 14px;background:var(--panel)}.pg-rules summary{cursor:pointer;padding:4px 0}.pg-rules li{margin:6px 0;color:#d9e1f9}
 .les h2,.atl h2,.c3 h2{letter-spacing:.01em}.les h2::after,.atl h2::after{content:"";display:block;width:min(260px,60%);height:2px;margin-top:8px;background:currentColor;opacity:.55;border-radius:2px;transform:rotate(-.6deg)}
-.synb{margin:22px 0;padding:14px 16px;border:1.5px dashed #8fa6e8;border-radius:10px;background:rgba(255,255,255,.04)}.syn-h{font-weight:700;margin:0 0 4px}.syn-i{margin:0 0 8px;opacity:.85;font-size:.95em}.synta{width:100%;box-sizing:border-box;font:15px/1.5 system-ui;padding:8px;background:#13234f;color:#e6ecfc;border:1px solid #4262c0;border-radius:6px}.syn-s{font-size:.8em;opacity:.7;margin:4px 0 0}.syn-c{margin-top:8px}.syn-c summary{cursor:pointer;font-weight:600}.syn-old{padding:8px;margin-top:6px;border-left:3px solid #8fa6e8}.syn-l{margin:8px 0 0;font-size:.9em}
+.synb{margin:22px 0;padding:14px 16px;border:1.5px dashed #8fa6e8;border-radius:10px;background:rgba(255,255,255,.04)}.syn-h{font-weight:700;margin:0 0 4px}.syn-i{margin:0 0 8px;opacity:.85;font-size:.95em}.synta{width:100%;box-sizing:border-box;font:15px/1.5 system-ui;padding:8px;background:#13234f;color:#e6ecfc;border:1px solid #4262c0;border-radius:6px}.syn-s{font-size:.8em;opacity:.7;margin:4px 0 0}.syn-c{margin-top:8px}.syn-c summary{cursor:pointer;font-weight:600}.syn-old{padding:8px;margin-top:6px;border-left:3px solid #8fa6e8}.syn-l{margin:8px 0 0;font-size:.9em}.syn-btns{margin:8px 0 0}.syn-corr{margin-top:8px;line-height:1.5}.syn-ct{font-weight:700;margin:6px 0 4px}
 </style>
 </head>
 <body>
@@ -5269,16 +5269,36 @@ const CHAINS=[['bibch1fich','bibch2fich','bibch3fich','bibch4fich','bibch5fich']
 const synEsc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const synGet=k=>{try{return localStorage.getItem('carnet-synth:'+k)||''}catch(e){return''}};
 function synRetenir(d){if(!d||!d.mdtext)return'';const out=[];const re=/:::box\s*\n\*\*(À retenir|Ce qu'il faut retenir)[^\n]*\n([\s\S]*?)\n:::/g;let m;while((m=re.exec(d.mdtext)))out.push(m[2]);return out.length?md(out.join('\n\n')):''}
-function synBox(k,title,hint,extra){const v=synGet(k);return`<div class="synb"><p class="syn-h">✎ ${title}</p><p class="syn-i">${hint}</p><textarea class="synta" data-k="${k}" rows="6" placeholder="Écris ici…">${synEsc(v)}</textarea><p class="syn-s" data-s="${k}">${v?'Enregistré sur cet appareil.':''}</p>${extra||''}</div>`}
+function synBox(k,title,hint,extra,doc){const v=synGet(k),cr=synGet(k+':corr');return`<div class="synb"><p class="syn-h">✎ ${title}</p><p class="syn-i">${hint}</p><textarea class="synta" data-k="${k}" rows="6" placeholder="Écris ici…">${synEsc(v)}</textarea><p class="syn-s" data-s="${k}">${v?'Enregistré sur cet appareil.':''}</p><p class="syn-btns"><button class="btn syn-off" data-k="${k}" data-doc="${doc}">Vérifier sans internet</button> <button class="btn syn-go" data-k="${k}" data-doc="${doc}">Faire corriger par Claude</button></p><div class="syn-corr" data-c="${k}">${cr?'<p class="syn-ct">Correction de Claude</p>'+synEsc(cr).replace(/\n/g,'<br>'):''}</div>${extra||''}</div>`}
 function synthWrap(d,html){const ch=CHAINS.find(c=>c.includes(d.id));if(!ch)return html;const i=ch.indexOf(d.id);let pre='';
   if(i>0){const p=DOCS.find(x=>x.id===ch[i-1]);if(p){const mine=synGet(p.id+':fin'),ret=synRetenir(p);
     pre=synBox(d.id+':debut','Avant de commencer : synthèse du chapitre précédent',`De mémoire, sans rouvrir « ${synEsc(p.title)} » : écris ce que tu en retiens (idées, formules, méthodes), puis compare.`,
       (mine?`<details class="syn-c"><summary>Comparer avec ma synthèse de fin de chapitre</summary><div class="syn-old">${synEsc(mine).replace(/\n/g,'<br>')}</div></details>`:'')+
       (ret?`<details class="syn-c"><summary>Comparer avec les « À retenir » du chapitre</summary><div class="md">${ret}</div></details>`:'')+
-      `<p class="syn-l"><a href="#${p.course}-d-${p.id}">↩ Rouvrir le chapitre précédent</a></p>`)}}
-  const post=synBox(d.id+':fin','Ma synthèse du chapitre','Sans regarder : ce qu’il faut retenir de ce chapitre, en quelques lignes (idées clés, formules, méthodes d’exo). Tu la retrouveras au début du chapitre suivant pour te comparer.');
+      `<p class="syn-l"><a href="#${p.course}-d-${p.id}">↩ Rouvrir le chapitre précédent</a></p>`,p.id)}}
+  const post=synBox(d.id+':fin','Ma synthèse du chapitre','Sans regarder : ce qu’il faut retenir de ce chapitre, en quelques lignes (idées clés, formules, méthodes d’exo). Tu la retrouveras au début du chapitre suivant pour te comparer.','',d.id);
   return pre+html+post}
 document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('synta'))return;try{localStorage.setItem('carnet-synth:'+t.dataset.k,t.value)}catch(_){}const s=document.querySelector(`[data-s="${t.dataset.k}"]`);if(s)s.textContent='Enregistré sur cet appareil.'});
+async function synCorrect(btn){const k=btn.dataset.k,d=DOCS.find(x=>x.id===btn.dataset.doc),out=document.querySelector(`[data-c="${k}"]`),txt=synGet(k).trim();
+  if(!txt){out.innerHTML='<p class="note">Écris d’abord ta synthèse.</p>';return}
+  if(!SAMPLE&&!window.CARNET_OFFLINE&&window.claude&&window.claude.use){out.textContent='Connexion à Claude…';try{SAMPLE=await window.claude.use('sample')}catch(e){}}
+  if(!SAMPLE){out.innerHTML=window.CARNET_OFFLINE?'<p class="note">La correction demande internet : '+onlineLink(d.course+'-d-'+d.id,'ouvrir ce chapitre en ligne')+' (ta synthèse est à recopier là-bas, chaque appareil garde la sienne).</p>':'<p class="note">Claude ne répond pas dans cette fenêtre. Ouvre Le Carnet depuis claude.ai ou l’app Claude, connecté, puis accepte la demande d’autorisation.</p>';return}
+  btn.disabled=true;const ref=docText(d).slice(0,40000);
+  const prompt=`${PROFIL}\n\nJaurès vient d'écrire DE MÉMOIRE une synthèse de ce qu'il faut retenir du chapitre « ${d.title} ». Corrige-la en t'appuyant sur SON cours ci-dessous. Réponds en français, en texte simple (formules en Unicode, pas de LaTeX, pas de Markdown), avec exactement ces rubriques :\nJUSTE : ce qui est correct (bref).\nÀ CORRIGER : chaque affirmation fausse, imprécise ou mal formulée, avec la formulation exacte et où c'est dans le cours. Sois rigoureux : ne valide jamais une affirmation approximative, précise les conditions de validité.\nIL MANQUE : les points importants à retenir qu'il a oubliés.\nVERDICT : une phrase (ce qu'il comprend bien, ce qu'il doit revoir).\nSi tu ajoutes quelque chose qui n'est pas dans son cours, dis-le.\n\nSon cours :\n${ref}\n\n---\nSa synthèse :\n${txt}`;
+  out.innerHTML='<p class="syn-ct">Correction de Claude</p><span class="syn-run">…</span>';const sp=out.querySelector('.syn-run');
+  try{const r=await SAMPLE([{role:'user',content:prompt}],{modelTier:'default',cache:false,onText:({text})=>{sp.innerHTML=synEsc(text||'…').replace(/\n/g,'<br>')}});
+    try{localStorage.setItem('carnet-synth:'+k+':corr',r.text||'')}catch(_){}sp.innerHTML=synEsc(r.text||'').replace(/\n/g,'<br>')}
+  catch(e){out.innerHTML='<p class="note">'+ERR(e)+'</p>'}finally{btn.disabled=false}}
+document.addEventListener('click',e=>{const b=e.target.closest('.syn-go');if(b)synCorrect(b)});
+function synOffline(btn){const k=btn.dataset.k,d=DOCS.find(x=>x.id===btn.dataset.doc),out=document.querySelector(`[data-c="${k}"]`),txt=synGet(k);
+  if(!txt.trim()){out.innerHTML='<p class="note">Écris d’abord ta synthèse.</p>';return}
+  const SW=new Set('dans pour avec sans plus moins elle elles sont etre une des les que qui quand donc alors mais cette cela comme tout tous toute toutes leur leurs fait faire peut entre sur par pas aux ses son ainsi chaque deux trois aussi tres bien encore cas car'.split(' '));
+  const kw=t=>[...new Set(qtok(t).filter(w=>w.length>3&&!SW.has(w)))];const mine=new Set(qtok(txt));
+  const bul=[];const re=/:::box\s*\n\*\*(À retenir|Ce qu'il faut retenir)[^\n]*\n([\s\S]*?)\n:::/g;let m;while(d&&d.mdtext&&(m=re.exec(d.mdtext)))m[2].split('\n').map(l=>l.replace(/^\s*[-*•]\s*/,'').trim()).filter(l=>l.length>25).forEach(l=>bul.push(l));
+  if(!bul.length){out.innerHTML='<p class="note">Ce chapitre n’a pas d’encadré « À retenir » à comparer.</p>';return}
+  const res=bul.map(l=>{const w=kw(l),h=w.filter(x=>mine.has(x)).length;return{l,r:w.length?h/w.length:0}});const ok=res.filter(x=>x.r>=.4).length;
+  out.innerHTML=`<p class="syn-ct">Vérification hors ligne : ${ok} point(s) « À retenir » sur ${res.length} se retrouvent dans ta synthèse</p><p class="note">Elle compare les mots-clés : elle voit ce qui <b>manque</b>, pas ce qui est <b>faux</b>. Pour une vraie correction (erreurs, formulations), il faut le bouton Claude, avec internet.</p><div class="md">${md(res.map(x=>`- ${x.r>=.4?'✓':'✗ à revoir :'} ${x.l}`).join('\n'))}</div>`;try{renderTex(out)}catch(_){}}
+document.addEventListener('click',e=>{const b=e.target.closest('.syn-off');if(b)synOffline(b)});
 }
 
 </script>
