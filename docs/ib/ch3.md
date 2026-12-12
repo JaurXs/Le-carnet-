@@ -63,7 +63,7 @@ La recherche de \(F_c\) est un **problème aux valeurs propres** : on cherche le
 
 **Pourquoi la plus petite valeur de \(kl\) ?** On veut une poutre courbée, donc \(v \neq 0\), donc \(A \neq 0\). La condition \(A\sin(kl) = 0\) impose alors \(\sin(kl) = 0\), soit \(kl = n\pi\), et chaque \(n\) donne une force \(F_n = n^2\pi^2EI/l^2 = n^2F_1\). En montant la charge depuis 0, \(F_1\) est donc la **première** force pour laquelle une solution \(v(x) \neq 0\) existe (une solution non triviale, ou équilibre adjacent) : c'est le premier point de bifurcation. Avant \(F_1\), la seule solution est la poutre droite, et elle est stable. À \(F_1\), elle perd sa stabilité : \(F_1\) est la charge critique.
 
-*Précision :* l'existence d'un \(v \neq 0\) ne suffit pas seule (sinon \(F_2, F_3, \dots\) seraient aussi des pertes de stabilité). C'est le ch. 2, § 7.3 qui fait le lien : à la **première** de ces charges, la raideur \(P_2\) s'annule dans la direction du mode alors qu'elle était positive dans toutes les directions juste avant. Les suivantes arrivent sur une poutre déjà instable.
+*Précision :* l'existence d'un \(v \neq 0\) ne suffit pas seule (sinon \(F_2, F_3, \dots\) seraient aussi des pertes de stabilité). C'est le ch. 2, § 7.3 qui fait le lien : à la **première** de ces charges, la raideur \(P_2\) s'annule dans la direction du mode alors qu'elle était positive dans toutes les directions juste avant. Les suivantes arrivent sur une poutre déjà instable : la poutre réelle a déjà pris la forme courbée du mode 1 (branche bifurquée stable), donc les modes 2, 3… n'ont pas d'effet, sauf si un appui intermédiaire empêche le mode 1.
 :::
 
 [[sim:ibmin]]
