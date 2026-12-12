@@ -59,7 +59,7 @@ La recherche de \(F_c\) est un **problème aux valeurs propres** : on cherche le
 :::box
 **Deux étapes que le calcul saute** [AJOUT]
 
-**Pourquoi « \(A = 1\) » ?** Ce n'est pas un résultat, c'est un choix. Les conditions aux limites donnent seulement \(A\sin(kl) = 0\). Au seuil \(kl = \pi\), le problème est linéaire et homogène : si \(v = A\sin(\pi x/l)\) est solution, \(2v\), \(0{,}01\,v\) ou \(-v\) le sont aussi, pour **tout** \(A\). Le calcul linéaire fixe la **forme** du mode, pas sa **taille** : on écrit \(A = 1\) par convention (on normalise) pour nommer cette forme. La vraie amplitude n'est fixée que par l'analyse non linéaire (l'elastica, § 4 : \((F - F_c)/F_c \approx a^2/8\)). Même chose pour le mât plus bas : \(v = B(\cos kx - 1)\), et on prend \(B = -1\).
+**Pourquoi « \(A = 1\) » ?** C'est une **normalisation**. Au seuil, n'importe quel \(A \neq 0\) donne une solution (le signe de \(A\) dit seulement de quel côté la poutre se courbe) : le calcul fixe la forme du mode, pas sa taille. On prend \(A = 1\) pour avoir une forme propre à représenter. Même chose pour le mât plus bas : \(v = B(\cos kx - 1)\) avec \(B = -1\).
 
 **Pourquoi la plus petite valeur de \(kl\) ?** On veut une poutre courbée, donc \(v \neq 0\), donc \(A \neq 0\). La condition \(A\sin(kl) = 0\) impose alors \(\sin(kl) = 0\), soit \(kl = n\pi\), et chaque \(n\) donne une force \(F_n = n^2\pi^2EI/l^2 = n^2F_1\). En montant la charge depuis 0, \(F_1\) est donc la **première** force pour laquelle une solution \(v(x) \neq 0\) existe (une solution non triviale, ou équilibre adjacent) : c'est le premier point de bifurcation. Avant \(F_1\), la seule solution est la poutre droite, et elle est stable. À \(F_1\), elle perd sa stabilité : \(F_1\) est la charge critique.
 
