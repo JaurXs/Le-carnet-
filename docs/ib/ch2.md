@@ -74,6 +74,20 @@ et l'équilibre devient \(\delta P = 0\) pour \(u\) cinématiquement admissible 
 
 [[img:docs/ib/energie.png]]
 
+:::box
+**Avant \(\lambda_c\) : quels états déformés existent déjà ? (cas parfait)**
+
+| Type de bifurcation | États déformés qui existent sous \(\lambda_c\) | Leur stabilité | Conséquence mécanique avant \(\lambda_c\) |
+|---|---|---|---|
+| **Symétrique stable** (\(C_2 = 0\), \(C_3 > 0\), surcritique) | Aucun : seulement \(a = 0\) | — | Aucun risque de saut prématuré. |
+| **Symétrique instable** (\(C_2 = 0\), \(C_3 < 0\), sous-critique) | Deux, \(a > 0\) et \(a < 0\) : \(a^2 = (\lambda - \lambda_c)/C_3\) | Instables (les deux) | Ce sont les deux crêtes autour du creux \(a = 0\) : une perturbation assez grande, d'un côté ou de l'autre, fait claquer la structure. |
+| **Asymétrique** (\(C_2 \neq 0\), transcritique) | Un seul, d'un seul côté : \(a = (\lambda - \lambda_c)/C_2\), du signe opposé à \(C_2\) | Instable | Risque d'effondrement seulement si on pousse la structure de ce côté-là. |
+
+[AJOUT] Les « crêtes » sont exactement le seuil de perturbation : plus \(\lambda\) approche \(\lambda_c\), plus elles se rapprochent de \(a = 0\) (\(|a| = \sqrt{(\lambda_c - \lambda)/|C_3|}\) ou \(|\lambda_c - \lambda|/|C_2|\)), donc plus la perturbation suffisante est petite. Dans le cas asymétrique, après \(\lambda_c\), la branche passe de l'autre côté et devient stable : c'est l'échange de stabilité. On dit **asymétrique** (le cours) ou transcritique ; « antisymétrique » serait un autre sens.
+:::
+
+[[sim:ibbif]]
+
 **Cas avec défaut (\(a_0 \neq 0\))** :
 \[ C_3 a^3 - (\lambda - \lambda_c)a - \lambda_c a_0 = 0 \qquad\text{ou}\qquad C_2 a^2 - (\lambda - \lambda_c)a - \lambda_c a_0 = 0 \]
 Les branches ne se coupent plus. Dans les cas symétrique instable et asymétrique, la charge passe par un maximum \(\lambda_m < \lambda_c\) (**point limite**, \(d\lambda/da = 0\)). Au-delà, la structure **claque** (*snap-through*) vers un autre équilibre :
