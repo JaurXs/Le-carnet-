@@ -361,6 +361,11 @@ h2[contenteditable=true]{outline:1px dashed #95a6dc;outline-offset:4px}
 .pg-rules{margin-top:24px;border:1px solid var(--line);padding:8px 14px;background:var(--panel)}.pg-rules summary{cursor:pointer;padding:4px 0}.pg-rules li{margin:6px 0;color:#d9e1f9}
 .les h2,.atl h2,.c3 h2{letter-spacing:.01em}.les h2::after,.atl h2::after{content:"";display:block;width:min(260px,60%);height:2px;margin-top:8px;background:currentColor;opacity:.55;border-radius:2px;transform:rotate(-.6deg)}
 .synb{margin:22px 0;padding:14px 16px;border:1.5px dashed #8fa6e8;border-radius:10px;background:rgba(255,255,255,.04)}.syn-h{font-weight:700;margin:0;cursor:pointer;list-style:none}.syn-h::-webkit-details-marker{display:none}.syn-h::after{content:' ▾';opacity:.6}details.synb[open] .syn-h::after{content:' ▴'}details.synb[open] .syn-h{margin-bottom:6px}.syn-st{font-weight:400;opacity:.7;font-size:.9em}details.synb{padding:10px 16px}.syn-i{margin:0 0 8px;opacity:.85;font-size:.95em}.synta{width:100%;box-sizing:border-box;font:15px/1.5 system-ui;padding:8px;background:#13234f;color:#e6ecfc;border:1px solid #4262c0;border-radius:6px}.syn-s{font-size:.8em;opacity:.7;margin:4px 0 0}.syn-c{margin-top:8px}.syn-c summary{cursor:pointer;font-weight:600}.syn-old{padding:8px;margin-top:6px;border-left:3px solid #8fa6e8}.syn-l{margin:8px 0 0;font-size:.9em}.syn-btns{margin:8px 0 0}.syn-corr{margin-top:8px;line-height:1.5}.syn-ct{font-weight:700;margin:6px 0 4px}
+.clst{position:fixed;right:10px;bottom:10px;z-index:60}.cl-b{font:12px/1.2 inherit;background:var(--panel);color:var(--mute);border:1px solid var(--line);border-radius:14px;padding:5px 10px;cursor:pointer;opacity:.85}.cl-b:hover{opacity:1;color:var(--ink)}
+.cl-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#8a8f9e;margin-right:6px;vertical-align:middle}.cl-dot.on{background:#5fd38a}
+.clp{position:fixed;right:10px;bottom:46px;z-index:61;width:min(420px,calc(100vw - 20px));max-height:80vh;overflow:auto;background:var(--panel);color:var(--ink);border:1.5px solid #8fa6e8;border-radius:12px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.clp h3{margin:0 0 6px}.clp label{display:block;margin-top:10px;font-weight:600}.clp input,.clp select{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:7px 9px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit}.clp .note{font-size:12.5px;color:var(--mute);margin:6px 0}
+.pctb{margin:0 0 16px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:rgba(255,255,255,.04)}.pct-t{font-weight:600}.pct-bar{display:block;height:7px;border-radius:4px;background:rgba(255,255,255,.12);margin:6px 0;overflow:hidden}.pct-bar i{display:block;height:100%}.pctb .note{font-size:12.5px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -5271,6 +5276,14 @@ const synEsc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':
 const synGet=k=>{try{return localStorage.getItem('carnet-synth:'+k)||''}catch(e){return''}};
 function synRetenir(d){if(!d||!d.mdtext)return'';const out=[];const re=/:::box\s*\n\*\*(À retenir|Ce qu'il faut retenir)[^\n]*\n([\s\S]*?)\n:::/g;let m;while((m=re.exec(d.mdtext)))out.push(m[2]);return out.length?md(out.join('\n\n')):''}
 function synBox(k,title,hint,extra,doc){const v=synGet(k),cr=synGet(k+':corr');return`<details class="synb"><summary class="syn-h">✎ ${title}<span class="syn-st">${v?(cr?" · écrite et corrigée":" · écrite"):" · à écrire"}</span></summary><p class="syn-i">${hint}</p><textarea class="synta" data-k="${k}" rows="6" placeholder="Écris ici…">${synEsc(v)}</textarea><p class="syn-s" data-s="${k}">${v?'Enregistré sur cet appareil.':''}</p><p class="syn-btns"><button class="btn syn-off" data-k="${k}" data-doc="${doc}">Vérifier sans internet</button> <button class="btn syn-go" data-k="${k}" data-doc="${doc}">Faire corriger par Claude</button></p><div class="syn-corr" data-c="${k}">${cr?'<p class="syn-ct">Correction de Claude</p>'+synEsc(cr).replace(/\n/g,'<br>'):''}</div>${extra||''}</details>`}
+const synHash=t=>{let h=0;for(const c of String(t).trim())h=(h*31+c.charCodeAt(0))|0;return h};
+function pctGet(id){try{return JSON.parse(localStorage.getItem('carnet-synth:'+id+':pct')||'null')}catch(e){return null}}
+function pctSet(id,p,src,txt){p=Math.max(0,Math.min(100,Math.round(p)));const o=pctGet(id);if(src==='hors ligne'&&o&&o.src==='Claude'&&o.h===synHash(txt))return;
+  try{localStorage.setItem('carnet-synth:'+id+':pct',JSON.stringify({p,src,h:synHash(txt),at:new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}))}catch(e){}
+  document.querySelectorAll(`[data-pct="${id}"]`).forEach(b=>b.outerHTML=pctBadge(id))}
+function pctBadge(id){const o=pctGet(id);if(!o)return`<div class="pctb" data-pct="${id}"><span class="pct-t">Compréhension estimée : pas encore mesurée.</span> <span class="note">Écris ta synthèse en fin de chapitre et fais-la vérifier : le pourcentage s’affichera ici.</span></div>`;
+  const col=o.p>=75?'#5fd38a':o.p>=50?'#f2c14e':'#f3687f';
+  return`<div class="pctb" data-pct="${id}"><span class="pct-t">Compréhension estimée : <b style="color:${col}">${o.p} %</b></span><span class="pct-bar"><i style="width:${o.p}%;background:${col}"></i></span><span class="note">${o.src==='Claude'?'selon la correction de Claude':'vérification hors ligne (mots-clés des « À retenir », estimation grossière)'}, synthèse du ${String(o.at).replace(/\.$/,"")}. Reste affiché jusqu’à ta prochaine synthèse vérifiée : refais les exos et le QCM, puis une nouvelle synthèse pour le mettre à jour.</span></div>`}
 function synthWrap(d,html){const ch=CHAINS.find(c=>c.includes(d.id));if(!ch)return html;const i=ch.indexOf(d.id);let pre='';
   if(i>0){const p=DOCS.find(x=>x.id===ch[i-1]);if(p){const mine=synGet(p.id+':fin'),ret=synRetenir(p);
     pre=synBox(d.id+':debut','Avant de commencer : synthèse du chapitre précédent',`De mémoire, sans rouvrir « ${synEsc(p.title)} » : écris ce que tu en retiens (idées, formules, méthodes), puis compare.`,
@@ -5278,17 +5291,17 @@ function synthWrap(d,html){const ch=CHAINS.find(c=>c.includes(d.id));if(!ch)retu
       (ret?`<details class="syn-c"><summary>Comparer avec les « À retenir » du chapitre</summary><div class="md">${ret}</div></details>`:'')+
       `<p class="syn-l"><a href="#${p.course}-d-${p.id}">↩ Rouvrir le chapitre précédent</a></p>`,p.id)}}
   const post=synBox(d.id+':fin','Ma synthèse du chapitre','Sans regarder : ce qu’il faut retenir de ce chapitre, en quelques lignes (idées clés, formules, méthodes d’exo). Tu la retrouveras au début du chapitre suivant pour te comparer.','',d.id);
-  return pre+html+post}
+  return pctBadge(d.id)+pre+html+post}
 document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('synta'))return;try{localStorage.setItem('carnet-synth:'+t.dataset.k,t.value)}catch(_){}const s=document.querySelector(`[data-s="${t.dataset.k}"]`);if(s)s.textContent='Enregistré sur cet appareil.'});
 async function synCorrect(btn){const k=btn.dataset.k,d=DOCS.find(x=>x.id===btn.dataset.doc),out=document.querySelector(`[data-c="${k}"]`),txt=synGet(k).trim();
   if(!txt){out.innerHTML='<p class="note">Écris d’abord ta synthèse.</p>';return}
   if(!SAMPLE&&!window.CARNET_OFFLINE&&window.claude&&window.claude.use){out.textContent='Connexion à Claude…';try{SAMPLE=await window.claude.use('sample')}catch(e){}}
   if(!SAMPLE){out.innerHTML=window.CARNET_OFFLINE?'<p class="note">La correction demande internet : '+onlineLink(d.course+'-d-'+d.id,'ouvrir ce chapitre en ligne')+' (ta synthèse est à recopier là-bas, chaque appareil garde la sienne).</p>':'<p class="note">Claude ne répond pas dans cette fenêtre. Ouvre Le Carnet depuis claude.ai ou l’app Claude, connecté, puis accepte la demande d’autorisation.</p>';return}
   btn.disabled=true;const ref=docText(d).slice(0,40000);
-  const prompt=`${PROFIL}\n\nJaurès vient d'écrire DE MÉMOIRE une synthèse de ce qu'il faut retenir du chapitre « ${d.title} ». Corrige-la en t'appuyant sur SON cours ci-dessous. Réponds en français, en texte simple (formules en Unicode, pas de LaTeX, pas de Markdown), avec exactement ces rubriques :\nJUSTE : ce qui est correct (bref).\nÀ CORRIGER : chaque affirmation fausse, imprécise ou mal formulée, avec la formulation exacte et où c'est dans le cours. Sois rigoureux : ne valide jamais une affirmation approximative, précise les conditions de validité.\nIL MANQUE : les points importants à retenir qu'il a oubliés.\nVERDICT : une phrase (ce qu'il comprend bien, ce qu'il doit revoir).\nSi tu ajoutes quelque chose qui n'est pas dans son cours, dis-le.\n\nSon cours :\n${ref}\n\n---\nSa synthèse :\n${txt}`;
+  const prompt=`${PROFIL}\n\nJaurès vient d'écrire DE MÉMOIRE une synthèse de ce qu'il faut retenir du chapitre « ${d.title} ». Corrige-la en t'appuyant sur SON cours ci-dessous. Réponds en français, en texte simple (formules en Unicode, pas de LaTeX, pas de Markdown), avec exactement ces rubriques :\nJUSTE : ce qui est correct (bref).\nÀ CORRIGER : chaque affirmation fausse, imprécise ou mal formulée, avec la formulation exacte et où c'est dans le cours. Sois rigoureux : ne valide jamais une affirmation approximative, précise les conditions de validité.\nIL MANQUE : les points importants à retenir qu'il a oubliés.\nVERDICT : une phrase (ce qu'il comprend bien, ce qu'il doit revoir).\nCOMPRÉHENSION : un pourcentage entier (ex. « COMPRÉHENSION : 65 % »), ton estimation de sa compréhension du chapitre d'après cette synthèse : part des notions essentielles du cours qu'il restitue correctement, en retirant pour chaque erreur de fond. Sois exigeant : 100 % = tout l'essentiel, exact, avec les conditions de validité.\nSi tu ajoutes quelque chose qui n'est pas dans son cours, dis-le.\n\nSon cours :\n${ref}\n\n---\nSa synthèse :\n${txt}`;
   out.innerHTML='<p class="syn-ct">Correction de Claude</p><span class="syn-run">…</span>';const sp=out.querySelector('.syn-run');
   try{const r=await SAMPLE([{role:'user',content:prompt}],{modelTier:'default',cache:false,onText:({text})=>{sp.innerHTML=synEsc(text||'…').replace(/\n/g,'<br>')}});
-    try{localStorage.setItem('carnet-synth:'+k+':corr',r.text||'')}catch(_){}sp.innerHTML=synEsc(r.text||'').replace(/\n/g,'<br>')}
+    try{localStorage.setItem('carnet-synth:'+k+':corr',r.text||'')}catch(_){}{const m=/COMPR[ÉE]HENSION\s*:\s*(\d{1,3})/i.exec(r.text||'');if(m&&d)pctSet(d.id,+m[1],'Claude',txt)}sp.innerHTML=synEsc(r.text||'').replace(/\n/g,'<br>')}
   catch(e){out.innerHTML='<p class="note">'+ERR(e)+'</p>'}finally{btn.disabled=false}}
 document.addEventListener('click',e=>{const b=e.target.closest('.syn-go');if(b)synCorrect(b)});
 function synOffline(btn){const k=btn.dataset.k,d=DOCS.find(x=>x.id===btn.dataset.doc),out=document.querySelector(`[data-c="${k}"]`),txt=synGet(k);
@@ -5297,9 +5310,102 @@ function synOffline(btn){const k=btn.dataset.k,d=DOCS.find(x=>x.id===btn.dataset
   const kw=t=>[...new Set(qtok(t).filter(w=>w.length>3&&!SW.has(w)))];const mine=new Set(qtok(txt));
   const bul=[];const re=/:::box\s*\n\*\*(À retenir|Ce qu'il faut retenir)[^\n]*\n([\s\S]*?)\n:::/g;let m;while(d&&d.mdtext&&(m=re.exec(d.mdtext)))m[2].split('\n').map(l=>l.replace(/^\s*[-*•]\s*/,'').trim()).filter(l=>l.length>25).forEach(l=>bul.push(l));
   if(!bul.length){out.innerHTML='<p class="note">Ce chapitre n’a pas d’encadré « À retenir » à comparer.</p>';return}
-  const res=bul.map(l=>{const w=kw(l),h=w.filter(x=>mine.has(x)).length;return{l,r:w.length?h/w.length:0}});const ok=res.filter(x=>x.r>=.4).length;
+  const res=bul.map(l=>{const w=kw(l),h=w.filter(x=>mine.has(x)).length;return{l,r:w.length?h/w.length:0}});const ok=res.filter(x=>x.r>=.4).length;if(d)pctSet(d.id,100*ok/res.length,'hors ligne',txt);
   out.innerHTML=`<p class="syn-ct">Vérification hors ligne : ${ok} point(s) « À retenir » sur ${res.length} se retrouvent dans ta synthèse</p><p class="note">Elle compare les mots-clés : elle voit ce qui <b>manque</b>, pas ce qui est <b>faux</b>. Pour une vraie correction (erreurs, formulations), il faut le bouton Claude, avec internet.</p><div class="md">${md(res.map(x=>`- ${x.r>=.4?'✓':'✗ à revoir :'} ${x.l}`).join('\n'))}</div>`;try{renderTex(out)}catch(_){}}
 document.addEventListener('click',e=>{const b=e.target.closest('.syn-off');if(b)synOffline(b)});
+// ===== Une seule app : synchro GitHub (gist privé) + Claude par clé API =====
+const CL={tok:()=>localStorage.getItem('cfg-gh')||'',gist:()=>localStorage.getItem('cfg-gist')||'',key:()=>localStorage.getItem('cfg-ak')||'',model:()=>localStorage.getItem('cfg-model')||'claude-opus-5-5'};
+const _lsSet=Storage.prototype.setItem,_lsRem=Storage.prototype.removeItem;
+const syncable=k=>/^(carnet-|prog-)/.test(k)&&!/^carnet-(meta|docs3|docs)$/.test(k);
+let SYM={};try{SYM=JSON.parse(localStorage.getItem('carnet-meta')||'{}')}catch(e){}
+let syApplying=false,syTimer=null,syBusy=false,syLast=localStorage.getItem('cfg-sylast')||'',syErr='';
+const symSave=()=>{try{_lsSet.call(localStorage,'carnet-meta',JSON.stringify(SYM))}catch(e){}};
+function syMark(k){if(syApplying||!syncable(k))return;SYM[k]=Date.now();symSave();sySoon()}
+Storage.prototype.setItem=function(k,v){_lsSet.call(this,k,v);if(this===localStorage)syMark(k)};
+Storage.prototype.removeItem=function(k){_lsRem.call(this,k);if(this===localStorage)syMark(k)};
+function sySoon(ms){clearTimeout(syTimer);syTimer=setTimeout(()=>syncNow(),ms||15000)}
+const GH=t=>({Authorization:'Bearer '+t,Accept:'application/vnd.github+json'});
+async function syncNow(){
+  const tok=CL.tok();if(!tok||!navigator.onLine||syBusy){clStatus();return}
+  syBusy=true;syErr='';clStatus();
+  try{
+    let gid=CL.gist(),remote={items:{}};
+    if(!gid){const r=await fetch('https://api.github.com/gists?per_page=100',{headers:GH(tok),cache:'no-store'});if(!r.ok)throw new Error('GitHub '+r.status);const L=await r.json();const g=L.find(x=>x.files&&x.files['carnet-sync.json']);if(g)gid=g.id}
+    if(gid){const r=await fetch('https://api.github.com/gists/'+gid,{headers:GH(tok),cache:'no-store'});
+      if(r.status===404)gid='';else if(!r.ok)throw new Error('GitHub '+r.status);
+      else{const g=await r.json(),f=(g.files||{})['carnet-sync.json'];if(f){let t=f.content;if(f.truncated)t=await(await fetch(f.raw_url,{cache:'no-store'})).text();try{remote=JSON.parse(t)||remote}catch(e){}}}}
+    remote.items=remote.items||{};
+    const out={v:1,items:Object.assign({},remote.items)};let chLocal=false,chRemote=!gid;
+    syApplying=true;
+    try{
+      for(const k in remote.items){if(!syncable(k))continue;const it=remote.items[k];if((it.t||0)>(SYM[k]||0)){if(it.v===null)_lsRem.call(localStorage,k);else _lsSet.call(localStorage,k,it.v);SYM[k]=it.t;chLocal=true}}
+      for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!syncable(k))continue;if(!SYM[k])SYM[k]=1;const rt=(remote.items[k]||{}).t||0;if(SYM[k]>rt){out.items[k]={t:SYM[k],v:localStorage.getItem(k)};chRemote=true}}
+      for(const k in SYM){if(localStorage.getItem(k)===null&&SYM[k]>((remote.items[k]||{}).t||0)){out.items[k]={t:SYM[k],v:null};chRemote=true}}
+    }finally{syApplying=false;symSave()}
+    if(chRemote){const body=JSON.stringify({description:'Le Carnet : synchro (ne pas supprimer)',public:false,files:{'carnet-sync.json':{content:JSON.stringify(out)}}});
+      const r=await fetch('https://api.github.com/gists'+(gid?'/'+gid:''),{method:gid?'PATCH':'POST',headers:Object.assign({'Content-Type':'application/json'},GH(tok)),body});
+      if(!r.ok)throw new Error('GitHub '+r.status);const g=await r.json();gid=g.id}
+    _lsSet.call(localStorage,'cfg-gist',gid);
+    syLast=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});_lsSet.call(localStorage,'cfg-sylast',syLast);
+    if(chLocal)syReload();
+  }catch(e){syErr=(e&&e.message)||'erreur'}
+  syBusy=false;clStatus();
+}
+function syReload(){
+  try{Object.assign(store,JSON.parse(localStorage.getItem('carnet-v3')||'{}'))}catch(e){}
+  try{Object.assign(PG,JSON.parse(localStorage.getItem('carnet-prog')||'{}'));delete PG.wk}catch(e){}
+  const a=document.activeElement;if(a&&/^(TEXTAREA|INPUT)$/.test(a.tagName))return;
+  const y=scrollY;try{renderNav();show()}catch(e){}setTimeout(()=>scrollTo(0,y),60);
+}
+addEventListener('online',()=>{clStatus();syncNow()});addEventListener('offline',clStatus);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')syncNow();else sySoon(1500)});
+setInterval(()=>syncNow(),180000);
+
+// Claude par l'API (clé personnelle, gardée sur l'appareil seulement)
+function apiSample(){return async(input,opts={})=>{
+  const key=CL.key();if(!key)throw new Error('ajoute ta clé Claude dans ⚙ Compte et synchro (en bas à droite).');
+  if(!navigator.onLine)throw new Error('pas de connexion internet. Claude revient dès que tu es en ligne ; le reste de l’app marche.');
+  const messages=typeof input==='string'?[{role:'user',content:input}]:input.map(m=>({role:m.role,content:m.content}));
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','anthropic-beta':'server-side-fallback-2026-07-01'},
+    body:JSON.stringify({model:CL.model(),max_tokens:16000,stream:true,fallbacks:'default',cache_control:{type:'ephemeral'},output_config:{effort:opts.modelTier==='complex'?'high':'medium'},messages})});
+  if(!r.ok){let m='';try{const j=await r.json();m=(j.error&&j.error.message)||''}catch(e){}
+    throw new Error(r.status===401?'clé Claude refusée : vérifie-la dans ⚙ Compte et synchro.':r.status===429?'trop de demandes d’un coup, attends une minute.':r.status===400&&/credit/i.test(m)?'plus de crédit sur ton compte API (console.anthropic.com → Billing).':'Claude a répondu '+r.status+(m?' : '+m:''))}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',text='',stop='';
+  for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+    while((i=buf.indexOf('\n\n'))>=0){const ev=buf.slice(0,i);buf=buf.slice(i+2);const line=ev.split('\n').find(l=>l.startsWith('data:'));if(!line)continue;let d;try{d=JSON.parse(line.slice(5))}catch(e){continue}
+      if(d.type==='content_block_delta'&&d.delta&&d.delta.type==='text_delta'){text+=d.delta.text;opts.onText&&opts.onText({text})}
+      else if(d.type==='message_delta'&&d.delta&&d.delta.stop_reason)stop=d.delta.stop_reason;
+      else if(d.type==='error')throw new Error((d.error&&d.error.message)||'erreur pendant la réponse')}}
+  if(stop==='refusal'&&!text)throw new Error('Claude a refusé de répondre à cette demande.');
+  return{text}}}
+if(!(window.claude&&window.claude.use))SAMPLE=apiSample();
+
+// Indicateur + réglages
+const clBox=document.createElement('div');clBox.className='clst';document.body.appendChild(clBox);
+function clStatus(){if(!clBox)return;const on=navigator.onLine,s=CL.tok()?(syBusy?'synchro…':syErr?'synchro en échec':syLast?'synchro '+syLast:'synchro prête'):'synchro off';
+  clBox.innerHTML=`<button class="cl-b" title="Compte et synchro"><span class="cl-dot ${on?'on':''}"></span>${on?'En ligne':'Hors ligne'} · ${s} ⚙</button>`}
+clStatus();
+function clPanel(){let p=document.querySelector('.clp');if(p){p.remove();return}p=document.createElement('div');p.className='clp';
+  const mk=v=>v?'•••• '+v.slice(-4):'';
+  p.innerHTML=`<h3>Compte et synchro</h3>
+  <p class="note">Une seule app : avec internet, Claude répond et tes synthèses, réponses de QCM, programme et progression se synchronisent entre ton tel et ton PC. Sans internet, tout le reste marche et la synchro reprend toute seule au retour du réseau.</p>
+  <label>Jeton GitHub (synchro)<input type="password" data-cfg="cfg-gh" placeholder="${mk(CL.tok())||'ghp_… ou github_pat_…'}" autocomplete="off"></label>
+  <p class="note">github.com → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token : coche seulement <b>gist</b>, pas d’expiration. Le même jeton sur les deux appareils.</p>
+  <label>Clé Claude (API)<input type="password" data-cfg="cfg-ak" placeholder="${mk(CL.key())||'sk-ant-…'}" autocomplete="off"></label>
+  <p class="note">console.anthropic.com → API keys → Create key, et un peu de crédit dans Billing. Payé à l’usage, à part de ton abonnement Claude. Ta clé et ton jeton restent sur cet appareil.</p>
+  <label>Modèle<select data-cfg="cfg-model"><option value="claude-opus-5-5">Opus 5.5 (le meilleur)</option><option value="claude-sonnet-5-5">Sonnet 5.5 (moins cher)</option></select></label>
+  <div class="syn-btns"><button class="btn cl-save">Enregistrer</button><button class="btn cl-sync">Synchroniser maintenant</button><button class="btn cl-x">Fermer</button></div><p class="note cl-msg">${syErr?'Dernière synchro : '+esc(syErr):''}</p>`;
+  document.body.appendChild(p);p.querySelector('select').value=CL.model()}
+document.addEventListener('click',e=>{
+  if(e.target.closest('.cl-b')){clPanel();return}
+  const p=e.target.closest('.clp');if(!p)return;
+  if(e.target.closest('.cl-x')){p.remove();return}
+  if(e.target.closest('.cl-sync')){syncNow().then(()=>{p.querySelector('.cl-msg').textContent=syErr?'Échec : '+syErr:'Synchronisé à '+syLast})}
+  if(e.target.closest('.cl-save')){p.querySelectorAll('[data-cfg]').forEach(i=>{const v=i.value.trim();if(v)_lsSet.call(localStorage,i.dataset.cfg,v)});
+    if(!(window.claude&&window.claude.use))SAMPLE=apiSample();p.querySelector('.cl-msg').textContent='Enregistré.';p.querySelectorAll('input').forEach(i=>i.value='');syncNow()}
+});
+setTimeout(()=>syncNow(),2500);
+
 }
 
 </script>
