@@ -125,6 +125,22 @@ Elle n'est plus quadratique : les rotations finies introduisent une non-linéari
 \[ \lambda_2 = -2\,\frac{P_4(\theta_1)}{P'_2(\theta_1)} = \frac{F_c}{8} > 0 \quad\Rightarrow\quad \text{bifurcation symétrique stable} \]
 4. **Branche bifurquée :** \(\dfrac{F - F_c}{F_c} \approx \dfrac{a^2}{8}\), où \(a\) est l'amplitude angulaire du mode.
 
+:::box
+**Calculer l'amplitude du mode**
+
+[AJOUT] Même méthode qu'au ch. 2 (§ 5), avec \(\theta \approx a\,\theta_1 = a\cos\frac{\pi X}{l}\) : \(a\) est l'angle de la poutre aux appuis (\(X = 0\)).
+1. **Équilibre sur la branche** (bifurcation symétrique, \(\lambda_1 = 0\)) : \(F - F_c = \lambda_2\,a^2\), avec \(\lambda_2 = F_c/8\). C'est le \(\lambda - \lambda_c = C_3 a^2\) du ch. 2 avec \(C_3 = \lambda_2\).
+2. **On isole \(a\) :**
+\[ a = \pm\sqrt{\frac{F - F_c}{\lambda_2}} = \pm\sqrt{\frac{8\,(F - F_c)}{F_c}} \]
+Le signe \(\pm\) = le côté où la poutre part. \(a\) n'existe que pour \(F > F_c\) (\(\lambda_2 > 0\)).
+3. **On revient à la flèche** \(v\) : \(v' = \sin\theta \approx \theta\), donc \(v(X) = \int_0^X a\cos\frac{\pi s}{l}\,ds = \frac{a\,l}{\pi}\sin\frac{\pi X}{l}\). La flèche au milieu vaut
+\[ v_{\max} = \frac{a\,l}{\pi} = \frac{l}{\pi}\sqrt{\frac{8\,(F - F_c)}{F_c}} \]
+
+**Le lien avec \(A\) (§ 2) :** la flèche a la forme \(A\sin\frac{\pi X}{l}\) du calcul linéaire, et c'est maintenant le terme \(P_4\) qui fixe \(A = a\,l/\pi\). Le calcul linéaire laissait \(A\) libre (d'où la normalisation \(A = 1\)) ; le non linéaire donne sa valeur.
+
+**Ordre de grandeur :** \(F = 1{,}01\,F_c\) donne \(a = \sqrt{0{,}08} \approx 0{,}28\) rad (16°) et \(v_{\max} \approx 0{,}09\,l\). 1 % de force en plus, une flèche de 9 % de la longueur : c'est le « l'amplitude augmente à force quasiment constante » du cours. La formule vaut près du seuil ; la poutre du schéma interactif du § 2 est tracée avec l'elastica exacte et donne bien 16° à \(F = 1{,}01\,F_1\).
+:::
+
 [[img:docs/ib/elastica.png]]
 
 [COURS] Diapo 20 : la bifurcation est sur-critique (la charge augmente après le seuil), mais la « réserve » non linéaire est très faible. Pour \(a = 0{,}1\) rad, \(F - F_c = F_c/800\). **Après flambage, l'amplitude augmente à force quasiment constante.**

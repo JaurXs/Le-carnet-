@@ -72,6 +72,22 @@ et l'équilibre devient \(\delta P = 0\) pour \(u\) cinématiquement admissible 
 
 [EXPLICATION] Le \(\lambda_c/6\) vient de \(\sin a \approx a - a^3/6\). Même avec un ressort linéaire, la géométrie seule crée un terme cubique.
 
+:::box
+**Comment on calcule l'amplitude du mode**
+
+[AJOUT] \(a\) est l'amplitude du mode (ici l'angle de la barre). On la trouve en écrivant l'**équilibre** : \(\frac{\partial P}{\partial a} = 0\).
+\[ \frac{\partial P}{\partial a} = L\big[-(\lambda - \lambda_c)\,a + C_2 a^2 + C_3 a^3\big] = 0 \]
+1. On factorise par \(a\) : soit \(a = 0\) (barre droite), soit \(\lambda - \lambda_c = C_2 a + C_3 a^2\) (la branche déformée).
+2. On résout cette branche pour \(a\) :
+- **symétrique** (\(C_2 = 0\)) : \(a^2 = (\lambda - \lambda_c)/C_3\), donc \(a = \pm\sqrt{(\lambda - \lambda_c)/C_3}\). Elle n'existe que si \(\lambda - \lambda_c\) et \(C_3\) ont le même signe : après \(\lambda_c\) si \(C_3 > 0\), avant si \(C_3 < 0\).
+- **asymétrique** (\(C_2 \neq 0\)) : près de \(\lambda_c\), \(a\) est petit, donc \(C_3 a^2 \ll C_2 a\) et \(a \approx (\lambda - \lambda_c)/C_2\). (Sinon on résout l'équation du second degré et on garde la racine qui vaut 0 en \(\lambda_c\).)
+3. **Avec défaut** (\(a_0 \neq 0\)), on ne peut plus factoriser par \(a\) : \(a\) est racine de \(C_3 a^3 - (\lambda - \lambda_c)a - \lambda_c a_0 = 0\) (voir § 6).
+
+Pourquoi il faut les termes \(C_2, C_3\) : avec la seule partie quadratique, l'équilibre s'écrit \((\lambda_c - \lambda)\,a = 0\). Au seuil, **tout** \(a\) convient : l'amplitude est indéterminée. C'est exactement le \(A\) libre du flambage d'Euler (ch. 3), qu'on peut donc normaliser à 1. Ce sont \(P_3, P_4\) (ici \(C_2, C_3\)) qui fixent la valeur de \(a\) : en \(\sqrt{\lambda - \lambda_c}\) pour le symétrique (elle monte vite au début), en \(\lambda - \lambda_c\) pour l'asymétrique.
+
+Exemple au ch. 3 (poutre, elastica) : symétrique avec \(C_3 = \lambda_2 = F_c/8\), donc \(a = \pm\sqrt{8(F - F_c)/F_c}\).
+:::
+
 [[img:docs/ib/energie.png]]
 
 :::box
