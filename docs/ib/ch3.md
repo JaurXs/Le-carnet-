@@ -61,13 +61,9 @@ La recherche de \(F_c\) est un **problème aux valeurs propres** : on cherche le
 
 **Pourquoi « \(A = 1\) » ?** Ce n'est pas un résultat, c'est un choix. Les conditions aux limites donnent seulement \(A\sin(kl) = 0\). Au seuil \(kl = \pi\), le problème est linéaire et homogène : si \(v = A\sin(\pi x/l)\) est solution, \(2v\), \(0{,}01\,v\) ou \(-v\) le sont aussi, pour **tout** \(A\). Le calcul linéaire fixe la **forme** du mode, pas sa **taille** : on écrit \(A = 1\) par convention (on normalise) pour nommer cette forme. La vraie amplitude n'est fixée que par l'analyse non linéaire (l'elastica, § 4 : \((F - F_c)/F_c \approx a^2/8\)). Même chose pour le mât plus bas : \(v = B(\cos kx - 1)\), et on prend \(B = -1\).
 
-**Pourquoi la plus petite valeur de \(kl\) ?** \(F = k^2 EI\) croît avec \(k\), donc les racines \(kl = \pi, 2\pi, 3\pi, \dots\) donnent des charges \(F_1 < F_2 < F_3 < \dots\) On charge en partant de 0 : la poutre droite rencontre d'abord \(F_1\), et c'est là qu'elle perd sa stabilité. Avec l'énergie du ch. 2, autour de la poutre droite :
-\[ P_2(v) = \frac12\int_0^l \left(EI\,v''^2 - F\,v'^2\right)dx. \]
-Pour l'appui–appui, \(v(0) = v(l) = 0\) impose \(\int_0^l v'\,dx = 0\), et l'inégalité de Wirtinger donne alors \(\int_0^l v''^2\,dx \geq (\pi/l)^2\int_0^l v'^2\,dx\), avec égalité seulement pour \(v \propto \sin(\pi x/l)\). Donc :
-- si \(F < \pi^2EI/l^2\), \(P_2(v) > 0\) pour **tout** \(v \neq 0\) : la poutre droite est stable ;
-- si \(F > \pi^2EI/l^2\), \(P_2 < 0\) dans la direction \(\sin(\pi x/l)\) : elle est instable.
+**Pourquoi la plus petite valeur de \(kl\) ?** On veut une poutre courbée, donc \(v \neq 0\), donc \(A \neq 0\). La condition \(A\sin(kl) = 0\) impose alors \(\sin(kl) = 0\), soit \(kl = n\pi\), et chaque \(n\) donne une force \(F_n = n^2\pi^2EI/l^2 = n^2F_1\). En montant la charge depuis 0, \(F_1\) est donc la **première** force pour laquelle une solution \(v(x) \neq 0\) existe (une solution non triviale, ou équilibre adjacent) : c'est le premier point de bifurcation. Avant \(F_1\), la seule solution est la poutre droite, et elle est stable. À \(F_1\), elle perd sa stabilité : \(F_1\) est la charge critique.
 
-Les racines suivantes sont des équilibres d'une poutre **déjà instable** : on ne les atteint pas, sauf si un appui intermédiaire bloque le premier mode (le mode 2 devient alors le premier possible). C'est le « la plus petite valeur donne \(\lambda_c\) » du ch. 2, § 7.3.
+*Précision :* l'existence d'un \(v \neq 0\) ne suffit pas seule (sinon \(F_2, F_3, \dots\) seraient aussi des pertes de stabilité). C'est le ch. 2, § 7.3 qui fait le lien : à la **première** de ces charges, la raideur \(P_2\) s'annule dans la direction du mode alors qu'elle était positive dans toutes les directions juste avant. Les suivantes arrivent sur une poutre déjà instable.
 :::
 
 [[sim:ibmin]]
