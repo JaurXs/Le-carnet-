@@ -20,6 +20,29 @@ On commence par le constat qui ouvre le cours : un calcul juste en arithmétique
 
 [COURS] Le calcul naïf remonte la ligne en divisant à chaque poste par son TRS et ses taux : 1,94 Mt de tomates pour 100 000 t de concentré, soit 19,4 t par tonne. La physique en demande ≈ 6,6.
 
+:::box
+[COURS] **Le calcul naïf, en entier**
+
+**Le principe.** On part de ce qu'on veut en sortie, **100 000 t de concentré**, et on remonte la ligne de l'aval vers l'amont. À chaque poste, on divise ce qui sort par **tous** les coefficients de la fiche : le TRS, le rendement matière η et le taux de qualité q. Ça donne ce qui doit entrer dans ce poste, qui est aussi ce qui sort du poste d'avant.
+
+| Poste (de l'aval vers l'amont) | Ce qui sort | On divise par | Ce qui doit entrer |
+|---|---|---|---|
+| 8 · Remplisseuse | 100 000 t | TRS 0,80 et contrôle des fûts 0,98 | 127 551 t |
+| 7 · Stérilisateur | 127 551 t | TRS 0,85 | 150 060 t |
+| 6 · Évaporateur | 150 060 t | TRS 0,85, rendement massique 0,16, contrôle Brix 0,97 | 1 137 508 t |
+| 5 · Raffineur | 1 137 508 t | TRS 0,88, rendement en jus 0,97 | 1 332 600 t |
+| 4 · Broyeur | 1 332 600 t | TRS 0,90 | 1 480 667 t |
+| 3 · Table de tri | 1 480 667 t | TRS 0,90, tomates gardées 0,97 | 1 696 068 t |
+| 2 · Laveuse | 1 696 068 t | TRS 0,92 | 1 843 552 t |
+| 1 · Réception | 1 843 552 t | TRS 0,95 | **1 940 581 t** |
+
+**Puis les machines.** La campagne dure 90 jours × 24 h = **2 160 h**. Pour chaque poste : débit requis = tonnage entrant ÷ 2 160 h ; capacité nominale = débit ÷ TRS ; nombre de machines = capacité nominale ÷ capacité d'une machine, arrondi au-dessus. Exemple, la réception : 1 940 581 ÷ 2 160 ≈ 898 t/h, ÷ 0,95 ≈ 946 t/h, ÷ 12 t/h par trémie = **79 trémies**.
+
+**Le résultat.** 1,94 Mt de tomates à acheter, dont 1,84 Mt de « pertes » (95 % de ce qui entre), ≈ 900 t/h en réception (36 camions de 25 t par heure, jour et nuit), **514 machines** et ≈ 18 000 m². Aucune erreur d'arithmétique, et pourtant c'est faux : 19,4 t de tomates par tonne de concentré, quand la physique en demande ≈ 6,6.
+
+[EXPLICATION] **Où est la faute ?** Regarde la colonne « on divise par » : le TRS y figure à chaque ligne, avec les rendements matière. Or le TRS mesure du **temps** perdu (pannes, ralentissements), pas des tomates détruites. Le diviser dans le bilan matière gonfle le tonnage de 0,95 × 0,92 × 0,90 × 0,90 × 0,88 × 0,85 × 0,85 × 0,80 ≈ 1/2,78 : c'est l'erreur « × 2,78 » qu'on manipule juste en dessous. (La même erreur se reproduit dans la ligne « capacité nominale = débit ÷ TRS », appliquée à un débit déjà gonflé par le TRS.)
+:::
+
 [AJOUT] **Image.** Une boulangerie fait 100 baguettes par jour. Le four est en panne 10 % du temps. Faut-il acheter 10 % de farine en plus ? Non : pendant la panne, la farine attend dans le sac, elle n'est pas détruite. Il faut un four **plus rapide** (ou plus de fours), pas plus de farine. La panne coûte du **temps**, pas de la **matière**.
 
 [EXPLICATION] Deux comptabilités, donc :
