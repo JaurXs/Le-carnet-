@@ -1,0 +1,347 @@
+# Méthodes des TD : tout ce qu'il faut savoir faire
+
+*Analyse et conception · TD 1 à 4 · les méthodes, pas les corrections*
+
+:::box
+**Où on va**
+
+[AJOUT] Les fiches TD donnent l'énoncé puis le corrigé. Ici, on rassemble les **18 méthodes** qu'il faut savoir appliquer pour réussir n'importe quel exercice de ce type. Chaque méthode dit **quand** l'utiliser, les **étapes**, les **pièges** et un **exemple court** tiré de tes TD. Toutes les formules viennent de ton cours et de tes TD (rappels de TD 3 et TD 4, corrigé du TD 2).
+
+**Comment s'en servir** : face à une question, trouve son type dans le tableau ci-dessous, applique la méthode, puis vérifie avec le corrigé de la fiche TD.
+:::
+
+## 0. Quelle méthode pour quelle question ?
+
+| La question demande… | Méthode |
+|---|---|
+| un takt, une cadence demandée | M1 + M2 |
+| le goulot d'une ligne | M3 |
+| si la ligne tient, une marge, un TRS minimal | M4 |
+| un temps de traversée, une part de valeur ajoutée | M5 |
+| un stock qui monte et descend, un stock maximal | M6 |
+| l'attente de la dernière unité, une attente maximale | M7 |
+| un TRS, A, P, Q, des pertes | M8 |
+| un nombre de machines, un taux d'utilisation | M1 + M9 |
+| l'effet de marges prises à chaque étape | M10 |
+| la disponibilité d'une chaîne, redondance ou tampon | M11 |
+| un séjour moyen, un stock moyen, vérifier des KPI | M12 |
+| étaler des livraisons pour respecter une attente | M13 |
+| un séjour dans un maillon où la matière change (jus, matière sèche) | M14 |
+| équilibrer une ligne (LCR, RPW), efficacité, lissage | M15 |
+| montrer qu'un nombre de postes est impossible | M16 |
+| comparer des organisations (lignes, journées) | M17 |
+| comparer des implantations, des distances, des contraintes | M18 |
+
+## 1. Temps et cadences (TD 1, TD 3)
+
+### M1. Choisir la base de temps
+
+[AJOUT] **Quand** : dès qu'un débit ou une cadence apparaît. C'est la source n° 1 d'erreurs.
+
+**Étapes**
+1. Écrire les temps emboîtés : temps d'ouverture → temps requis \(T_R\) (ouverture − arrêts **planifiés**) → temps de fonctionnement \(T_F\) (\(T_R\) − tous les autres arrêts) → temps utile (temps passé à produire des pièces bonnes à la cadence théorique). TRS = temps utile / \(T_R\).
+2. Pour chaque débit, dire sur quelle base il est calculé.
+3. Comparer seulement des grandeurs de même base : **demande sur ouverture (ou \(T_R\)) ↔ cadence réelle** ; **demande sur temps utile ↔ cadence théorique**.
+
+**Pièges** : comparer une demande sur temps utile à une cadence réelle compte les pertes deux fois (TD 1 ex. 2 : 235 contre 247 fûts/h, faux). Diviser un débit déjà sur temps utile par \(C_{nom} \times TRS\) retire aussi les pertes deux fois (TD 3 ex. 2 : 21 machines au lieu de 16).
+
+**Exemple** : campagne 90 j × 24 h = 2 160 h d'ouverture ; avec TRS 0,85, 1 836 h utiles.
+
+[[sim:actemps]]
+
+### M2. Takt time et cadence demandée
+
+[AJOUT] **Quand** : on donne une quantité à produire et une durée.
+
+**Étapes**
+1. Convertir la quantité en **unités de flux** (fûts, cartons) et **arrondir au-dessus** (on ne livre pas un demi-fût).
+2. Choisir la base de temps (M1).
+3. Takt = temps disponible / nombre d'unités ; cadence = 3 600 / takt (unités/h).
+
+**Pièges** : oublier de convertir en unités ; donner un seul takt sans dire sa base.
+
+**Exemple** : 100 000 t / 0,22 t = 454 546 fûts ; sur ouverture, takt = 2 160 × 3 600 / 454 546 ≈ 17,1 s, soit 210,4 fûts/h ; sur temps utile ≈ 14,5 s, soit 247,6 fûts/h.
+
+[[sim:actakt]]
+
+### M3. Trouver le goulot d'une ligne
+
+[AJOUT] **Quand** : plusieurs postes en série, temps donnés dans des unités différentes.
+
+**Étapes**
+1. Ramener chaque poste à **la même unité** (s par fût). Un poste qui traite un lot : temps du lot / taille du lot.
+2. Le goulot est le poste au **plus grand temps par unité**. Il fixe la capacité de la ligne.
+
+**Pièges** : comparer 40 s par palette à 13 s par fût sans diviser par 4.
+
+**Exemple** : P5 = 40 s / 4 fûts = 10 s/fût ; temps 10, 13, 9, 8, 10 s → goulot P2 (13 s).
+
+### M4. La ligne tient-elle ? Marge et TRS minimal
+
+[AJOUT] **Quand** : après M2 et M3.
+
+**Étapes**
+1. Capacité théorique = 3 600 / temps du goulot.
+2. Cadence réelle prévue = TRS × capacité théorique.
+3. Comparer à la demande **sur ouverture** ; marge = réelle / demande − 1.
+4. TRS minimal = demande sur ouverture / capacité théorique.
+
+**Pièges** : la marge repose sur un TRS **prévu** : comparer le TRS minimal au TRS **mesuré** (TD 3 : 0,748 < 0,76, la marge a disparu).
+
+**Exemple** : 3 600 / 13 ≈ 276,9 fûts/h ; × 0,85 ≈ 235,4 ; marge 235,4 / 210,4 − 1 ≈ + 11,9 % ; TRS minimal 210,4 / 276,9 ≈ 0,76.
+
+### M5. Temps de traversée et part de valeur ajoutée
+
+[AJOUT] **Quand** : on donne des temps opératoires et des attentes.
+
+**Étapes**
+1. Temps opératoire = somme des temps des opérations que subit **une** unité (pour un lot, l'unité subit l'opération complète).
+2. Traversée = opératoire + somme des attentes.
+3. Part de valeur ajoutée = opératoire / traversée.
+4. Où agir : sur les **attentes** les plus longues ; l'attente devant le goulot ne baisse qu'en augmentant sa capacité ; accélérer un poste non goulot ne sert à rien.
+
+**Pièges** : préciser l'hypothèse pour un poste par lot (40 s ou 10 s par fût) et donner les deux résultats si c'est ambigu.
+
+**Exemple** : 80 s d'opérations, 210 s de traversée, valeur ajoutée ≈ 38 %.
+
+## 2. Stocks et attentes (TD 1, TD 2)
+
+### M6. Bilan d'accumulation : le stock qui monte et descend
+
+[AJOUT] **Quand** : arrivées et sorties à des rythmes différents dans le temps.
+
+**Étapes**
+1. Sur chaque intervalle : \(dI/dt = R_{entrée} - R_{sortie}\) (stock qui monte ou descend à vitesse constante).
+2. Tracer arrivées, sorties et stock ; le stock maximal est à la fin de la phase où l'entrée dépasse la sortie.
+3. Stock moyen = aire sous la courbe / durée.
+
+**Pièges** : « totaux égaux » ne veut pas dire « pas de stock » : c'est le **calendrier** qui crée le stock.
+
+**Exemple** : 714 t/h de 6 h à 18 h, 357 t/h en continu : le stock monte de 357 t/h, \(I_{max}\) = 357 × 12 = 4 284 t à 18 h ; triangle sur 24 h, \(\bar I\) = 2 142 t.
+
+[[sim:acfosse]]
+
+### M7. Attente maximale en FIFO
+
+[AJOUT] **Quand** : on demande l'attente d'une unité précise (souvent la dernière arrivée au pic).
+
+**Étapes**
+1. Quantité devant elle \(Q_{devant}\) au moment où elle arrive.
+2. FIFO à débit de sortie constant : \(W = Q_{devant} / R_{sortie}\).
+3. Si le débit varie : chercher W tel que la quantité sortie pendant W égale \(Q_{devant}\).
+
+**Pièges** : ce n'est **pas** la loi de Little (Little ne parle que de moyennes) : \(I_{max} = R \times W_{max}\) n'est pas une loi en général.
+
+**Exemple** : 4 284 t devant à 18 h, 357 t/h → 12 h, subie par le dernier camion.
+
+### M12. Loi de Little
+
+[AJOUT] **Quand** : on relie stock **moyen**, débit et séjour **moyen**.
+
+**Étapes**
+1. Fixer la frontière, l'unité de flux et la période.
+2. \(\bar I = R \times \bar W\) (régime stable, mêmes population et frontière ; aucune hypothèse de loi de probabilité).
+3. **Audit de KPI** : à partir de deux grandeurs annoncées, calculer la troisième et la comparer à la vraie.
+
+**Pièges** : une contrainte **individuelle** (« aucune tomate plus de 8 h ») ne se règle pas avec une moyenne : 357 × 8 = 2 856 t en moyenne ne garantit rien pour chaque tomate.
+
+**Exemple** : 1 430 / 357 ≈ 4,01 h. Rapport 900 t et 6 h → débit implicite 150 t/h, incompatible avec 357 t/h.
+
+[[sim:aclittle]]
+
+### M13. Étaler les arrivées pour respecter une attente maximale
+
+[AJOUT] **Quand** : on veut borner l'attente maximale sans changer le tonnage du jour.
+
+**Étapes**
+1. Livraisons uniformes sur H heures : débit 8 568 / H.
+2. Stock maximal à la fin des livraisons : \(I_{max} = (8\,568/H - 357)\,H = 8\,568 - 357\,H\).
+3. \(W_{max} = I_{max}/357 = 24 - H\) (M7), puis imposer la borne.
+
+**Exemple** : \(W_{max} \le 8\) h ⇒ H ≥ 16 h ; pour H = 16 h : 535,5 t/h, \(I_{max}\) = 2 856 t, \(\bar W\) = 4 h.
+
+### M14. Même unité physique dans chaque quotient
+
+[AJOUT] **Quand** : la matière change le long de l'usine (tomates, jus, eau, matière sèche, concentré).
+
+**Étapes**
+1. Mettre l'encours et le débit **dans la même unité**.
+2. Matière sèche : débit MS = débit de tomates × Brix × rendement.
+3. Additionner les séjours des maillons en série pour la traversée.
+
+**Exemple** : 357 × 0,045 × 0,95 ≈ 15,26 t MS/h ; 2,5 / 15,26 ≈ 0,164 h ≈ 9,8 min. Traversée hors entrepôt ≈ 5,05 h, dont la fosse ≈ 80 %.
+
+[[sim:acbrix]]
+
+## 3. Capacités et fiabilité (TD 3)
+
+### M8. Calculer un TRS et trouver le levier
+
+[AJOUT] **Quand** : on donne un relevé de poste (arrêts, pièces).
+
+**Étapes**
+1. \(T_R\) = ouverture − arrêts planifiés (pause). \(T_F\) = \(T_R\) − pannes, changements, attentes de l'amont.
+2. \(A = T_F/T_R\), \(P = n\,t_c/T_F\), \(Q = n_{bons}/n\), TRS = A × P × Q.
+3. Vérifier par la **méthode directe** : TRS = \(n_{bons}\,t_c / T_R\).
+4. Pertes en minutes : disponibilité \(T_R - T_F\) ; performance \(T_F - n\,t_c\) ; qualité \((n - n_{bons})\,t_c\). Le levier prioritaire est la plus grosse perte.
+
+**Pièges** : une attente de matière venue de l'amont compte dans \(T_F\), mais sa cause est une **interface**, pas la machine.
+
+**Exemple** : \(T_R\) = 450 min, \(T_F\) = 399,6 min ; A = 0,888, P = 0,861, Q = 0,978 ; TRS ≈ 0,748 ; perte de performance 55,5 min, le premier levier.
+
+[[sim:actrs]]
+
+### M9. Nombre de machines par étape
+
+[AJOUT] **Quand** : on dimensionne une étape.
+
+**Étapes**
+1. Mettre le débit requis sur le **temps requis** (M1) : tonnage / heures d'ouverture.
+2. \(N = D_{requis} / (C_{nom} \times TRS)\), **arrondi au-dessus**.
+3. Taux d'utilisation \(u = (D/(C_{nom}\,TRS))/N\).
+4. Sensibilité : refaire avec le TRS mesuré ; capacité nécessaire pour N donné : \(C_{nom} \ge D/(N \times TRS)\).
+
+**Pièges** : débit sur temps utile (double comptage) ; oublier l'arrondi.
+
+**Exemple** : broyage 303,2 / (100 × 0,88) ≈ 3,45 → 4 broyeurs, u ≈ 0,86 ; pour 3 broyeurs, \(C_{nom}\) ≥ 303,2/(3 × 0,88) ≈ 115 t/h.
+
+[[sim:acrempl]]
+
+### M10. Marges empilées
+
+[AJOUT] **Quand** : chaque étape prend sa marge sur ce que lui annonce l'aval.
+
+**Étapes** : les marges se **multiplient** : n étapes à 10 % donnent \(1{,}1^n\) pour la première.
+
+**Exemple** : \(1{,}1^6 \approx 1{,}77\), soit + 77 %. Mieux : une seule marge explicite, décidée au niveau du système, placée là où elle sert.
+
+### M11. Disponibilité en série et en parallèle ; redondance ou tampon
+
+[AJOUT] **Quand** : équipements sans stock entre eux.
+
+**Étapes**
+1. Série (tous doivent marcher, pannes indépendantes) : \(A = \prod A_i\).
+2. Parallèle, un seul suffit : \(A = 1 - \prod (1 - A_i)\).
+3. Choisir : la **redondance** couvre une panne quelle que soit sa durée ; un **tampon** ne couvre que les arrêts plus courts que son autonomie.
+
+**Exemple** : 0,98 × 0,97 × 0,95 × 0,96 × 0,97 ≈ 0,841 ; échangeur doublé : 1 − 0,05² = 0,9975, chaîne ≈ 0,883.
+
+[[sim:acdispo]]
+
+## 4. Équilibrage et implantation (TD 4)
+
+### M15. Équilibrer une ligne (LCR, RPW)
+
+[AJOUT] **Quand** : tâches avec temps et précédences, une cadence demandée.
+
+**Étapes**
+1. Graphe de précédence.
+2. Takt = temps disponible / demande ; contenu de travail \(\sum t_i\) ; \(N_{min} = \lceil \sum t_i / T_{takt} \rceil\).
+3. **LCR** : remplir les postes un par un ; parmi les tâches disponibles (prédécesseurs faits) qui tiennent dans le temps restant, prendre la **plus longue**. **RPW** : même chose en prenant la tâche au plus grand poids (son temps + celui de toutes ses suivantes).
+4. Évaluer : \(E = \sum t_i/(N \times T_{takt})\) ; temps perdu = \(N \times T_{takt} - \sum t_i\) ; \(SI = \sqrt{\sum_k (S_{max} - S_k)^2}\).
+
+**Pièges** : une tâche « disponible » doit avoir **tous** ses prédécesseurs déjà placés ; \(N_{min}\) n'est qu'une borne.
+
+**Exemple** : takt 30 s, contenu 168 s, \(N_{min}\) = 6 ; LCR et RPW donnent 7 postes, E = 80 %, temps perdu 42 s, SI ≈ 22,4 s.
+
+[[sim:acequil]]
+
+### M16. Prouver qu'un nombre de postes est impossible
+
+[AJOUT] **Quand** : « montrer qu'une ligne à N postes est impossible ».
+
+**Étapes**
+1. Temps mort total disponible avec N postes : \(N \times T_{takt} - \sum t_i\).
+2. Trouver des postes qui ont **forcément** du temps mort : une longue tâche qu'aucune autre ne peut compléter (précédences, temps trop longs), la dernière tâche (son poste ne contient que des tâches dont tous les successeurs y sont).
+3. Si la somme de ces temps morts minimaux dépasse le temps mort total : contradiction.
+
+**Exemple** : 6 postes laissent 12 s ; le poste de D (22 s) en perd au moins 8 s, celui de L (13 s) au moins 9 s : 17 s > 12 s, impossible.
+
+### M17. Comparer des organisations
+
+[AJOUT] **Quand** : plusieurs façons de produire la même quantité (une ligne, deux lignes, journée allongée).
+
+**Étapes**
+1. Pour chacune : cadence, durée nécessaire, nombre d'opérateurs.
+2. Heures-opérateur = opérateurs × heures.
+3. Ajouter les coûts hors main-d'œuvre : équipements doublés, surface, heures supplémentaires, encadrement, maintenance, qualité.
+
+**Exemple** : 1 200 cartons : 9 postes × 8 h = 72 h-op ; deux lignes de 4 postes = 64 h-op ; 7 postes × 10 h = 70 h-op.
+
+### M18. Comparer des implantations
+
+[AJOUT] **Quand** : zones à placer sur une grille, flux pondérés.
+
+**Étapes**
+1. Matrice des distances entre cases (rectilinéaire : on suit les allées).
+2. Coût \(C = \sum w_{ij}\,d_{ij}\), flux par flux.
+3. Classer, puis **vérifier les contraintes** (accès route, contiguïtés interdites) ; proposer une variante par échange de deux zones et recalculer.
+4. Grand nombre de zones : n! dispositions, problème NP-difficile ; heuristiques d'échange, métaheuristiques ou PLNE avec borne.
+
+**Exemple** : D 1 960 < B 2 130 < A 2 250 < C 3 210 ; D viole la contrainte d'humidité (E sous M) ; RDM / PES coûte 2 120 et respecte tout.
+
+[[sim:acimplant]]
+
+:::box
+**À retenir**
+
+- Toujours dire la **base de temps** et l'**unité** de chaque débit (M1, M14).
+- Moyennes → Little (M12) ; pics → accumulation (M6) ; attente d'une unité → FIFO (M7).
+- Capacité réelle = \(C_{nom} \times TRS\) ; N arrondi au-dessus (M9) ; marges qui se multiplient (M10).
+- Équilibrage : \(N_{min}\) est une borne, l'arrangement décide (M15, M16) ; implantation : coût puis contraintes (M18).
+:::
+
+## Vérification des connaissances
+
+:::qcm Les méthodes des TD
+1. Une demande de 247,6 fûts/h calculée sur temps utile se compare à…
+a) la cadence réelle observée
+b) la cadence théorique de la machine
+c) la cadence nominale multipliée par le TRS
+= b · Sur temps utile, les pertes sont déjà retirées : on compare à la cadence théorique (M1).
+2. P5 palettise 4 fûts en 40 s, P2 remplit en 13 s/fût. Le goulot est…
+a) P5, 40 s
+b) P2, 13 s/fût
+c) impossible à dire
+= b · P5 ramené au fût vaut 10 s (M3).
+3. Arrivées 714 t/h de 6 h à 18 h, sortie 357 t/h en continu, fosse vide à 6 h. Le stock maximal vaut…
+a) 2 142 t
+b) 4 284 t
+c) 8 568 t
+= b · (714 − 357) × 12 = 4 284 t à 18 h (M6).
+4. L'attente de la dernière tomate arrivée à 18 h (FIFO, 357 t/h) vient de…
+a) la loi de Little appliquée aux maxima
+b) la quantité devant elle divisée par le débit de sortie
+c) le stock moyen divisé par le débit
+= b · W = 4 284 / 357 = 12 h : raisonnement FIFO, pas Little (M7).
+5. Un rapport donne 900 t d'encours moyen et 6 h de séjour moyen pour une fosse à 357 t/h. On conclut…
+a) c'est cohérent
+b) le débit implicite est 150 t/h : incohérent avec 357 t/h
+c) la fosse est trop petite
+= b · Little sert d'audit des KPI (M12).
+6. Dans le calcul du TRS, une attente de concentré venue de l'évaporateur…
+a) sort du temps requis comme une pause
+b) réduit le temps de fonctionnement
+c) est ignorée
+= b · Seuls les arrêts planifiés sortent de T_R ; l'attente réduit T_F (M8).
+7. Six étapes prennent chacune 10 % de marge sur l'aval. La première est surdimensionnée de…
+a) 60 %
+b) environ 77 %
+c) 10 %
+= b · 1,1⁶ ≈ 1,77 (M10).
+8. Deux échangeurs de disponibilité 0,95 en parallèle, un seul suffit. La disponibilité du couple vaut…
+a) 0,9025
+b) 0,9975
+c) 0,95
+= b · 1 − 0,05² = 0,9975 (M11).
+9. En LCR, une tâche est « disponible » quand…
+a) elle tient dans le temps restant du poste
+b) tous ses prédécesseurs sont placés et elle tient dans le temps restant
+c) elle est la plus longue de la liste
+= b · Précédences d'abord, puis le temps restant ; LCR choisit ensuite la plus longue (M15).
+10. Pour prouver qu'une ligne à 6 postes est impossible, on montre que…
+a) N_min est supérieur à 6
+b) les temps morts forcés de certains postes dépassent le temps mort total disponible
+c) l'efficacité dépasse 100 %
+= b · Ici N_min = 6 : la borne ne suffit pas, il faut les temps morts forcés (M16).
+:::

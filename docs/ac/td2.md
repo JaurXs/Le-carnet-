@@ -8,6 +8,8 @@
 [COURS] Le corrigé distingue trois relations à ne jamais confondre : **Little** \(\bar I = R \times \bar W\) (moyennes, régime stable), **l'accumulation** \(dI/dt = R_{entrée} - R_{sortie}\) (évolution du stock), et la **vidange FIFO** à débit constant \(W_{attente} = Q_{devant}/R_{sortie}\) (attente d'une unité derrière une quantité connue).
 
 Légende : [COURS] = ton corrigé ; [AJOUT] = mes remarques.
+
+**Comment travailler ce TD** : chaque exercice donne ton énoncé, puis le corrigé **replié**. Cherche d'abord avec la fiche « Méthodes des TD » (méthodes M1 à M18 indiquées sous chaque énoncé), puis ouvre le corrigé.
 :::
 
 ## 1. Les grandeurs
@@ -36,14 +38,35 @@ Légende : [COURS] = ton corrigé ; [AJOUT] = mes remarques.
 
 ## 3. Exercice 1 : la fosse
 
+[COURS] *(questions reprises des titres de ton corrigé)* Fosse de réception : débit de traitement 357 t/h ; encours moyen mesuré 1 430 t ; régime stable.
+
+1. Calculer le temps de séjour moyen d'une tomate.
+2. Les tomates se dégradent après huit heures : quel encours moyen correspond à une attente moyenne de 8 h ? Cela suffit-il ?
+3. Un rapport de simulation annonce un encours moyen de 900 t et un séjour moyen de 6 h. Est-ce cohérent ?
+
+*Méthodes : M12 Little.*
+
+:::corrige Corrigé de ton support (à ouvrir après avoir cherché)
 [COURS] R = 357 t/h, \(\bar I\) = 1 430 t, régime stable.
 
 1. \(\bar W\) = 1 430 / 357 ≈ **4,01 h**. Une tonne passe en moyenne 4 h dans la fosse ; cela ne veut pas dire que toutes attendent 4 h.
 2. Encours moyen pour \(\bar W\) = 8 h : 357 × 8 = **2 856 t**. Mais « dégradation après 8 h » est une contrainte **individuelle**, plus forte qu'une contrainte sur la moyenne : 2 856 t en moyenne ne garantit pas que chaque tomate attend moins de 8 h.
 3. Rapport de simulation : \(\bar I\) = 900 t, \(\bar W\) = 6 h → débit implicite 900/6 = **150 t/h**, incompatible avec 357 t/h (à 357 t/h, 900 t donneraient 2,52 h). Soit la simulation traite vraiment 150 t/h, soit les indicateurs ne couvrent pas la même frontière, la même période ou un régime stable. *Little sert d'audit des KPI.*
+:::
 
 ## 4. Exercice 2 : une journée de pointe
 
+[COURS] *(questions reprises des titres de ton corrigé)* Livraisons de 714 t/h de 6 h à 18 h ; transformation continue de 357 t/h pendant 24 h ; fosse vide à 6 h ; service FIFO.
+
+1. et 2. Calculer les stocks instantanés et le stock moyen.
+3. Calculer le temps de séjour moyen et le temps d'attente maximal.
+4. Sur quelle durée H faut-il étaler les livraisons (même tonnage) pour imposer une attente maximale de 8 h ?
+5. Calculer les nouvelles grandeurs pour H = 16 h.
+6. Que dimensionne chaque indicateur (stock maximal, stock moyen, attente maximale) ?
+
+*Méthodes : M6 accumulation, M7 attente maximale FIFO, M12 Little, M13 étaler les arrivées.*
+
+:::corrige Corrigé de ton support (à ouvrir après avoir cherché)
 [COURS] 714 t/h de 6 h à 18 h, 357 t/h en continu, fosse vide à 6 h, FIFO.
 
 1. \(I_{max}\) = (714 − 357) × 12 = **4 284 t** à 18 h ; \(I_{min}\) = 0.
@@ -65,9 +88,30 @@ Légende : [COURS] = ton corrigé ; [AJOUT] = mes remarques.
 [COURS] Que dimensionne chaque indicateur ? **Volume de la fosse** : le stock de pointe, plus des marges justifiées. **Qualité** : l'attente maximale. **Pilotage** : stock et séjour moyens. Passer à 16 h réduit le stock maximal d'un tiers sans toucher à la capacité de l'usine.
 
 [[sim:acfosse]]
+:::
 
 ## 5. Exercice 3 : l'usine entière
 
+[COURS] *(questions reprises des titres de ton corrigé)* Encours moyens et débits de cinq maillons :
+
+| Maillon | Encours moyen | Débit traversant |
+|---|---|---|
+| Fosse | 1 430 t de tomates | 357 t/h de tomates |
+| Cuve de jus | 170 t de jus | 336 t/h de jus |
+| Évaporateur | 2,5 t de matière sèche | à déterminer (Brix initial 4,5 %, rendement en matière sèche 95 %) |
+| Tampon avant remplissage | 20 t de concentré | 54 t/h de concentré |
+| Entrepôt | 75 000 t de concentré | 100 000 t/an, ventes régulières |
+
+1. Séjour moyen dans la fosse et dans la cuve de jus.
+2. Séjour dans l'évaporateur : raisonner en matière sèche.
+3. Séjour dans le tampon de concentré et dans l'entrepôt.
+4. Temps de traversée hors entrepôt.
+5. Sensibilité de la fosse : encours + 20 %, puis débit − 10 %.
+6. Où se trouve l'essentiel du temps total ?
+
+*Méthodes : M12 Little, M14 même unité physique.*
+
+:::corrige Corrigé de ton support (à ouvrir après avoir cherché)
 [COURS] Même unité physique dans chaque quotient I/R :
 
 | Maillon | Encours moyen | Débit | Séjour moyen |
@@ -84,6 +128,7 @@ Légende : [COURS] = ton corrigé ; [AJOUT] = mes remarques.
 [COURS] Sensibilité de la fosse : encours + 20 % → 4,807 h (+ 48 min) ; débit − 10 % → 4,451 h (+ 26,7 min). Une vraie perturbation peut changer débit et stock à la fois : recalculer les deux.
 
 [COURS] *Un temps de séjour élevé n'est pas automatiquement un gaspillage* : quelques heures dégradent la tomate fraîche ; plusieurs mois de concentré aseptique sont une fonction voulue du système.
+:::
 
 :::box
 **À retenir**
