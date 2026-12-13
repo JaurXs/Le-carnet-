@@ -4600,7 +4600,10 @@ document.addEventListener('click',e=>{
   const wi=e.target.closest('[data-pgwi]');if(wi){pgWi=Math.max(0,Math.min(6,pgWi+(+wi.dataset.pgwi)));progRender();return}
   if(e.target.closest('[data-pgreset]')){if(confirmReset()){PG.done={};PG.mini={};pgSave();progRender()}return}
 });
-document.addEventListener('change',e=>{const bk=e.target.closest('[data-pgblk]');if(bk){PG.blk=+bk.value;pgSave();progRender();pgView='jour';return}const i=e.target.closest('[data-pgh]');if(i&&i.value){PG.h=Object.assign({},PG.h||{},{[i.dataset.pgh]:i.value});pgSave();progRender();pgView='jour'}});
+document.addEventListener('change',e=>{const bk=e.target.closest('[data-pgblk]');if(bk){PG.blk=+bk.value;pgSave();progRender();pgView='jour';return}});
+const pgHCommit=i=>{if(!i||!i.value||pgH(i.dataset.pgh)===i.value)return;PG.h=Object.assign({},PG.h||{},{[i.dataset.pgh]:i.value});pgSave();progRender();pgView='jour'};
+document.addEventListener('focusout',e=>{const i=e.target.closest&&e.target.closest('[data-pgh]');if(i)setTimeout(()=>{if(document.activeElement!==i)pgHCommit(i)},0)});
+document.addEventListener('keydown',e=>{const i=e.target.closest&&e.target.closest('[data-pgh]');if(i&&e.key==='Enter'){e.preventDefault();i.blur()}});
 let pgArm=0;function confirmReset(){const b=$('[data-pgreset]');if(Date.now()-pgArm<4000){pgArm=0;return true}pgArm=Date.now();if(b)b.textContent='Cliquer encore pour confirmer';return false}
 
 addEventListener('visibilitychange',()=>{if(!document.hidden){try{renderNav();if(location.hash==='#programme')progRender()}catch(e){}}});
