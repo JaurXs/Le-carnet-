@@ -367,6 +367,7 @@ h2[contenteditable=true]{outline:1px dashed #95a6dc;outline-offset:4px}
 .clp h3{margin:0 0 6px}.clp label{display:block;margin-top:10px;font-weight:600}.clp input,.clp select{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:7px 9px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit}.clp .note{font-size:12.5px;color:var(--mute);margin:6px 0}
 .pctb{margin:0 0 16px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:rgba(255,255,255,.04)}.pct-t{font-weight:600}.pct-bar{display:block;height:7px;border-radius:4px;background:rgba(255,255,255,.12);margin:6px 0;overflow:hidden}.pct-bar i{display:block;height:100%}.pctb .note{font-size:12.5px;color:var(--mute)}
 details.corr{margin:14px 0;border:1.5px dashed #f2c14e;border-radius:10px;padding:8px 14px;background:rgba(242,193,78,.05)}details.corr>summary{cursor:pointer;font-weight:600;color:#f2c14e}details.corr[open]>summary{margin-bottom:8px}
+.nt-btn{position:fixed;left:14px;bottom:14px;z-index:60;padding:9px 14px;border:1px solid #8fa6e8;border-radius:20px;background:#1a2e69;color:#e9eefc;font:600 14px Archivo,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}.nt-btn i{color:#e8a15a;font-style:normal}.nt-pan{position:fixed;right:0;top:0;bottom:0;width:min(420px,100vw);z-index:70;background:#14255a;border-left:1px solid #4262c0;box-shadow:-8px 0 24px rgba(0,0,0,.4);padding:14px;display:none;flex-direction:column;gap:8px}.nt-pan.on{display:flex}.nt-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.nt-h b{font:20px 'Architects Daughter',Kalam,cursive;color:#e9eefc}.nt-x{margin-left:auto;background:none;border:0;color:#cfd8f5;font-size:18px;cursor:pointer}.nt-w{margin:0;color:#a9b8e6;font-size:13px}.nt-ta{flex:1;min-height:200px;width:100%;box-sizing:border-box;resize:none;background:#0f1d4a;color:#eef2ff;border:1px solid #4262c0;border-radius:8px;padding:12px;font:16px/1.5 Kalam,'Architects Daughter',system-ui;background-image:repeating-linear-gradient(transparent 0 23px,rgba(143,166,232,.18) 23px 24px);background-attachment:local}.nt-s{margin:0;min-height:1em}@media(max-width:700px){.nt-pan{top:auto;height:70vh;border-left:0;border-top:1px solid #4262c0}}
 </style>
 </head>
 <body>
@@ -5748,7 +5749,7 @@ function syReload(){
   try{Object.assign(store,JSON.parse(localStorage.getItem('carnet-v3')||'{}'))}catch(e){}
   try{Object.assign(PG,JSON.parse(localStorage.getItem('carnet-prog')||'{}'));delete PG.wk}catch(e){}
   const a=document.activeElement;if(a&&/^(TEXTAREA|INPUT)$/.test(a.tagName))return;
-  const y=scrollY;try{renderNav();show()}catch(e){}setTimeout(()=>scrollTo(0,y),60);
+  const y=scrollY;try{renderNav();show();if(typeof ntFill==='function')ntFill()}catch(e){}setTimeout(()=>scrollTo(0,y),60);
 }
 addEventListener('online',()=>{clStatus();syncNow()});addEventListener('offline',clStatus);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')syncNow();else sySoon(1500)});
@@ -5809,6 +5810,30 @@ document.addEventListener('click',e=>{
     if(!(window.claude&&window.claude.use))SAMPLE=apiSample();p.querySelector('.cl-msg').textContent='Enregistré.';p.querySelectorAll('input').forEach(i=>i.value='');syncNow()}
 });
 setTimeout(()=>syncNow(),2500);
+
+// ===== Mes notes : un carnet de notes par document et par cours (synchronisé) =====
+const NT={c:null,d:null,tab:'d'};
+const ntKey=()=>NT.tab==='c'?'carnet-notes:c:'+NT.c:'carnet-notes:'+NT.d;
+const ntGet=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
+let ntBtn=null,ntPan=null;
+function ntUI(){if(ntBtn)return;ntBtn=document.createElement('button');ntBtn.className='nt-btn';ntBtn.type='button';ntBtn.title='Mes notes (touche N)';document.body.appendChild(ntBtn);
+  ntPan=document.createElement('aside');ntPan.className='nt-pan';ntPan.innerHTML=`<div class="nt-h"><b>Mes notes</b><div class="seg nt-tabs"><button type="button" data-nt="d">Ce document</button><button type="button" data-nt="c">Tout le cours</button></div><button type="button" class="nt-x" aria-label="Fermer">✕</button></div><p class="nt-w"></p><textarea class="nt-ta" placeholder="Écris ici ce que tu as compris, avec tes mots, tes questions, tes astuces… Tout est enregistré tout seul, sur cet appareil et dans la synchro."></textarea><p class="nt-s note"></p>`;document.body.appendChild(ntPan);
+  ntBtn.onclick=()=>{ntPan.classList.toggle('on');ntFill();if(ntPan.classList.contains('on'))ntPan.querySelector('textarea').focus()};
+  ntPan.querySelector('.nt-x').onclick=()=>ntPan.classList.remove('on');
+  ntPan.querySelector('.nt-tabs').onclick=e=>{const b=e.target.closest('[data-nt]');if(!b)return;NT.tab=b.dataset.nt;ntFill(true)};
+  const ta=ntPan.querySelector('textarea');let tm=null;
+  ta.addEventListener('input',()=>{clearTimeout(tm);const k=ntKey(),v=ta.value;tm=setTimeout(()=>{try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k)}catch(e){}ntCount();ntPan.querySelector('.nt-s').textContent='Enregistré.'},400)});
+  addEventListener('keydown',e=>{if((e.key==='n'||e.key==='N')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')&&document.body.classList.contains('incourse')&&NT.d){e.preventDefault();ntBtn.click()}})}
+function ntCount(){if(!ntBtn)return;const n=(NT.d&&ntGet('carnet-notes:'+NT.d).trim()?1:0)+(NT.c&&ntGet('carnet-notes:c:'+NT.c).trim()?1:0);ntBtn.innerHTML='✎ Notes'+(n?' <i>●</i>':'')}
+function ntFill(force){if(!ntPan)return;const ta=ntPan.querySelector('textarea');ntPan.querySelectorAll('[data-nt]').forEach(b=>b.classList.toggle('on',b.dataset.nt===NT.tab));
+  const c=shelf(NT.c),d=(typeof BUILTIN!=='undefined'?BUILTIN:[]).concat(typeof DOCS!=='undefined'?DOCS:[]).find(x=>x.id===NT.d);
+  ntPan.querySelector('.nt-w').textContent=NT.tab==='c'?(c?c.short||c.name:'')+' · notes pour tout le cours':(d?d.title:'');
+  if(force||document.activeElement!==ta||ta.dataset.k!==ntKey()){ta.value=ntGet(ntKey());ta.dataset.k=ntKey()}ntPan.querySelector('.nt-s').textContent='';ntCount()}
+function ntRoute(){ntUI();const h=location.hash.slice(1),m=h.match(/^([a-z]+)(?:-(d-[a-z0-9]+|qcm|chat|sim))?$/),c=m&&shelf(m[1]);
+  if(!c||!document.body.classList.contains('incourse')){ntBtn.style.display='none';ntPan.classList.remove('on');return}
+  let d=m[2]&&m[2].startsWith('d-')?m[2].slice(2):(store.last&&store.last[c.id])||null;NT.c=c.id;NT.d=d;if(!d&&NT.tab==='d')NT.tab='c';ntBtn.style.display='';ntFill(true)}
+addEventListener('hashchange',()=>setTimeout(ntRoute,0));setTimeout(ntRoute,300);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(ntFill,2500)});
 
 }
 
