@@ -3151,6 +3151,55 @@ psdegen(el){const GS=[1,2,3,5];EK.mk(el,'Quand l’entropie bat l’énergie : u
 }
 });
 
+/* ===== Analyse et conception : la méthode SLP en images (ajout de Claude) ===== */
+const SLPZ=['REC','PRE','PCH','MIC','STK','LAV','DEC','BUR'],
+SLPN={REC:'Réception',PRE:'Préparation',PCH:'Physico-chimie',MIC:'Microbiologie',STK:'Stockage',LAV:'Laverie',DEC:'Déchets',BUR:'Bureaux'},
+SLPM={REC:2,PRE:3,PCH:6,MIC:5,STK:2,LAV:2,DEC:1,BUR:3},
+SLPF={'REC-PRE':40,'REC-STK':10,'REC-BUR':12,'PRE-PCH':30,'PRE-MIC':25,'PRE-STK':20,'PRE-LAV':8,'PCH-STK':15,'PCH-LAV':20,'PCH-DEC':8,'PCH-BUR':18,'MIC-STK':10,'MIC-LAV':30,'MIC-BUR':15,'STK-LAV':5,'LAV-DEC':12},
+SLPR={'REC-PRE':'A','REC-PCH':'U','REC-MIC':'U','REC-STK':'I','REC-LAV':'U','REC-DEC':'U','REC-BUR':'I','PRE-PCH':'A','PRE-MIC':'E','PRE-STK':'E','PRE-LAV':'O','PRE-DEC':'X','PRE-BUR':'U','PCH-MIC':'X','PCH-STK':'I','PCH-LAV':'E','PCH-DEC':'O','PCH-BUR':'I','MIC-STK':'I','MIC-LAV':'A','MIC-DEC':'U','MIC-BUR':'I','STK-LAV':'O','STK-DEC':'X','STK-BUR':'U','LAV-DEC':'E','LAV-BUR':'U','DEC-BUR':'X'},
+SLPWHY={'PCH-MIC':'vapeurs, aérosols, ventilations opposées','PRE-DEC':'contamination, odeurs','STK-DEC':'contamination, odeurs','DEC-BUR':'contamination, odeurs','LAV-DEC':'flux faible (12), mais fin du circuit sale : on le veut court, donc I relevé en E'},
+SLPC={A:'#e8667a',E:'#e8a15a',I:'#d9cf74',O:'#8fb08a',U:'#59648a',X:'#ff3b3b'},
+SLPL={A:'Absolument nécessaire d’être proches',E:'Spécialement important',I:'Important',O:'Ordinaire (proximité normale)',U:'Sans importance',X:'Indésirable : à éloigner'};
+const slpK=(a,b)=>SLPF[a+'-'+b]!==undefined||SLPR[a+'-'+b]!==undefined?a+'-'+b:b+'-'+a;
+function slpGrid(x,W,H,cell){const n=8,cs=Math.min((W-60)/n,(H-40)/n),x0=56,y0=26;x.font='12px system-ui';x.textAlign='center';x.textBaseline='middle';
+  SLPZ.forEach((z,i)=>{x.fillStyle=DCOL.bone;x.fillText(z,x0+(i+.5)*cs,y0-12);x.textAlign='right';x.fillText(z,x0-6,y0+(i+.5)*cs);x.textAlign='center'});
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const X=x0+j*cs,Y=y0+i*cs;if(j<=i){x.fillStyle='rgba(255,255,255,.03)';x.fillRect(X+1,Y+1,cs-2,cs-2);continue}cell(SLPZ[i],SLPZ[j],X,Y,cs)}
+  x.textBaseline='alphabetic';return cs}
+Object.assign(DSIM,{
+acslpflux(el){EK.mk(el,'Étape 2 : la matrice des flux, et les paires qui comptent','Chaque case = nombre de déplacements par jour entre deux zones, les deux sens additionnés. Case vide = aucun déplacement. Monte le seuil : les paires au-dessus s’allument, et on voit quelle part du trafic elles portent.',
+  EK.SEG('m',['Le tableau','Les paires classées'])+EK.S('seuil (déplacements/jour)','s',0,40,1,20),300,({v,F,meta})=>{
+    const {x,w,h}=F;x.clearRect(0,0,w,h);const tot=Object.values(SLPF).reduce((a,b)=>a+b,0),on=Object.entries(SLPF).filter(([k,f])=>f>=v.s),s=on.reduce((a,[k,f])=>a+f,0);
+    if(v.m===0){slpGrid(x,w,h,(a,b,X,Y,cs)=>{const f=SLPF[slpK(a,b)]||0;if(f){x.fillStyle=f>=v.s?'rgba(232,102,122,'+(.25+.6*f/40)+')':'rgba(149,166,220,'+(.08+.25*f/40)+')';x.fillRect(X+1,Y+1,cs-2,cs-2);x.fillStyle=DCOL.bone;x.font='13px system-ui';x.fillText(f,X+cs/2,Y+cs/2)}else{x.strokeStyle='rgba(255,255,255,.08)';x.strokeRect(X+1,Y+1,cs-2,cs-2)}})}
+    else{const rows=Object.entries(SLPF).sort((a,b)=>b[1]-a[1]).map(([k,f])=>[k.replace('-','–'),f,f>=v.s?'rgba(232,102,122,.75)':'rgba(149,166,220,.4)',f]);AK.hbars(F,rows,40,{lw:90})}
+    meta.innerHTML=`Total : <b>${tot} déplacements/jour</b> sur 16 paires. Au seuil ${v.s} : <b>${on.length} paire${on.length>1?'s':''}</b> portent ${s} déplacements, soit <b>${Math.round(100*s/tot)} %</b> du trafic. `+(v.s===20?'C’est le cas du cours : 6 paires sur 16 font 59 % : ce sont elles qu’il faut rapprocher en priorité.':'Remets le seuil à 20 pour retrouver le chiffre du cours.')});
+},
+acslprel(el){const C=['tout','A','E','I','O','U','X'];EK.mk(el,'Étape 3 : le tableau relationnel (codes A, E, I, O, U, X)','Chaque case dit à quel point deux zones doivent être proches. Le code vient des flux, mais aussi des exigences (hygiène, odeurs). Choisis un code pour voir quelles paires l’ont reçu et pourquoi.',
+  EK.SEG('c',C)+EK.SEG('f',['codes seuls','codes + flux']),320,({v,F,meta})=>{
+    const {x,w,h}=F;x.clearRect(0,0,w,h);const sel=C[v.c];
+    slpGrid(x,w,h,(a,b,X,Y,cs)=>{const k=slpK(a,b),r=SLPR[k],f=SLPF[k]||0,lit=sel==='tout'||sel===r;x.globalAlpha=lit?1:.18;x.fillStyle=SLPC[r];x.fillRect(X+1,Y+1,cs-2,cs-2);
+      x.fillStyle=r==='U'?DCOL.bone:'#10204d';x.font='bold 14px system-ui';x.fillText(r,X+cs/2,Y+cs/2-(v.f?7:0));if(v.f){x.font='11px system-ui';x.fillText(f?f+'/j':'0',X+cs/2,Y+cs/2+9)}x.globalAlpha=1});
+    const L=Object.entries(SLPR).filter(([k,r])=>sel==='tout'?false:r===sel).map(([k])=>`${k.replace('-','–')}${SLPF[k]?' ('+SLPF[k]+'/j)':' (0 déplacement)'}${SLPWHY[k]?' : '+SLPWHY[k]:''}`);
+    meta.innerHTML=sel==='tout'?'A = '+SLPL.A+' · E = '+SLPL.E+' · I = '+SLPL.I+' · O = '+SLPL.O+' · U = '+SLPL.U+' · <b>X = '+SLPL.X+'</b>. Coche « codes + flux » : les X ont des flux nuls ou faibles, <b>aucune matrice de flux ne les aurait trouvés</b>.':`<b>${sel} = ${SLPL[sel]}</b> : ${L.join(' ; ')}.`+(sel==='X'?' Ces quatre paires deviennent des contraintes : pas de cloison commune.':sel==='A'?' Ce sont les trois plus gros flux.':'')});
+},
+acslpdiag(el){const ST=['A','A + E','A + E + I','A + E + I + O','tout + les X'];EK.mk(el,'Étape 5 : le diagramme relationnel, sans bâtiment','Chaque zone est un bloc dont la taille suit sa surface (en modules de 15 m²). Plus deux zones doivent être proches, plus il y a de traits entre elles : A = 4 traits, E = 3, I = 2, O = 1, U = aucun. Un X est un pointillé rouge : « à éloigner ». Ajoute les codes un niveau à la fois.',
+  EK.SEG('s',ST,0),360,({v,F,meta})=>{
+    const {x,w,h}=F;x.clearRect(0,0,w,h);const lvl=v.s,N={A:4,E:lvl>=1?3:0,I:lvl>=2?2:0,O:lvl>=3?1:0,U:0};
+    const POS={REC:[.08,.5],PRE:[.33,.5],PCH:[.58,.17],MIC:[.58,.83],LAV:[.76,.5],DEC:[.94,.5],STK:[.33,.9],BUR:[.33,.1]};
+    const X=z=>40+POS[z][0]*(w-80),Y=z=>26+POS[z][1]*(h-52);
+    for(const k in SLPR){const [a,b]=k.split('-'),r=SLPR[k],x1=X(a),y1=Y(a),x2=X(b),y2=Y(b),d=Math.hypot(x2-x1,y2-y1),nx=-(y2-y1)/d,ny=(x2-x1)/d;
+      if(r==='X'){if(lvl<4)continue;const bend={'PRE-DEC':-.32,'STK-DEC':.18,'DEC-BUR':.18,'PCH-MIC':.0}[k]||0,cx=(x1+x2)/2+nx*bend*d,cy=(y1+y2)/2+ny*bend*d;
+        x.strokeStyle=SLPC.X;x.lineWidth=2;x.setLineDash([6,5]);x.beginPath();x.moveTo(x1,y1);x.quadraticCurveTo(cx,cy,x2,y2);x.stroke();x.setLineDash([]);
+        const mx=.25*x1+.5*cx+.25*x2,my=.25*y1+.5*cy+.25*y2;x.fillStyle='#10204d';x.beginPath();x.arc(mx,my,10,0,7);x.fill();x.fillStyle=SLPC.X;x.font='bold 12px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText('X',mx,my);x.textBaseline='alphabetic';continue}
+      if(lvl>=4&&(r==='I'||r==='O'))x.globalAlpha=.3;
+      const n=N[r]||0;if(!n)continue;x.strokeStyle=SLPC[r];x.lineWidth=1.5;for(let q=0;q<n;q++){const o=(q-(n-1)/2)*4.5;x.beginPath();x.moveTo(x1+nx*o,y1+ny*o);x.lineTo(x2+nx*o,y2+ny*o);x.stroke()}x.globalAlpha=1}
+    const clean={REC:1,PRE:1,STK:1,BUR:1},dirty={LAV:1,DEC:1};
+    SLPZ.forEach(z=>{const s=17+8*Math.sqrt(SLPM[z]);AK.box(x,X(z),Y(z),2*s,1.5*s,z+'\n'+SLPM[z]+' mod.',clean[z]?'#a9c9a3':dirty[z]?'#e8667a':'#e8a15a','rgba(16,32,77,.97)')});
+    const txt=['Les 3 A dessinent la colonne vertébrale : REC–PRE–PCH d’un côté, MIC–LAV de l’autre.','Les E accrochent MIC et STK à PRE, LAV à PCH et DEC à LAV : <b>tout tourne autour de PRE</b>.','Les I rapprochent BUR et STK du centre : rien ne tire vers une forme allongée.','Les O ajoutent des liens faibles, qui ne changent plus la structure.','Les X éloignent DEC de PRE, STK, BUR, et PCH de MIC : <b>MIC et PCH de part et d’autre de PRE, LAV entre les deux, DEC au bout</b>. La forme idéale est <b>compacte, autour de PRE</b>.'];
+    meta.innerHTML=`<b>${ST[lvl]}</b> · ${txt[lvl]} Bord vert = zone propre, rouge = zone sale, orange = microbiologie (entre les deux, d’où son sas).`});
+
+}
+});
+
 /* Guides de lecture des schémas — EDP */
 var SIMG=window.SIMG||(window.SIMG={});
 var _XG='position x dans ]0, 1[.';
@@ -3508,6 +3557,14 @@ SI('aclabnord',["**La situation :** le laboratoire LabNord compte 8 zones (réce
 "**Méthode des bandes** : un chemin en serpentin parcourt les modules ; les zones le remplissent dans l'ordre d'une **séquence**, chacune avec son nombre de modules.",
 "**Coût** : Σ flux × distance rectilinéaire entre centres des zones (m/jour). **Contraintes** : PCH et MIC séparées ; DEC loin de PRE, STK et BUR ; REC et DEC au bord.",
 "**Pourquoi c'est ici :** la méthode transforme un plan en un ordre, qu'on peut améliorer en échangeant deux zones."]);
+
+Object.assign(SIMG,{
+acslpflux:{v:"Vue « tableau » : la matrice des flux de LabNord (moitié haute seulement, chaque paire une fois). Vue « paires classées » : les 16 paires de la plus forte à la plus faible.",x:"tableau : zone d’arrivée ; barres : nombre de déplacements.",y:"tableau : zone de départ ; barres : les paires.",c:"le seuil : les paires au-dessus s’allument en rouge.",r:"Peu de paires portent l’essentiel du trafic (6 sur 16 = 59 %) : ce sont elles que l’implantation doit rapprocher d’abord."},
+acslprel:{v:"Le tableau relationnel de LabNord : chaque case porte un code de proximité, de A (absolument proches) à X (à éloigner).",x:"zones.",y:"zones.",c:"le code à afficher ; afficher ou non le flux sous le code.",r:"Les codes A suivent les plus gros flux, mais les X n’ont aucun flux derrière eux : ce sont des exigences d’hygiène. Le tableau relationnel = flux + exigences."},
+acslpdiag:{v:"Le diagramme relationnel : chaque zone est un carré (taille ∝ surface) ; les traits entre deux zones disent à quel point elles doivent être proches ; le zigzag rouge dit « éloigner ».",x:"aucune échelle : seules les positions relatives comptent.",y:"idem.",c:"quels codes on dessine, du plus fort (A) jusqu’aux X.",r:"La structure qui apparaît (axe REC–PRE, PCH et MIC de part et d’autre, LAV entre elles, DEC au bout) est compacte autour de PRE : c’est la forme qu’on cherchera ensuite dans un bâtiment."}});
+SI('acslpflux',["**La situation :** le laboratoire LabNord a 8 zones. On a compté, pendant une journée, combien de fois quelqu’un ou un échantillon passe d’une zone à l’autre.","**Les 8 zones** : REC réception, PRE préparation des échantillons, PCH physico-chimie, MIC microbiologie, STK stockage, LAV laverie, DEC déchets, BUR bureaux.","**Matrice des flux** : un tableau zones × zones ; la case (REC, PRE) contient le nombre de déplacements par jour entre la réception et la préparation, **les deux sens additionnés** (30 aller + 10 retour = 40).","**Pourquoi c'est ici :** c’est l’étape 2 de SLP. Elle dit quelles zones il faudra mettre côte à côte pour que les gens marchent le moins possible."]);
+SI('acslprel',["**La situation :** même laboratoire. Les flux ne disent pas tout : certaines zones ne doivent jamais se toucher (une zone de déchets à côté de la préparation contaminerait les échantillons).","**Les six codes** : A absolument nécessaire d’être proches, E spécialement important, I important, O ordinaire, U sans importance, X indésirable (il faut les éloigner).","**Tableau relationnel** : le même tableau zones × zones que la matrice des flux, mais chaque case contient un code au lieu d’un nombre.","**Pourquoi c'est ici :** c’est l’étape 3 de SLP, celle qui ajoute les exigences (hygiène, odeurs, ventilation) aux flux."]);
+SI('acslpdiag',["**La situation :** on a les codes de l’étape 3 et les surfaces de l’étape 4 (en modules de 15 m²). On veut voir quelle forme d’ensemble le labo « voudrait » prendre, sans encore penser aux murs d’un bâtiment.","**Diagramme relationnel** : un dessin où chaque zone est un bloc et où chaque paire est reliée par autant de traits que son code est fort (A = 4 traits, E = 3, I = 2, O = 1, U = rien) ; un X est un zigzag qui repousse.","**Ici, les blocs sont déjà placés** comme dans la lecture du cours ; tu ajoutes les codes niveau par niveau pour voir quels liens imposent cette disposition.","**Pourquoi c'est ici :** ce sont les étapes 5 et 6 de SLP : dessiner l’idéal avant le bâtiment, pour savoir ce que le bâtiment coûtera ensuite."]);
 
 var SIMG=window.SIMG||(window.SIMG={});function SI(id,a){(SIMG[id]=SIMG[id]||{}).i=a}
 SI('dapile',["**Ce qu'on représente :** la pile de stockage décisionnel que tu viens de lire, de bas en haut : systèmes opérationnels (le quotidien), ODS, Data Warehouse, Data Marts, puis les outils d'analyse.",

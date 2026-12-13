@@ -14,19 +14,67 @@
 
 ## 2. La méthode SLP en dix étapes
 
-[COURS] **Analyser** : 1 activités et parcours, 2 matrice des flux, 3 tableau relationnel. **Dimensionner** : 4 surfaces en modules, 5 diagrammes relationnels. **Concevoir** : 6 idéal sans bâtiment, 7 adaptation au bâtiment. **Évaluer** : 8 grille multicritère et sensibilité. **Décider** : 9 recommandation, 10 prise de recul. *Le bâtiment n'arrive qu'à l'étape 7 : imposer une forme dès le départ, c'est s'interdire de voir les autres.*
+:::box
+**Où on va**
 
-[COURS] **Parcours** : zones propres (REC, PRE, STK, BUR), zones sales (LAV, DEC), et la microbiologie entre les deux, d'où son sas. **Marche en avant** : le circuit sale MIC → LAV → DEC ne passe ni par PRE ni par STK.
+[AJOUT] **SLP** (*Systematic Layout Planning*, « planification systématique de l'implantation ») est une méthode pour répondre à une seule question : **dans quel ordre et à quel endroit placer les zones d'un bâtiment**. On part de trois informations : la liste des zones avec leur surface, **qui se déplace entre quelles zones et combien de fois**, et les zones qui ne doivent **jamais** se toucher. On arrive à un plan. Le principe clé : on dessine d'abord le plan idéal **sans bâtiment**, et on ne regarde le bâtiment réel qu'ensuite, pour mesurer ce qu'il coûte.
+:::
 
-[COURS] **Matrice des flux** : on additionne les deux sens (REC → PRE 30 et PRE → REC 10 donnent 40 déplacements/jour). Total **278 déplacements/jour** ; six paires sur seize (REC–PRE 40, PRE–PCH 30, MIC–LAV 30, PRE–MIC 25, PRE–STK 20, PCH–LAV 20) en font 59 % : l'implantation se joue d'abord sur elles.
+[COURS] Les dix étapes, en cinq phases :
 
-[COURS] **Tableau relationnel** (codes A, E, I, O, U, X) : A pour REC–PRE, PRE–PCH, MIC–LAV ; E pour PRE–MIC, PRE–STK, PCH–LAV ; **X** (à éloigner) pour PCH–MIC (vapeurs, aérosols, ventilations opposées), DEC–PRE, DEC–STK, DEC–BUR (contamination, odeurs). LAV–DEC passe de I à E : flux faible, mais fin du circuit sale qu'on veut court. *Aucun X ne se lit dans une matrice de flux : le tableau relationnel fusionne flux et exigences sanitaires.*
+| Phase | Étape | Ce qu'on fait | Ce qu'on obtient sur LabNord |
+|---|---|---|---|
+| Analyser | 1 · Activités et parcours | suivre ce qui circule (échantillons, verrerie, déchets) | zones propres / sales, circuit sale MIC → LAV → DEC |
+| Analyser | 2 · Matrice des flux | compter les déplacements entre chaque paire de zones | 278 déplacements/jour, 6 paires = 59 % |
+| Analyser | 3 · Tableau relationnel | donner à chaque paire un code de proximité A à X | 3 A, 4 E, 4 X |
+| Dimensionner | 4 · Surfaces en modules | traduire chaque surface en carrés de 15 m² | 24 modules |
+| Dimensionner | 5 · Diagrammes relationnels | dessiner les zones reliées selon leurs codes | forme compacte autour de PRE |
+| Concevoir | 6 · Idéal, sans bâtiment | placer les modules au mieux sur une grille | 2 625,9 m/jour (M1), 2 820,8 (M2) |
+| Concevoir | 7 · Adaptation au bâtiment | faire entrer l'idéal dans les murs réels | + 12 % dans le bâtiment existant |
+| Évaluer | 8 · Grille multicritère et sensibilité | comparer les plans sur plusieurs critères | |
+| Décider | 9 · Recommandation | choisir et chiffrer | |
+| Décider | 10 · Prise de recul | dire ce que le modèle ne voit pas | |
 
-[COURS] Diagramme relationnel sans bâtiment : un axe REC–PRE, deux branches PCH et MIC, LAV entre les deux, DEC au bout. Rien n'appelle une forme allongée : **la forme qui convient est compacte, autour de PRE**.
+*Le bâtiment n'arrive qu'à l'étape 7 : imposer une forme dès le départ, c'est s'interdire de voir les autres.*
+
+### Étape 1 · Activités et parcours : qui circule où
+
+[COURS] On suit quatre parcours (échantillon de chimie, échantillon de microbiologie, verrerie sale vers la laverie, déchets). Ils séparent deux mondes : les **zones propres** (REC réception, PRE préparation, STK stockage, BUR bureaux), les **zones sales** (LAV laverie, DEC déchets), et la **microbiologie** MIC entre les deux, d'où son **sas** (une petite pièce tampon à l'entrée).
+
+[COURS] **Marche en avant** : le circuit sale MIC → LAV → DEC ne passe ni par PRE ni par STK.
+
+[EXPLICATION] « Marche en avant » veut dire : ce qui est sale avance toujours vers la sortie, sans jamais revenir croiser ce qui est propre. C'est la règle d'hygiène qui produira les codes X de l'étape 3.
+
+### Étape 2 · Matrice des flux : combien de déplacements
+
+[COURS] La **matrice des flux** est un tableau zones × zones : chaque case contient le nombre de déplacements par jour entre deux zones. On **additionne les deux sens** (REC → PRE 30 et PRE → REC 10 donnent 40 déplacements/jour). Total **278 déplacements/jour** ; six paires sur seize (REC–PRE 40, PRE–PCH 30, MIC–LAV 30, PRE–MIC 25, PRE–STK 20, PCH–LAV 20) en font 59 % : l'implantation se joue d'abord sur elles.
+
+[[sim:acslpflux]]
+
+### Étape 3 · Tableau relationnel : flux + exigences
+
+[AJOUT] Chaque paire de zones reçoit un **code de proximité**, du plus fort au plus faible : **A** absolument nécessaire d'être proches, **E** spécialement important, **I** important, **O** ordinaire, **U** sans importance, **X** indésirable (il faut les éloigner).
+
+[COURS] Sur LabNord : **A** pour REC–PRE, PRE–PCH, MIC–LAV (les trois plus gros flux) ; **E** pour PRE–MIC, PRE–STK, PCH–LAV ; **X** pour PCH–MIC (vapeurs, aérosols, ventilations opposées), DEC–PRE, DEC–STK, DEC–BUR (contamination, odeurs). LAV–DEC passe de I à E : flux faible, mais fin du circuit sale qu'on veut court. *Aucun X ne se lit dans une matrice de flux : le tableau relationnel fusionne flux et exigences sanitaires.*
+
+[[sim:acslprel]]
+
+### Étapes 4 et 5 · Modules et diagramme relationnel
+
+[COURS] **Étape 4** : chaque surface est traduite en **modules** de 15 m² (≈ 3,9 × 3,9 m) : 360 m² = 24 modules, de 1 (DEC) à 6 (PCH). Avec des petits carrés, toutes les formes restent possibles.
+
+[COURS] **Étape 5** : on dessine les zones reliées selon leurs codes, sans bâtiment. Lecture : un axe REC–PRE, deux branches PCH et MIC, LAV entre les deux, DEC au bout. Rien n'appelle une forme allongée : **la forme qui convient est compacte, autour de PRE**.
+
+[[sim:acslpdiag]]
+
+### Étapes 6 à 10 · De l'idéal au bâtiment, puis la décision
+
+[EXPLICATION] L'étape 6 place réellement les 24 modules sur une grille pour minimiser les mètres parcourus : c'est ce que font les modèles M1 et M2 des parties 3 et 4. L'étape 7 refait le calcul dans les murs du bâtiment existant (30 × 14 m, couloir central) : l'écart avec l'idéal est le **prix du bâtiment** (12,0 %). Les étapes 8 à 10 comparent les plans sur plusieurs critères, recommandent, et disent les limites du modèle.
 
 :::box
 **À retenir**
 
+- SLP = analyser (parcours, flux, codes) → dimensionner (modules, diagramme) → concevoir (idéal, puis bâtiment) → évaluer → décider.
 - Flux d'abord, mais les exigences (X) ne se voient pas dans les flux.
 - Idéal sans bâtiment avant adaptation : sinon on ne voit pas ce que coûte le bâtiment.
 - Marche en avant : le sale ne croise jamais le propre.
