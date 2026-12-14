@@ -79,34 +79,54 @@ C'est pour ça que la formulation variationnelle, qui est elle aussi une égalit
 
 La loi de flux \(q\), qui dit comment la quantité s'écoule, viendra à la section 5. D'abord, trois sections sur la question de fond : pourquoi on affaiblit, pourquoi \(H^1\), et comment on prouve l'existence.
 
-## 2. Pourquoi affaiblir l'équation : les trois raisons qui comptent
+## 2. Pourquoi affaiblir l'équation : deux raisons, une conséquence
 
 :::box
 **Où on va** · *transition ajoutée par Claude*
-La section 1 a montré que la loi physique est un bilan **intégral**. Ici, on répond à une seule question : pourquoi le cours remplace l'équation ponctuelle par une formulation faible. **Trois raisons suffisent**, et c'est tout ce qu'il faut retenir. Les sections 3 et 4 détailleront la deuxième.
+La section 1 a montré que la loi physique est un bilan **intégral**. Ici, une seule question : pourquoi le cours remplace l'équation ponctuelle par une formulation faible. Il y a **deux raisons**, qui s'enchaînent, et **une conséquence**. Les sections 3 et 4 détailleront la raison 2.
 :::
 
-On remplace « \(-\Delta u = f\) en tout point » par « \(\int \nabla u\cdot\nabla v = \int f v\) pour toute fonction test \(v\) ». Pourquoi ?
+On remplace « \(-\Delta u = f\) en tout point » par « \(\int \nabla u\cdot\nabla v = \int f v\) pour toute fonction test \(v\) ». Le fil est le suivant :
 
-**Raison 1 · Avec des données réalistes, la solution classique n'existe pas.** L'équation classique exige une solution \(C^2\) (deux dérivées partout). Mais une charge ponctuelle, une source qui saute, deux matériaux collés ou un domaine à coins rendent cela impossible : aucune fonction \(C^2\) ne vérifie l'équation. La forme faible ne demande **qu'une dérivée** à \(u\) (l'autre passe sur \(v\) par intégration par parties) : elle accepte ces solutions à coins. Exemple : la corde tirée par un doigt prend une forme de tente (section 12).
+:::box
+**Le fil en une ligne**
+Données réalistes ⟶ **pas** de solution \(C^2\) (raison 1) ⟶ forme faible, une seule dérivée ⟶ posée dans \(H^1\), un Hilbert ⟶ Lax–Milgram : **une solution, une seule** (raison 2) ⟶ en bonus, les éléments finis deviennent possibles (conséquence).
+:::
+
+### Raison 1 · Le problème : la solution classique n'existe pas
+
+L'équation classique exige une solution \(C^2\) (deux dérivées partout). Une charge ponctuelle, une source qui saute, deux matériaux collés ou un domaine à coins rendent cela impossible : **aucune** fonction \(C^2\) ne vérifie l'équation. La forme faible ne demande **qu'une dérivée** à \(u\) (l'autre passe sur \(v\) par intégration par parties) : elle accepte les solutions à coins. Exemple : la corde tirée par un doigt prend une forme de tente (section 12).
 
 [[sim:spr1]]
 
-**Raison 2 · Ramener l'EDP au format que Lax–Milgram connaît.** Lax–Milgram n'est pas un théorème d'EDP : c'est un théorème sur les **espaces de Hilbert** (il généralise Riesz). Il dit : si \(V\) est un Hilbert, \(a(u,v)\) bilinéaire **continue** et **coercive**, \(\ell\) linéaire continue, alors « trouver \(u\in V\) tel que \(a(u,v)=\ell(v)\) pour tout \(v\) » a **une seule** solution. Les **espaces de Sobolev** comme \(H^1\) ont été construits pour les EDP justement pour être des Hilbert dont la norme mesure l'énergie. Le travail consiste donc à **réécrire l'EDP sous cette forme** : forme faible \(a(u,v)=\ell(v)\) dans \(H^1\), on vérifie continuité et coercivité, et Lax–Milgram donne l'existence et l'unicité. Pourquoi pas \(C^2\) ? Il n'est pas **complet** (des fonctions lisses peuvent converger vers une fonction à coin, voir le schéma), donc ce n'est pas un Hilbert et le théorème ne s'y applique pas.
+### Raison 2 · La garantie : prouver qu'il existe une solution, et une seule
+
+Avoir une nouvelle formulation ne suffit pas : il faut savoir qu'elle a une solution. L'outil est **Lax–Milgram**, qui n'est pas un théorème d'EDP mais un théorème sur les **espaces de Hilbert** (il généralise Riesz) :
+
+> Si \(V\) est un Hilbert, \(a(u,v)\) bilinéaire **continue** et **coercive**, \(\ell\) linéaire continue, alors « trouver \(u\in V\) tel que \(a(u,v)=\ell(v)\) pour tout \(v\in V\) » a **une seule** solution.
+
+Il faut donc un Hilbert. \(C^2\) n'en est pas un : il n'est pas **complet** (des fonctions lisses peuvent converger vers une fonction à coin, voir le schéma). Les **espaces de Sobolev** comme \(H^1\) ont été construits pour les EDP justement pour être des Hilbert dont la norme mesure l'énergie. La méthode tient en trois étapes :
+
+1. écrire l'EDP sous forme faible \(a(u,v)=\ell(v)\) dans \(H^1\) ;
+2. vérifier que \(a\) est continue et coercive, et \(\ell\) continue ;
+3. appliquer Lax–Milgram : existence et unicité.
 
 [[sim:spr2]]
 
-**Raison 3 · Les éléments finis en ont besoin.** Les éléments finis utilisent des fonctions affines par morceaux, qui ont des coins : pas de dérivée seconde, donc aucun sens dans l'équation classique. Dans la forme faible, une seule dérivée suffit : elles sont admises. La méthode de Galerkin, c'est **la même** formulation, posée sur un nombre fini de fonctions.
+### Conséquence (pas une raison) · Les éléments finis deviennent possibles
+
+On n'a pas affaibli l'équation **pour** les éléments finis : ils en profitent après coup. Ils utilisent des fonctions affines par morceaux, qui ont des coins : pas de dérivée seconde, donc aucun sens dans l'équation classique. Dans la forme faible, une seule dérivée suffit : elles sont admises. La méthode de Galerkin, c'est **la même** formulation, posée sur un nombre fini de fonctions.
 
 [[sim:spr6]]
 
 :::box
 **À retenir**
 
-1. Données irrégulières ⇒ pas de solution classique ; la forme faible ne demande qu'une dérivée.
-2. On ramène l'EDP au format de Lax–Milgram (théorème sur les Hilbert) : forme faible \(a(u,v)=\ell(v)\) dans \(H^1\), un Hilbert fait pour les EDP.
-3. Les éléments finis (fonctions à coins) n'ont de sens que dans la forme faible.
-- **On ne perd rien :** si une solution classique existe, c'est la même que la solution faible. Et quand les données sont régulières, on peut « remonter » et retrouver une solution classique.
+1. **Raison 1 (le problème)** : données irrégulières ⇒ pas de solution \(C^2\). La forme faible ne demande qu'une dérivée.
+2. **Raison 2 (la garantie)** : on met l'EDP au format de Lax–Milgram, \(a(u,v)=\ell(v)\) dans le Hilbert \(H^1\) ; continuité + coercivité ⇒ une solution, une seule.
+3. **Conséquence** : les éléments finis (fonctions à coins) n'ont de sens que dans la forme faible.
+
+**On ne perd rien :** si une solution classique existe, c'est la même que la solution faible ; et avec des données régulières, on retrouve une solution classique.
 :::
 
 :::corrige Facultatif · trois remarques secondaires (à ne lire que si tout le reste est clair)
