@@ -79,55 +79,40 @@ C'est pour ça que la formulation variationnelle, qui est elle aussi une égalit
 
 La loi de flux \(q\), qui dit comment la quantité s'écoule, viendra à la section 5. D'abord, trois sections sur la question de fond : pourquoi on affaiblit, pourquoi \(H^1\), et comment on prouve l'existence.
 
-## 2. Pourquoi affaiblir l'équation : toutes les raisons
+## 2. Pourquoi affaiblir l'équation : les trois raisons qui comptent
 
 :::box
 **Où on va** · *transition ajoutée par Claude*
-La section 1 a montré que la loi physique est un bilan **intégral**. Ici, on en tire la conséquence : pourquoi le cours remplace l'équation ponctuelle par une formulation faible, et pourquoi on ne perd rien en le faisant. Les sections 3 et 4 détailleront les deux raisons mathématiques (l'espace, puis la preuve d'existence).
+La section 1 a montré que la loi physique est un bilan **intégral**. Ici, on répond à une seule question : pourquoi le cours remplace l'équation ponctuelle par une formulation faible. **Trois raisons suffisent**, et c'est tout ce qu'il faut retenir. Les sections 3 et 4 détailleront la deuxième.
 :::
 
-On remplace « \(-\Delta u = f\) en tout point » par « \(\int \nabla u\cdot\nabla v = \int f v\) pour toute fonction test \(v\) ». Pourquoi se compliquer la vie ? Il y a six raisons, de natures différentes : deux viennent des données, une des mathématiques, une de la physique, deux du calcul. Elles sont énoncées **dans le cadre du cours** (encadré du début) ; chacune dit aussi ce qui reste vrai en dehors.
+On remplace « \(-\Delta u = f\) en tout point » par « \(\int \nabla u\cdot\nabla v = \int f v\) pour toute fonction test \(v\) ». Pourquoi ?
 
-:::box
-**Une idée à corriger d'abord**
-
-On entend parfois : « la formulation classique fabrique une solution trop régulière pour être réaliste ». C'est l'inverse. La formulation classique **exige** une solution \(C^2\) (deux dérivées partout, continues), et **rien ne garantit qu'il en existe une**. Le problème n'est pas une solution trop belle, c'est une solution qui n'existe pas. L'affaiblissement élargit l'espace où l'on cherche, pour être sûr d'y trouver quelqu'un.
-:::
-
-**Raison 1 · Les données sont irrégulières, donc la solution classique n'existe pas.** Une charge ponctuelle (un Dirac), une source qui saute (deux zones chauffées différemment), un coefficient \(k\) discontinu (deux matériaux collés), un domaine à coins : dans tous ces cas, aucune fonction \(C^2\) ne vérifie l'équation. La régularité de \(u\) est plafonnée par celle des données : pour un opérateur elliptique d'ordre 2 à coefficients et domaine réguliers, \(u\) a deux dérivées de plus que \(f\), pas davantage (régularité elliptique : \(f \in H^k \Rightarrow u \in H^{k+2}\)). Exemple : la corde tirée par un doigt prend une forme de tente (section 12). Elle existe, mais pas au sens classique. *Hors du cadre :* cette raison vaut pour toutes les EDP, c'est la plus générale.
+**Raison 1 · Avec des données réalistes, la solution classique n'existe pas.** L'équation classique exige une solution \(C^2\) (deux dérivées partout). Mais une charge ponctuelle, une source qui saute, deux matériaux collés ou un domaine à coins rendent cela impossible : aucune fonction \(C^2\) ne vérifie l'équation. La forme faible ne demande **qu'une dérivée** à \(u\) (l'autre passe sur \(v\) par intégration par parties) : elle accepte ces solutions à coins. Exemple : la corde tirée par un doigt prend une forme de tente (section 12).
 
 [[sim:spr1]]
 
-**Raison 2 · Pour démontrer l'existence, il faut un espace complet pour la norme d'énergie.** C'est la raison mathématique principale, développée aux sections 3 et 4. Dans le cadre du cours, l'existence vient de **Lax–Milgram** (ou de **Riesz** quand \(a\) est symétrique). Ce sont des théorèmes sur les espaces de **Hilbert** : ils exigent que l'espace soit complet pour la norme qui mesure l'énergie, \(\big(\int|\nabla v|^2\big)^{1/2}\). On n'a pas à construire soi-même de suite d'approximations : la complétude travaille **à l'intérieur** de leur preuve (pour Riesz, la projection sur un sous-espace fermé ; dans le cas symétrique, la suite minimisante de la section 4). Or l'espace \(C^2\) n'est **pas complet** pour cette norme : une suite de fonctions lisses peut converger en énergie vers une fonction à coin (schéma ci-dessous). \(H^1\) est exactement cet espace complété. Sans lui, Lax–Milgram n'a pas de prise.
+**Raison 2 · C'est dans \(H^1\) qu'on sait démontrer qu'une solution existe.** Le théorème du cours, **Lax–Milgram**, garantit l'existence et l'unicité, mais seulement dans un espace **complet** pour la norme d'énergie. \(C^2\) ne l'est pas (des fonctions lisses peuvent converger vers une fonction à coin, voir le schéma) ; \(H^1\) l'est. Donc on se place dans \(H^1\), et là on a la solution.
 
 [[sim:spr2]]
 
-:::box
-**Ce que la raison 2 ne dit pas** · *ajout de Claude, suite à tes remarques*
-
-- **La complétude est une garantie, pas une obligation absolue.** Elle sert quand on ne sait d'une suite qu'une chose : qu'elle est de Cauchy. Si l'on peut montrer autrement qu'une suite converge, ou si l'on a une formule explicite (fonction de Green), on s'en passe. La théorie classique de Schauder obtient même des solutions \(C^2\) quand \(f\) est höldérienne, mais en travaillant dans \(C^{2,\alpha}\), qui est complet **pour sa propre norme**.
-- **Hors du cadre du cours**, l'existence passe par d'autres outils (encadré du début). En non linéaire, la complétude seule ne suffit plus en général : il faut de la **compacité** (méthode directe, Galerkin + compacité) ou de la **monotonie**. Et les équations **intégrables** (KdV) se résolvent exactement par diffusion inverse, sans suite d'approximations.
-
-**Raison 3 · La physique est déjà « faible ».** La loi physique est un **bilan intégral** sur tout volume (section 1), ou un **principe variationnel** : minimum de l'énergie potentielle, principe des travaux virtuels en mécanique. L'équation ponctuelle n'en est qu'une conséquence, quand tout est assez lisse. La formulation variationnelle est donc **plus proche** de la physique que l'équation classique. Le principe variationnel n'existe que si \(a\) est **symétrique** ; le bilan intégral, lui, vaut toujours. D'ailleurs « \(\int \nabla u \cdot \nabla v = \int f v\) pour tout \(v\) » se lit en mécanique : *le travail des efforts intérieurs égale le travail des charges, pour tout déplacement virtuel \(v\)*.
-
-[[sim:spr3]]
-
-**Raison 4 · On partage les dérivées.** L'équation d'ordre \(2m\) impose \(2m\) dérivées à \(u\). La forme faible n'en impose que \(m\) à \(u\) et \(m\) à \(v\) (une chacun pour Poisson, deux chacun pour le bilaplacien). Moins d'exigence sur \(u\), donc un espace plus grand, donc plus de chances d'y trouver une solution.
-
-[[sim:spr4]]
-
-**Raison 5 · Les conditions naturelles et les interfaces viennent gratuitement.** Les conditions de Neumann et de Robin entrent dans la formulation sans qu'on les impose dans l'espace. Les conditions de transmission entre deux matériaux (continuité du flux) sont contenues automatiquement dans \(\int k\nabla u\cdot\nabla v\) (section 12). En formulation classique, il faudrait les écrire une par une.
-
-[[sim:spr5]]
-
-**Raison 6 · Le calcul numérique en a besoin.** Les éléments finis utilisent des fonctions affines par morceaux, qui ont des coins : elles n'ont pas de dérivée seconde. Elles n'ont aucun sens dans l'équation classique, mais elles sont parfaitement admissibles dans la forme faible, qui ne demande qu'une dérivée. La méthode de Galerkin, c'est **la même** formulation variationnelle, posée sur un sous-espace de dimension finie.
+**Raison 3 · Les éléments finis en ont besoin.** Les éléments finis utilisent des fonctions affines par morceaux, qui ont des coins : pas de dérivée seconde, donc aucun sens dans l'équation classique. Dans la forme faible, une seule dérivée suffit : elles sont admises. La méthode de Galerkin, c'est **la même** formulation, posée sur un nombre fini de fonctions.
 
 [[sim:spr6]]
 
 :::box
-**L'idée à retenir · on ne perd rien**
+**À retenir**
 
-Affaiblir **élargit** la notion de solution, sans rien jeter. Si une solution classique existe, elle vérifie aussi la formulation faible (sens EDP ⇒ FV), et par unicité c'est **la même** que celle donnée par Lax–Milgram. Et si les données sont régulières, la régularité elliptique permet de **remonter** : pour Poisson sur un domaine régulier (ou convexe), \(f \in L^2\) donne \(u \in H^2\) ; si de plus \(f\) est höldérienne et le domaine régulier, \(u\) est \(C^2\), donc classique (Schauder). On passe par le faible pour démontrer, puis on remonte quand c'est possible.
+1. Données irrégulières ⇒ pas de solution classique ; la forme faible ne demande qu'une dérivée.
+2. Lax–Milgram a besoin d'un espace complet : \(H^1\).
+3. Les éléments finis (fonctions à coins) n'ont de sens que dans la forme faible.
+- **On ne perd rien :** si une solution classique existe, c'est la même que la solution faible. Et quand les données sont régulières, on peut « remonter » et retrouver une solution classique.
+:::
+
+:::corrige Facultatif · trois remarques secondaires (à ne lire que si tout le reste est clair)
+- **La physique est déjà « faible ».** La loi physique est un bilan intégral (section 1) ou un principe de travaux virtuels : « travail intérieur = travail des charges pour tout déplacement virtuel \(v\) ». L'équation ponctuelle n'en est qu'une conséquence.
+- **On partage les dérivées.** Pour une équation d'ordre \(2m\), la forme faible met \(m\) dérivées sur \(u\) et \(m\) sur \(v\) (une chacun pour Poisson, deux pour la poutre).
+- **Les conditions de Neumann, de Robin et de transmission entre matériaux** entrent toutes seules dans la formulation, sans les écrire une par une (section 12).
 :::
 
 [[sim:sptrou]]
