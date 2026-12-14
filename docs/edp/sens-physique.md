@@ -92,7 +92,7 @@ On remplace « \(-\Delta u = f\) en tout point » par « \(\int \nabla u\cdot\na
 
 [[sim:spr1]]
 
-**Raison 2 · C'est dans \(H^1\) qu'on sait démontrer qu'une solution existe.** Le théorème du cours, **Lax–Milgram**, garantit l'existence et l'unicité, mais seulement dans un espace **complet** pour la norme d'énergie. \(C^2\) ne l'est pas (des fonctions lisses peuvent converger vers une fonction à coin, voir le schéma) ; \(H^1\) l'est. Donc on se place dans \(H^1\), et là on a la solution.
+**Raison 2 · Ramener l'EDP au format que Lax–Milgram connaît.** Lax–Milgram n'est pas un théorème d'EDP : c'est un théorème sur les **espaces de Hilbert** (il généralise Riesz). Il dit : si \(V\) est un Hilbert, \(a(u,v)\) bilinéaire **continue** et **coercive**, \(\ell\) linéaire continue, alors « trouver \(u\in V\) tel que \(a(u,v)=\ell(v)\) pour tout \(v\) » a **une seule** solution. Les **espaces de Sobolev** comme \(H^1\) ont été construits pour les EDP justement pour être des Hilbert dont la norme mesure l'énergie. Le travail consiste donc à **réécrire l'EDP sous cette forme** : forme faible \(a(u,v)=\ell(v)\) dans \(H^1\), on vérifie continuité et coercivité, et Lax–Milgram donne l'existence et l'unicité. Pourquoi pas \(C^2\) ? Il n'est pas **complet** (des fonctions lisses peuvent converger vers une fonction à coin, voir le schéma), donc ce n'est pas un Hilbert et le théorème ne s'y applique pas.
 
 [[sim:spr2]]
 
@@ -104,7 +104,7 @@ On remplace « \(-\Delta u = f\) en tout point » par « \(\int \nabla u\cdot\na
 **À retenir**
 
 1. Données irrégulières ⇒ pas de solution classique ; la forme faible ne demande qu'une dérivée.
-2. Lax–Milgram a besoin d'un espace complet : \(H^1\).
+2. On ramène l'EDP au format de Lax–Milgram (théorème sur les Hilbert) : forme faible \(a(u,v)=\ell(v)\) dans \(H^1\), un Hilbert fait pour les EDP.
 3. Les éléments finis (fonctions à coins) n'ont de sens que dans la forme faible.
 - **On ne perd rien :** si une solution classique existe, c'est la même que la solution faible. Et quand les données sont régulières, on peut « remonter » et retrouver une solution classique.
 :::
