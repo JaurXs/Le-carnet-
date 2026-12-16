@@ -5,6 +5,8 @@
 :::box
 **Où on va**
 
+*Première lecture : lis seulement les encadrés « Première lecture » de chaque partie, puis les Pièges. Les « Détails » repliés sont à retrouver dans tes docs le jour de l'examen, pas à apprendre.*
+
 [AJOUT] Pour une vraie structure, il n'y a pas de solution à la main. L'ordinateur fait deux calculs, qui reprennent les deux étages du chapitre 2 :
 
 - **5.1, le calcul linéaire** : la charge critique et le mode, par un problème aux valeurs propres \(([K_0] + \lambda[K_\sigma])\{q\} = 0\) ;
@@ -13,6 +15,22 @@
 
 ## 5.1 Calcul numérique de la charge critique
 
+:::box
+**Première lecture**
+
+L'**idée** : pour une vraie structure, l'ordinateur cherche la charge critique comme au chapitre 2. Il prend l'état non flambé, le perturbe, et regarde quand la raideur s'annule.
+
+**Ce qui te sert** : une seule équation,
+\[ ([K_0] + \lambda[K_\sigma])\{q\} = 0 \]
+- \([K_0]\) : la raideur de flexion ;
+- \([K_\sigma]\) : la raideur « géométrique » apportée par la membrane. Une compression **en retire**, une traction en ajoute.
+
+La plus petite \(\lambda > 0\) donne la charge critique, et le vecteur propre donne le mode. C'est l'étape *Buckle* d'Abaqus.
+
+**Quand** : chaque fois qu'on veut **seulement** la charge critique et le mode, sans la courbe après flambage.
+:::
+
+:::corrige Détails (à retrouver dans tes docs, pas à apprendre)
 [COURS] Diapos 2-3. L'exemple est une **plaque chargée dans son plan** : une plaque mince, tirée ou comprimée par des forces \(\lambda F^0\) sur son bord, qui peut flamber hors de son plan. Les inconnues :
 
 - \(u_\alpha\) : les déplacements dans le plan ; \(w\) : la **flèche**, le déplacement perpendiculaire à la plaque ;
@@ -50,9 +68,22 @@ où \(h\) est l'épaisseur. On assemble les éléments, et \((*)\) devient
 En vibration, \([M]\) et \([K_0]\) sont définies positives, donc toutes les valeurs propres sont positives. En flambage, \([K_\sigma]\) n'est pas positive : on trouve des \(\lambda_i > 0\) et des \(\lambda_i < 0\).
 
 [AJOUT] Une valeur \(\lambda < 0\) correspond au chargement inversé : une zone qui était tendue devient comprimée et peut flamber. Dans Abaqus, c'est l'étape *Buckle* : les valeurs propres affichées sont ces multiplicateurs \(\lambda\) de la charge appliquée.
+:::
 
 ## 5.2 Écrire le problème non linéaire
 
+:::box
+**Première lecture**
+
+L'**idée** : pour avoir toute la courbe charge–déplacement, on écrit l'équilibre discret comme « forces intérieures = forces extérieures » :
+\[ \{R(q,\lambda)\} = \{F_{int}(q)\} - \lambda\{F_{ext}\} = 0 \]
+
+**Ce qui te sert** : \(R\) est le **résidu**, la force qui n'est pas encore équilibrée. On a \(n\) équations pour \(n\) inconnues plus \(\lambda\), donc les solutions forment une **courbe**, la branche d'équilibre. En non linéaire, \(F_{int}\) n'est plus \([K]\{q\}\) : il ne suffit pas d'inverser une matrice.
+
+**Quand** : pour justifier pourquoi il faut une méthode incrémentale (partie 5.3).
+:::
+
+:::corrige Détails (à retrouver dans tes docs, pas à apprendre)
 [COURS] Diapos 7 à 10. En élasticité non linéaire :
 \[ P(u,\lambda) = \int_{\Omega_0} \frac12\,\gamma : D : \gamma\,d\Omega_0 - \lambda P_d(u),\qquad \delta P = 0 \iff \int_{\Omega_0}\delta\gamma : S\,d\Omega_0 - \lambda P_d(\delta u) = 0,\quad S = D:\gamma \]
 
@@ -67,9 +98,28 @@ On assemble les **forces intérieures** élément par élément :
 [COURS] Le problème discret est
 \[ \boxed{\{R(q,\lambda)\} = \{F_{int}(q)\} - \lambda\{F_{ext}\} = 0} \]
 C'est un système non linéaire de **\(n\) équations** à **\(n\) inconnues plus un paramètre \(\lambda\)**. Ses solutions forment une courbe, la branche d'équilibre. \(\{R\}\) est le **résidu**, la force non équilibrée.
+:::
 
 ## 5.3 Suivre la branche : les méthodes incrémentales
 
+:::box
+**Première lecture**
+
+L'**idée** : on avance sur la branche pas à pas. Chaque méthode répond à « comment faire le pas suivant ? ».
+
+| Méthode | Ce qu'elle fait | Quand l'utiliser |
+|---|---|---|
+| pas tangent | suit la tangente, sans correction | jamais seule : elle dérive de la branche |
+| Newton-Raphson | tangente, puis corrections jusqu'à \(R \approx 0\) | courbe sans maximum de charge |
+| Newton-Raphson modifiée | garde la même \([K_T]\) pendant tout le pas | gros modèle où \([K_T]\) change peu, **jamais** en flambage |
+| Riks | impose une **longueur** de pas, \(\lambda\) devient une inconnue | la charge passe par un **maximum** (point limite) |
+
+**À comprendre** : à un point limite, \([K_T]\) est singulière et il n'y a plus de point d'équilibre plus haut. Imposer \(\Delta\lambda\) échoue alors, et Riks avance le long de la courbe au lieu de monter en charge.
+
+**Quand** : la question type est « quelle méthode, et pourquoi ? ». Les formules de chaque algorithme sont dans le cours, diapos 12 à 20.
+:::
+
+:::corrige Détails (à retrouver dans tes docs, pas à apprendre)
 [COURS] Diapo 11. Il n'y a pas de solution analytique \(q(\lambda)\). On décrit la branche **point par point** : connaissant \((q_i, \lambda_i)\) avec \(R(q_i, \lambda_i) = 0\), on cherche l'incrément \((\Delta q, \Delta\lambda)\) tel que \(R(q_i + \Delta q, \lambda_i + \Delta\lambda) = 0\).
 
 ### Le pas tangent (diapos 12-13)
@@ -112,6 +162,7 @@ Riks permet de passer les points limites. S'il y a des **points de rebroussement
 [AJOUT] Le signe de \(\Delta\lambda_0\) se choisit pour continuer dans le même sens que le pas précédent. Sinon, l'algorithme repart en arrière sur la branche déjà calculée.
 
 [[img:docs/ib/nr-riks.png]]
+:::
 
 :::box
 **Méthode : quelle méthode choisir ?**
