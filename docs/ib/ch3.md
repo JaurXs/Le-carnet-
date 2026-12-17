@@ -5,12 +5,25 @@
 :::box
 **Où on va**
 
+*Première lecture : lis seulement les encadrés « Première lecture » de chaque partie, puis les « À retenir ». Les « Détails » repliés sont à retrouver dans tes docs le jour de l'examen, pas à apprendre.*
+
 [COURS] Diapo 2 : *calculer la charge critique \(F_c\)* et *l'interpréter comme une bifurcation*. Question clé (diapo 3) : à quelle charge la structure devient-elle instable ?
 
 [AJOUT] Le chapitre fait trois choses. (1) Il écrit l'équation de la poutre et trouve \(F_c\) par un problème aux valeurs propres : c'est le calcul linéaire. (2) Il montre qu'un modèle à rotations modérées ne dit rien de l'après-flambage. (3) Il prend la courbure exacte et applique Koiter pour obtenir la branche bifurquée : c'est le calcul non linéaire.
 :::
 
 ## 1. Les équations de la poutre
+
+:::box
+**Première lecture**
+
+L'**idée** : on écrit l'équilibre d'un petit bout de poutre **déjà courbée**. L'effort normal \(N\), appliqué sur une poutre inclinée de \(v'\), crée un moment en plus : c'est le terme \(-Nv'\).
+
+**Ce qui te sert** : l'équation \((EIv'')'' - Nv'' = 0\), avec \(N = -F\) en compression. Elle est dans le cours, diapos 4-5.
+
+**Quand** : le point de départ de tout exercice de charge critique de poutre.
+:::
+
 
 [COURS] Diapos 4-5. Dans une poutre, les efforts intérieurs d'une section sont résumés par :
 
@@ -32,6 +45,17 @@ Avec la loi de comportement \(M = EIv''\) :
 [EXPLICATION] Le terme \(-Nv'\) est celui qui fait tout. Il vient de ce que l'effort normal, appliqué sur une poutre déjà déviée de \(v'\), crée un moment supplémentaire. Si on écrivait l'équilibre dans la position non déformée, ce terme disparaîtrait et on ne verrait jamais le flambage.
 
 ## 2. Calculer la charge critique
+
+:::box
+**Première lecture**
+
+L'**idée** : on cherche les charges \(F\) pour lesquelles la poutre peut être courbée (\(v \neq 0\)) **et** en équilibre. C'est un problème aux valeurs propres.
+
+**La démarche** (encadré « Méthode » plus bas) : solution générale avec \(A, B, C, D\) → quatre conditions aux limites → déterminant nul → plus petite racine \(kl\) → \(F_c = k^2 EI\).
+
+**Ce qui te sert** : les conditions aux limites (tableau) et les quatre cas, résumés par la longueur efficace : \(F_c = \pi^2 EI/L_f^2\). Tout est dans le cours : à retrouver, pas à apprendre.
+:::
+
 
 [COURS] Diapo 6. On prend \(EI\) constant et une compression d'intensité \(F > 0\) : \(N' = 0\) et \(N(L) = -F\), donc \(N = -F\) partout. L'équation (1) devient
 \[ v^{(4)} + \frac{F}{EI}v'' = 0,\qquad k = \sqrt{\frac{F}{EI}} \]
@@ -97,6 +121,15 @@ La recherche de \(F_c\) est un **problème aux valeurs propres** : on cherche le
 
 ## 3. Un modèle à rotations modérées : il ne voit pas l'après-flambage
 
+:::box
+**Première lecture**
+
+L'**idée** : on garde la non-linéarité \(v'^2/2\), on retrouve bien \(F_c\)… mais rien sur l'**après**-flambage.
+
+**Ce qui te sert** : la raison. Comme \(N = -F\) est constant, l'allongement \(u' + v'^2/2\) est fixé, et l'énergie ne contient aucun terme qui fixe l'amplitude du mode. Ce modèle dit **quand** ça flambe, pas **comment** ça continue.
+:::
+
+
 [COURS] Diapos 11 à 15. On garde le terme non linéaire en écrivant (hypothèse de Love-Kirchhoff : les sections restent droites et perpendiculaires à la ligne moyenne) :
 \[ \gamma_{11} = \varepsilon + x_2 K,\qquad \varepsilon = u' + \frac{v'^2}{2}\ \text{(allongement de la ligne moyenne)},\qquad K = -v''\ \text{(courbure)} \]
 \[ W = \int_0^l \Big(\frac{ES}{2}\Big(u' + \frac{v'^2}{2}\Big)^2 + \frac{EI}{2}v''^2\Big)dx \qquad (3) \]
@@ -105,6 +138,17 @@ où \(S\) est l'aire de la section. Le PPV donne \(N = ES(u' + v'^2/2)\), \(M = 
 Pour une force de compression en bout, \(N = -F\) et on retrouve \(EIv^{(4)} + Fv'' = 0\) (4). Comme \(u' + v'^2/2 = -F/ES\) est **constant**, l'énergie ne contient aucun terme qui fixe l'amplitude du mode. **Ce modèle ne prédit pas de post-flambage** (diapo 15) : il donne \(F_c\), mais pas ce qui se passe après.
 
 ## 4. La courbure exacte et la branche bifurquée
+
+:::box
+**Première lecture**
+
+L'**idée** : on décrit la poutre par l'angle exact \(\theta\), avec la vraie courbure. Le travail de la force contient \(\cos\theta\), et son développement apporte un terme en \(\theta^4\) : \(P_4\).
+
+**Ce qui te sert** : on applique Koiter (ch. 2, partie 6). \(P_2\) redonne \(F_c\), \(P_3 = 0\) (symétrie), \(P_4\) donne \(\lambda_2 = F_c/8 > 0\) : bifurcation **symétrique stable**, mais à peine (l'amplitude monte à force presque constante).
+
+**Quand** : toute question « après le flambage », « nature de la bifurcation » ou « amplitude du mode ».
+:::
+
 
 [COURS] Diapos 16-17. On suppose la poutre **inextensible** (\(\varepsilon = 0\)). On repère la forme par l'angle \(\theta(X)\) de la poutre avec l'axe, où \(X\) est l'abscisse le long de la poutre. La courbure exacte est \(K = d\theta/dX\). L'énergie potentielle, avec un appui simple, s'écrit
 \[ P(\theta, F) = \int_0^l \Big(EI\frac{\theta'^2}{2} + F(\cos\theta - 1)\Big)dX \qquad (5) \]
@@ -146,6 +190,38 @@ Le signe \(\pm\) = le côté où la poutre part. \(a\) n'existe que pour \(F > F
 [COURS] Diapo 20 : la bifurcation est sur-critique (la charge augmente après le seuil), mais la « réserve » non linéaire est très faible. Pour \(a = 0{,}1\) rad, \(F - F_c = F_c/800\). **Après flambage, l'amplitude augmente à force quasiment constante.**
 
 [AJOUT] Conséquence d'ingénieur : même si la branche est « stable », un poteau qui a flambé n'apporte plus de résistance supplémentaire. On dimensionne donc avec \(F_c\) comme charge limite.
+
+## 5. Pourquoi trois modèles de poutre ?
+
+:::box
+**Où on va** · *transition ajoutée*
+
+Le chapitre calcule la même poutre trois fois. Ce n'est pas de la répétition : chaque modèle répond à une question que le précédent laisse ouverte.
+:::
+
+[AJOUT]
+
+| Modèle | Ce qu'il donne | Ce qu'il ne donne pas |
+|---|---|---|
+| équilibre sur la poutre courbée, \(EIv'''' + Fv'' = 0\) (parties 1-2) | \(F_c\) et la forme du mode | la taille du mode : \(A\) reste libre |
+| rotations modérées, terme \(v'^2/2\) (partie 3) | le même \(F_c\), cette fois par le PPV | toujours pas l'amplitude : aucun terme d'ordre 4 |
+| courbure exacte, angle \(\theta\) (partie 4) | \(F_c\), la **nature** (symétrique stable) et l'**amplitude** \(a = \pm\sqrt{8(F - F_c)/F_c}\) | rien de plus utile ici ; la formule vaut près du seuil |
+
+**Pourquoi il faut un terme d'ordre 4.** Avec la seule partie quadratique \(P_2\), l'équilibre au seuil accepte **toute** amplitude (ch. 2, partie 5, « Comment on calcule l'amplitude »). C'est le \(A\) libre de la partie 2. Seul un terme \(P_4\) fixe \(a\). Pour la poutre appuyée, les rotations modérées n'en donnent pas, parce que \(N = -F\) reste constant. La courbure exacte en donne un, par \(\cos\theta \approx 1 - \theta^2/2 + \theta^4/24\).
+
+**Le contraste avec la plaque (fiche 4, partie 8).** Pour la plaque, le modèle à rotations modérées (von Kármán) suffit à fixer l'amplitude : en se bombant, la plaque étire sa surface moyenne, et cette membrane tendue donne \(\lambda_2 > 0\) nettement. La poutre, elle, n'a pas cette membrane : sa réserve après flambage est minuscule (\(\lambda_2 = F_c/8\)).
+
+**À l'examen.** Charge critique → méthode de la partie 2. Nature, amplitude, « que se passe-t-il après » → partie 4.
+
+[[sim:ibmod]]
+
+:::box
+**À retenir**
+
+- Le calcul linéaire donne \(F_c\) et la forme du mode, jamais sa taille.
+- La taille du mode et la nature demandent un terme d'ordre 4 dans l'énergie. Pour la poutre, il vient de la courbure exacte.
+- Après \(F_c\), la poutre continue à porter, mais à force presque constante : on dimensionne avec \(F_c\).
+:::
 
 :::qcm Vérification — chapitre 3
 1. Dans le cours, une compression d'intensité \(F > 0\) correspond à…

@@ -164,6 +164,30 @@ Riks permet de passer les points limites. S'il y a des **points de rebroussement
 [[img:docs/ib/nr-riks.png]]
 :::
 
+## 5.4 Pourquoi deux calculs, et lequel choisir ?
+
+:::box
+**Où on va** · *transition ajoutée*
+
+Les parties 5.1 et 5.3 sont les deux étages du ch. 2, faits par l'ordinateur. Cette partie fait le lien.
+:::
+
+[AJOUT] **Le calcul aux valeurs propres (5.1), c'est \(P_2\).** La matrice \([K_0] + \lambda[K_\sigma]\) est la raideur de la structure précontrainte, c'est-à-dire la matrice de \(P_2\). Elle devient singulière quand \(P_2\) s'annule dans une direction : c'est exactement le critère du ch. 2 (partie 6). Il donne \(\lambda_c\) et le mode, rien de plus, comme le calcul de la poutre au ch. 3, partie 2.
+
+[AJOUT] **Le calcul incrémental (5.3), c'est l'après.** Il suit toute la branche, ce que font \(P_3\), \(P_4\) et le défaut à la main au ch. 2. C'est lui qui dit si la charge continue de monter (bifurcation stable, comme la plaque du ch. 4) ou plafonne à \(\lambda_m\) (cas instable avec défaut). En pratique, on met souvent un petit défaut qui a la forme du premier mode trouvé en 5.1, puis on lance Riks.
+
+**Lequel choisir.** Seulement la charge critique → 5.1. Le comportement après le seuil, l'effet d'un défaut, une charge maximale → 5.3, avec Riks dès qu'un point limite est possible.
+
+[[sim:ibk]]
+
+:::box
+**À retenir**
+
+- Valeurs propres (5.1) = le \(P_2\) du ch. 2 : \(\lambda_c\) et le mode, calcul linéaire.
+- Newton-Raphson ou Riks (5.3) = l'après-flambage, calcul non linéaire, indispensable pour un défaut ou une charge maximale.
+- Les deux se complètent : le mode de 5.1 sert souvent de défaut pour 5.3.
+:::
+
 :::box
 **Méthode : quelle méthode choisir ?**
 

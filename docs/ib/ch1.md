@@ -5,10 +5,21 @@
 :::box
 **Où on va**
 
+*Première lecture : lis seulement les encadrés « Première lecture » de chaque partie, puis les « À retenir ». Les « Détails » repliés sont à retrouver dans tes docs le jour de l'examen, pas à apprendre.*
+
 [COURS] L'objectif du chapitre est de comprendre ce qu'est une instabilité et une bifurcation, sans formalisme lourd. À la fin, tu dois pouvoir dire : je reconnais une perte de stabilité ; je comprends qu'il y a plusieurs solutions ; je visualise une bifurcation (diapo 4).
 :::
 
 ## 1. Le phénomène : le flambage d'une poutre (Euler, 1744)
+
+:::box
+**Première lecture**
+
+L'**idée** : sous une compression qui monte doucement, une poutre droite se courbe d'un coup à une charge précise, \(F_c\). Ni la poutre ni la charge n'ont changé de nature.
+
+**Ce qui te sert** : trois mots. **Seuil** \(F_c\) ; **multiplicité** (au-delà, trois équilibres : droite, courbée d'un côté ou de l'autre) ; **stabilité** (avant, une pichenette s'amortit ; après, elle fait partir la poutre).
+:::
+
 
 [COURS] Diapo 13. Une poutre est **comprimée** par une force \(F\) à ses extrémités.
 
@@ -22,6 +33,17 @@
 [COURS] Message de la diapo 4 : *une structure peut changer brutalement de comportement sans changer de modèle physique*.
 
 ## 2. Le modèle le plus simple : l'équation d'amplitude
+
+:::box
+**Première lecture**
+
+L'**idée** : près du seuil, toute la structure se résume à un seul nombre \(a\), l'amplitude de la déformation, et à l'équation \(0 = (\lambda - \lambda_c)a - C_3 a^3\).
+
+**Ce qui te sert** : factoriser par \(a\). Soit \(a = 0\), soit \(a^2 = (\lambda - \lambda_c)/C_3\). Le signe de \(C_3\) dit si les solutions déformées existent après le seuil (\(C_3 > 0\)) ou avant (\(C_3 < 0\)).
+
+**Quand** : chaque fois qu'on te donne ou qu'on te fait calculer \(\lambda_c\) et \(C_3\) : c'est la grille de lecture de tous les chapitres.
+:::
+
 
 [COURS] Diapo 14. Toute structure complexe se ramène, près du seuil, à un modèle simple à **une seule variable** \(a\) :
 
@@ -41,6 +63,15 @@ On les obtient l'une de l'autre en posant \(da/dt = 0\) (à l'équilibre, rien n
 
 ## 3. Le diagramme de bifurcation
 
+:::box
+**Première lecture**
+
+L'**idée** : on dessine les équilibres dans le plan \((a, \lambda)\). La droite \(a = 0\) est la branche fondamentale, la parabole est la branche bifurquée, elles se croisent en \(\lambda_c\).
+
+**Ce qui te sert** : savoir reconnaître la **fourche** sur un dessin, et que les autres formes existent (détail au ch. 2).
+:::
+
+
 [COURS] Diapo 16. On trace les solutions d'équilibre dans le plan \((a, \lambda)\) :
 
 - la **branche fondamentale** (I) : \(a_I(\lambda) = 0\) ;
@@ -52,6 +83,15 @@ On les obtient l'une de l'autre en posant \(da/dt = 0\) (à l'équilibre, rien n
 [AJOUT] La figure montre les trois formes possibles, détaillées au chapitre 2 (diapo 25). La fourche de ta diapo 16 est le cas (a).
 
 ## 4. Pourquoi l'état droit devient instable
+
+:::box
+**Première lecture**
+
+L'**idée** : on perturbe un peu \(a = 0\). Elle évolue comme \(e^{(\lambda - \lambda_c)t}\) : elle s'éteint avant \(\lambda_c\), elle explose après.
+
+**Ce qui te sert** : la phrase « le point de bifurcation est aussi le point de perte de stabilité » (échange de stabilité). Tout le cours la redémontre ensuite avec l'énergie.
+:::
+
 
 [AJOUT] Ton scan ne contient pas les diapos 5 à 12, qui traitent sans doute de la stabilité. Voici le raisonnement, tel que le chapitre 2 le formule (diapo 24).
 
@@ -70,6 +110,35 @@ Le point de bifurcation est donc aussi le point où la solution fondamentale per
 - Instabilité = un état d'équilibre qui existe toujours, mais qu'une petite perturbation fait quitter.
 - Bifurcation = apparition de nouvelles solutions d'équilibre au seuil \(\lambda_c\), avec rupture de symétrie.
 - Les deux se produisent au même \(\lambda_c\).
+:::
+
+## 4 bis. D'où viennent \(\lambda_c\) et \(C_3\) ?
+
+:::box
+**Où on va** · *transition ajoutée*
+
+Ici, l'équation d'amplitude est donnée toute faite, avec \(\lambda_c\) et \(C_3\). Toute la suite du cours sert à **calculer** ces nombres pour une vraie structure. Ce tableau dit où.
+:::
+
+[AJOUT]
+
+| Ce qu'on cherche | Dans l'équation d'amplitude | Où le cours le calcule |
+|---|---|---|
+| la charge du seuil | \(\lambda_c\) | ch. 2 : la charge où \(P_2\) s'annule · ch. 3 : poutre, \(F_c = \pi^2EI/l^2\) · ch. 4 : plaque, \(\lambda_c = \frac{\pi^2D}{b^2}k\) · ch. 5 : \([K_0] + \lambda[K_\sigma]\) singulière |
+| la forme qui part | ce que mesure \(a\) (le **mode**) | le même calcul que \(\lambda_c\) |
+| la nature de la bifurcation | \(C_3\) (et \(C_2\)) | ch. 2 : \(P_3, P_4 \to \lambda_1, \lambda_2\) · ch. 3 : \(\lambda_2 = F_c/8\) · ch. 4 : \(\lambda_2 > 0\) |
+| l'effet d'un défaut | absent de ce modèle | ch. 2, partie 5 : la charge maximale \(\lambda_m\) · ch. 5 : méthode de Riks |
+
+**Pourquoi deux calculs différents.** \(\lambda_c\) et le mode se lisent sur la partie quadratique de l'énergie : c'est un calcul **linéaire** (valeurs propres). \(C_2\) et \(C_3\) demandent les termes d'ordre 3 et 4 : c'est un calcul **non linéaire**. C'est le message de la diapo 37 du ch. 2.
+
+[[sim:ibbif]]
+
+:::box
+**À retenir**
+
+- L'équation d'amplitude est la grille de lecture ; les chapitres 2 à 5 fournissent ses nombres.
+- \(\lambda_c\) et le mode : calcul linéaire. Le signe de \(C_3\) (stable ou non après le seuil) : calcul non linéaire.
+- Un défaut n'est pas dans ce modèle : il se traite au ch. 2 (\(\lambda_m\)) et au ch. 5 (Riks).
 :::
 
 ## 5. Mots clés du cours

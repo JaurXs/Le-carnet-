@@ -2932,6 +2932,18 @@ ibp2(el){EK.mk(el,'P₂ : le même outil pour la poutre et la plaque','À gauche
     const ks=M.map(m=>`λ${'₁₂₃₄'[m-1]} = ${lm(m).toFixed(2)}`).join(' ; ');
     meta.innerHTML=`${pl?`Plaque α = ${al.toFixed(2)}`:'Poutre'} : ${ks}. `+(v.l<lc-1e-3?`λ = ${v.l.toFixed(2)} &lt; λc = ${lc.toFixed(2)} : P₂ &gt; 0 pour <b>tous</b> les modes, la forme ${pl?'plane':'droite'} est <b>stable</b>. δP₂ = 0 n’a que la solution nulle.`:Math.abs(v.l-lc)<=1e-3?`<b>λ = λc = ${lc.toFixed(2)}</b> : P₂ s’annule pour le mode ${mc}. δP₂ = 0 a une solution non nulle : c’est l’équation de flambage, et les conditions aux limites ont choisi ce mode.`:`λ = ${v.l.toFixed(2)} &gt; λc = ${lc.toFixed(2)} : P₂ &lt; 0 pour le mode ${mc}, la forme ${pl?'plane':'droite'} est <b>instable</b> : elle a flambé selon ce mode.`)+(pl?' Change α : le mode critique passe de m = 1 à 2, 3… autour de α = √2, √6…':'')});
 }});
+Object.assign(DSIM,{
+ibmod(el){EK.mk(el,'Trois modèles de la même poutre','Poutre appui–appui. On choisit l’angle a de la poutre aux appuis (l’amplitude du mode). Chaque courbe donne la force nécessaire pour la tenir à cet angle, selon le modèle.',
+  EK.S('amplitude a (angle aux appuis, en °)','a',0,90,.5,16),260,({v,F,meta})=>{
+    const P=EK.panels(F,2),Kk=k=>{let A=1,B=Math.sqrt(1-k*k);for(let i=0;i<40;i++){const t=(A+B)/2;B=Math.sqrt(A*B);A=t}return Math.PI/(2*A)},ex=a=>(2*Kk(Math.sin(a/2))/Math.PI)**2,ko=a=>1+a*a/8,ar=v.a*Math.PI/180;
+    dplot(P[0],{xr:[0,1.6],yr:[.9,1.7],xl:'amplitude a (rad)',curves:[{f:a=>1,col:DCOL.blue},{f:ko,col:DCOL.green},{f:ex,col:DCOL.red}],pts:[[ar,1,DCOL.blue],[ar,ko(ar),DCOL.green],[ar,ex(ar),DCOL.red]],vlines:[[ar,DCOL.dim]]});
+    const {x}=P[1],ox=P[1].ox,W=P[1].w,H=F.h,L=W-70,x0=ox+35,y0=H*.7,f=ex(ar),pp=f*Math.PI*Math.PI,N=300,h=1/N;let th=ar,w=0,X=0,Y=0;const pts=[[0,0]];
+    for(let i=0;i<N;i++){const d=(t,q)=>[q,-pp*Math.sin(t)];const k1=d(th,w),k2=d(th+h/2*k1[0],w+h/2*k1[1]),k3=d(th+h/2*k2[0],w+h/2*k2[1]),k4=d(th+h*k3[0],w+h*k3[1]);const t0=th;th+=h/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]);w+=h/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);const tm=(t0+th)/2;X+=h*Math.cos(tm);Y+=h*Math.sin(tm);pts.push([X,Y])}
+    x.strokeStyle=DCOL.grid;x.setLineDash([4,3]);x.beginPath();x.moveTo(x0,y0);x.lineTo(x0+L,y0);x.stroke();x.setLineDash([]);
+    x.strokeStyle=DCOL.red;x.lineWidth=5;x.lineCap='round';x.beginPath();pts.forEach((q,i)=>{const X1=x0+q[0]*L,Y1=y0-q[1]*L;i?x.lineTo(X1,Y1):x.moveTo(X1,Y1)});x.stroke();x.lineWidth=1;
+    EK.text(x,'poutre réelle (courbure exacte) à cet angle',x0,24,DCOL.dim);
+    meta.innerHTML=`a = ${v.a.toFixed(1)}° = ${ar.toFixed(3)} rad. <span style="color:${DCOL.blue}">Linéaire et rotations modérées</span> : F = F<sub>c</sub> pour <b>toute</b> amplitude, le modèle ne sait pas laquelle choisir. <span style="color:${DCOL.green}">Koiter (P₄)</span> : F/F<sub>c</sub> ≈ 1 + a²/8 = <b>${ko(ar).toFixed(4)}</b>. <span style="color:${DCOL.red}">Courbure exacte (elastica)</span> : F/F<sub>c</sub> = <b>${f.toFixed(4)}</b>`+(ar<.6?' : Koiter et l’exact se confondent près du seuil.':' : loin du seuil, la formule de Koiter sous-estime la force.')});
+}});
 
 /* ===== Smart Devices : docs profonds (ajout de Claude) ===== */
 Object.assign(DSIM,{
@@ -4087,6 +4099,11 @@ SI('ibp2',["**La situation :** une poutre appui–appui comprimée, ou une plaqu
 "**P₂** : l’énergie potentielle à l’ordre 2 autour de la forme droite ou plane = énergie de flexion − énergie libérée par la compression. Pour la poutre, P₂ = ½∫(EI v″² − P v′²) ; pour la plaque, P₂ = E_fl(w) − (λ/2)∫(w,₁)² (la partie membrane est nulle au flambage, f₁ = 0).",
 "**Les modes m** : sin(mπx/l) pour la poutre ; sin(mπx/L) sin(πy/b) pour la plaque (n = 1, une seule demi-onde dans la largeur). Pour chacun, P₂ vaut (énergie de flexion) × (1 − λ/λₘ), avec λₘ = m² en unité π²EI/l² (poutre) ou λₘ = (m/α + α/m)² en unité π²D/b² (plaque, k de la partie 7).",
 "**Pourquoi ça intervient ici :** c’est la démonstration, sur un dessin, que P₂ est le même outil pour les deux structures : son signe donne la stabilité, son annulation donne l’équation de flambage, le mode et la charge seuil."]);
+Object.assign(SIMG,{ibmod:{v:"À gauche, la force F/F_c qu’il faut pour tenir la poutre courbée à l’amplitude a, selon trois modèles : trait horizontal (linéaire et rotations modérées), courbe verte (Koiter, avec P₄), courbe rouge (courbure exacte). À droite, la forme réelle de la poutre à cette amplitude.",x:"gauche : amplitude a, l’angle de la poutre aux appuis, en radians.",y:"gauche : force rapportée à la charge critique, F/F_c.",c:"l’amplitude a.",r:"Les modèles des parties 1 à 3 donnent une droite horizontale : à F_c, toute amplitude convient, donc ils ne fixent pas la taille du mode. Le terme P₄ de la courbure exacte courbe la branche vers le haut : c’est lui qui fixe a. La pente est très faible : 16° ne demandent que 1 % de force en plus."}});
+SI('ibmod',["**La situation :** la poutre appui–appui de longueur l comprimée par F, des parties 1 à 4. On regarde la branche après le flambage.",
+"**L’amplitude a** : l’angle de la poutre avec l’axe aux appuis, comme dans la partie 4 (θ ≈ a cos(πX/l)).",
+"**Les trois modèles** : (1) l’équation EIv'''' + Fv'' = 0 et (2) le modèle à rotations modérées donnent tous deux F = F_c quelle que soit l’amplitude ; (3) la courbure exacte donne, près du seuil, F/F_c ≈ 1 + a²/8 (Koiter, λ₂ = F_c/8), et exactement F/F_c = (2K(sin(a/2))/π)², où K est l’intégrale elliptique complète (solution de l’elastica).",
+"**Pourquoi ça intervient ici :** c’est la partie 5 en un dessin : seul un modèle qui a un terme d’ordre 4 dans l’énergie dit quelle amplitude prend la poutre."]);
 
 var SIMG=window.SIMG||(window.SIMG={});function SI(id,a){(SIMG[id]=SIMG[id]||{}).i=a}
 SI('psqrtn',["**La situation :** tu mesures n fois la même grandeur, dont la vraie valeur est 10, et tu prends la moyenne. Chaque mesure = 10 + un biais + un bruit aléatoire. On répète cette expérience 400 fois pour voir où tombent les moyennes.",
