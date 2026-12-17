@@ -6286,20 +6286,25 @@ document.addEventListener('click',e=>{const bt=e.target.closest&&e.target.closes
 /* ===== Écoute TOEIC : synthèse vocale de l'appareil (hors ligne) ===== */
 window.audBlock=(title,lines)=>{const L=lines.map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^([A-Z][A-Za-z0-9]*)\s*:\s*(.*)$/);return m?[m[1],m[2]]:['N',x]});
   const tr=L.map(([w,t])=>`<p><b>${PYE(w==='N'?'':w+' :')}</b> ${PYE(t)}</p>`).join('');
-  return `<div class="aud" data-l="${PYE(JSON.stringify(L))}"><div class="aud-h"><span class="aud-t">🎧 ${PYE(title||'Écoute')}</span></div><div class="aud-bar"><button class="btn aud-play" type="button">▶ Écouter</button><button class="btn aud-stop" type="button">■ Stop</button><label class="aud-sp">vitesse <select class="aud-r"><option value="0.8">lente</option><option value="0.9">un peu lente</option><option value="1" selected>normale (test)</option><option value="1.1">rapide</option></select></label><span class="aud-st"></span></div><details class="aud-tx"><summary>Afficher le texte (après avoir répondu)</summary>${tr}</details></div>`};
+  const key=pyHash(L.map(x=>x[0]+':'+x[1]).join('\n'));
+  return `<div class="aud" data-l="${PYE(JSON.stringify(L))}"><audio class="aud-a" preload="none" src="docs/toeic/audio/${key}.mp3"></audio><div class="aud-h"><span class="aud-t">🎧 ${PYE(title||'Écoute')}</span></div><div class="aud-bar"><button class="btn aud-play" type="button">▶ Écouter</button><button class="btn aud-stop" type="button">■ Stop</button><label class="aud-sp">vitesse <select class="aud-r"><option value="0.8">lente</option><option value="0.9">un peu lente</option><option value="1" selected>normale (test)</option><option value="1.1">rapide</option></select></label><span class="aud-st"></span></div><details class="aud-tx"><summary>Afficher le texte (après avoir répondu)</summary>${tr}</details></div>`};
 const audVoices=()=>{const V=(window.speechSynthesis&&speechSynthesis.getVoices()||[]).filter(v=>/^en[-_]/i.test(v.lang));
   const F=/zira|jenny|aria|samantha|susan|hazel|karen|moira|tessa|fiona|victoria|serena|libby|sonia|female|woman|michelle|emma|ava|allison|catherine/i,Mx=/david|mark|guy|daniel|alex|fred|george|ryan|thomas|male|man|james|brian|christopher|eric|tom|oliver|arthur/i;
   const pref=a=>a.sort((x,y)=>(/en-US/i.test(y.lang)-/en-US/i.test(x.lang))||(y.localService-x.localService));
   const f=pref(V.filter(v=>F.test(v.name)))[0],m=pref(V.filter(v=>Mx.test(v.name)&&!F.test(v.name)))[0],any=pref(V.slice())[0];return {W:f||any,M:m||any,N:any||f||m}};
 if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.aud-play,.aud-stop');if(!b)return;const box=b.closest('.aud'),st=box.querySelector('.aud-st');
-  if(!window.speechSynthesis){st.textContent='Ton navigateur ne sait pas lire à voix haute.';return}
-  speechSynthesis.cancel();document.querySelectorAll('.aud.on').forEach(x=>x.classList.remove('on'));if(b.classList.contains('aud-stop')){st.textContent='';return}
-  const L=JSON.parse(box.dataset.l),r=+box.querySelector('.aud-r').value,V=audVoices();const noV=!V.N;
-  box.classList.add('on');st.textContent='Lecture…';let n=0;
-  L.forEach(([w,t],i)=>{const u=new SpeechSynthesisUtterance(t),v=w==='W'?V.W:w==='M'?V.M:V.N;if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=r;
-    if(V.W===V.M&&(w==='W'||w==='M'))u.pitch=w==='W'?1.25:0.8;
-    u.onend=()=>{if(++n===L.length){box.classList.remove('on');st.textContent='Terminé. Réponds aux questions, puis vérifie avec le texte.'+(noV?' (Aucune voix anglaise installée : si l’accent est français, ajoute une voix anglaise dans les réglages de ton appareil.)':'')}};u.onerror=u.onend;speechSynthesis.speak(u)})});
+const audSpeak=(box,st)=>{if(!window.speechSynthesis){st.textContent='Impossible de lire cet audio sur cet appareil.';return}
+  if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
+  const L=JSON.parse(box.dataset.l),r=+box.querySelector('.aud-r').value,V=audVoices();box.classList.add('on');st.textContent='Lecture (voix de l’appareil)…';let n=0;
+  L.forEach(([w,t])=>{const u=new SpeechSynthesisUtterance(t),v=w==='W'?V.W:w==='M'?V.M:V.N;if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=r;if(V.W===V.M&&(w==='W'||w==='M'))u.pitch=w==='W'?1.25:0.8;
+    u.onend=()=>{if(++n===L.length){box.classList.remove('on');st.textContent='Terminé. Réponds aux questions, puis vérifie avec le texte.'}};u.onerror=u.onend;speechSynthesis.speak(u)})};
+document.addEventListener('change',e=>{const s=e.target;if(!s.classList||!s.classList.contains('aud-r'))return;const a=s.closest('.aud').querySelector('.aud-a');a.playbackRate=+s.value});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.aud-play,.aud-stop');if(!b)return;const box=b.closest('.aud'),st=box.querySelector('.aud-st'),a=box.querySelector('.aud-a');
+  document.querySelectorAll('.aud-a').forEach(x=>{if(x!==a){x.pause()}});document.querySelectorAll('.aud.on').forEach(x=>{if(x!==box)x.classList.remove('on')});
+  if(b.classList.contains('aud-stop')){a.pause();a.currentTime=0;if(window.speechSynthesis&&speechSynthesis.speaking)speechSynthesis.cancel();box.classList.remove('on');st.textContent='';return}
+  a.playbackRate=+box.querySelector('.aud-r').value;a.onended=()=>{box.classList.remove('on');st.textContent='Terminé. Réponds aux questions, puis vérifie avec le texte.'};
+  box.classList.add('on');st.textContent='Chargement…';
+  const p=a.play();if(p&&p.then)p.then(()=>{st.textContent='Lecture…'},()=>{box.classList.remove('on');audSpeak(box,st)});else st.textContent='Lecture…'});
 
 }
 
