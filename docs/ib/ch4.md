@@ -168,6 +168,50 @@ Le terme \(-\frac\lambda2\int (w_{,1})^2\) est l'énergie que la compression lib
 \[ D\Delta^2 w_1 + \lambda\,\frac{\partial^2 w_1}{\partial x_1^2} = 0,\qquad w_1 = 0 \text{ sur } \partial\omega,\quad \text{et } \frac{\partial w_1}{\partial\nu} = 0 \text{ (encastrement) ou } \Delta w_1 = 0 \text{ (appui simple)} \qquad (17) \]
 :::
 
+## 6 bis. Poutre et plaque : pourquoi passer par l'énergie ?
+
+:::box
+**Où on va**
+
+*Transition ajoutée.* Pour la poutre, on trouve l'équation de flambage en écrivant l'équilibre à la main. Pour la plaque, le cours passe par \(P_2\). Cette partie explique pourquoi, et montre que \(P_2\) joue le même rôle dans les deux cas.
+:::
+
+[AJOUT] **La poutre.** On écrit l'équilibre sur la poutre déjà fléchie. L'équilibre axial donne tout de suite un effort normal constant, \(N = -P\). Avec la loi \(M = EI\,v''\), l'équilibre des moments donne
+\[ EI\,v'''' + P\,v'' = 0 \]
+Les conditions aux limites donnent alors les modes et la charge critique. C'est rapide, parce que la flexion ne modifie pas l'effort normal.
+
+[AJOUT] **La plaque.** L'équation équivalente existe : c'est l'équilibre (10) de la partie 2, où l'on met les efforts de membrane de l'état plan, \(N^0_{\alpha\beta}\) :
+\[ D\Delta^2 w = N^0_{\alpha\beta}\,w_{,\alpha\beta}, \quad\text{soit, pour } N^0_{11} = -\lambda : \quad D\Delta^2 w + \lambda\,w_{,11} = 0 \quad (17) \]
+Mais pour l'écrire, il faut d'abord savoir que les efforts de membrane **restent** égaux à \(N^0\) quand la plaque fléchit. Dans une plaque, flexion et membrane sont couplées (les deux équations de von Kármán, en \(w\) et \(F\)). Il faut donc montrer que la perturbation de membrane \(f_1\) est nulle au premier ordre. La voie énergie le fait toute seule : la variation de \(P_2\) en \(f\) donne \(f_1 = 0\) (partie 6, diapo 20).
+
+[AJOUT] **Le même outil pour les deux.** \(P_2\) n'est pas seulement l'énergie de compression. C'est l'énergie de flexion **moins** l'énergie que la compression libère quand la structure fléchit :
+\[ \text{poutre : } P_2 = \tfrac12\int_0^l \big(EI\,v''^2 - P\,v'^2\big)\,dx,\qquad \text{plaque : } P_2 = E_{fl}(w) - \tfrac{\lambda}{2}\int_\omega (w_{,1})^2\,d\omega \]
+(pour la plaque, avec \(f = 0\)). Dans les deux cas, \(P_2\) sert à deux choses à la fois :
+
+- **son signe** : si \(P_2 > 0\) pour toute déformée admissible, la forme droite ou plane est stable ;
+- **sa stationnarité** : \(\delta P_2 = 0\) donne l'équation de flambage. Pour la poutre, on retrouve exactement \(EI\,v'''' + P\,v'' = 0\). Cette équation a une solution non nulle (le mode) à la plus petite charge où \(P_2\) cesse d'être positive : c'est la charge critique.
+
+Les deux voies, équilibre écrit à la main et \(\delta P_2 = 0\), donnent donc la même équation. Pour la poutre, l'équilibre est plus court ; pour la plaque, l'énergie est plus courte.
+
+[[sim:ibp2]]
+
+:::box
+**À retenir**
+
+- Poutre comme plaque : le signe de \(P_2\) dit si la forme droite ou plane est stable, et \(\delta P_2 = 0\) donne l'équation de flambage. Les conditions aux limites fixent ensuite le mode et la charge seuil.
+- Poutre : l'équilibre écrit à la main donne vite \(EI\,v'''' + P\,v'' = 0\), car l'effort normal reste \(-P\).
+- Plaque : l'équation (17) est aussi un équilibre, mais il faut prouver que la membrane ne change pas au premier ordre (\(f_1 = 0\)). L'énergie le règle sans calcul en plus : c'est pour ça que le cours passe par \(P_2\).
+- Sans le terme non linéaire \(\tfrac12 w_{,\alpha}w_{,\beta}\), aucun flambage n'est possible.
+:::
+
+:::corrige Facultatif : théorie linéaire, Cauchy et Piola-Kirchhoff
+[AJOUT] **En théorie linéaire** (petits déplacements, petites rotations), on confond la pièce déformée et la pièce non déformée. À cet ordre, Cauchy, PK1 et PK2 sont égaux, donc la question « quelle contrainte ? » ne se pose plus. Surtout, on garde seulement \(\varepsilon_{\alpha\beta}\) et on perd le terme \(\tfrac12 w_{,\alpha}w_{,\beta}\). Les équations deviennent linéaires : sous une charge dans le plan, \(w = 0\) est la seule solution. **Aucun flambage ne peut apparaître.**
+
+[AJOUT] **Ce que font PK1 et PK2.** Ils réécrivent l'équilibre **exactement** sur la configuration de référence \(\Omega_0\), connue d'avance : \(\mathrm{Div}(F\cdot S) + f_0 = 0\) sur \(\Omega_0\), avec \(F\) le gradient de la transformation et \(S = D:\gamma\) (loi simple, avec Green-Lagrange \(\gamma\)). Cette réécriture **ne rend pas** les équations linéaires : la non-linéarité reste dans \(F\) et dans \(\gamma\). Elle facilite le calcul parce qu'on intègre sur un domaine fixe.
+
+[AJOUT] **Pas besoin de grands déplacements.** Pour le flambage, il suffit de garder le terme quadratique des rotations (rotations modérées, hypothèse H4). Linéarisé autour de l'état précontraint \(N^0\), il donne exactement le terme \(N^0_{\alpha\beta}\,w_{,\alpha\beta}\), celui qui fait flamber.
+:::
+
 ## 7. La plaque rectangulaire appuyée (séance 6, cas d'étude 2)
 
 :::box
