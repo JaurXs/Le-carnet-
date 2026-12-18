@@ -2103,6 +2103,15 @@ uqpbern(el){EK.mk(el,'Estimer P(F > 30) : la probabilité ne bouge pas, la préc
   dplot(F,{xr:[0,41],yr:[0,ym],xl:'étude n° 1 à 40 · hauteur = P(F > 30) estimée, en %',hl:[[.27,DCOL.bone],[.27+2*se,DCOL.dim],[Math.max(0,.27-2*se),DCOL.dim]],pts:est.map((e,i)=>[i+1,Math.min(e,ym),DCOL.red])});
   const zero=est.filter(e=>e===0).length;
   meta.innerHTML=`N = ${N.toLocaleString('fr-FR')} : environ <b>${lam<10?lam.toFixed(1):Math.round(lam)}</b> dépassements attendus par étude. Erreur type ${se<0.01?se.toExponential(1):se.toFixed(3)} %, soit une erreur relative ≈ 1/√(N·p) = <b>${Math.round(100/Math.sqrt(lam))} %</b>.${zero?` ${zero} étude(s) sur 40 trouvent 0 % : elles concluent à tort qu’il n’y a aucun risque.`:''} Pour 10 % de précision : N ≈ 100/p ≈ 37 000.`},{btn:(k,st)=>{st.u=null}})}
+,
+uqmcerr(el){EK.mk(el,'Combien se trompe une moyenne Monte Carlo ?','On refait 40 fois la même étude Monte Carlo de la poutre avec N tirages. Chaque point = la moyenne de F trouvée par une étude. Le trait = la vraie moyenne 18,80 MPa. Les pointillés = ±2σ_F/√N.',
+  EK.S('log₁₀ N (tirages par étude)','n',1,5,.1,2)+EK.BTN('Refaire les 40 études','go'),230,({v,F,meta,st})=>{const N=Math.round(10**v.n),mu=18.80,sF=3.88;
+  if(!st.F){st.F=new Float64Array(400000);for(let i=0;i<st.F.length;i++)st.F[i]=(10000+2000*PSK.randn())*0.15/(8e-5+0.4e-5*PSK.randn())/1e6}
+  const est=[];for(let s=0;s<40;s++){const off=Math.floor(Math.random()*(st.F.length-N));let t=0;for(let i=0;i<N;i++)t+=st.F[off+i];est.push(t/N)}
+  const se=sF/Math.sqrt(N),w=Math.max(3*se,0.05);
+  dplot(F,{xr:[0,41],yr:[mu-w,mu+w],xl:'étude n° 1 à 40 · hauteur = moyenne de F trouvée (MPa)',hl:[[mu,DCOL.bone],[mu+2*se,DCOL.dim],[mu-2*se,DCOL.dim]],pts:est.map((e,i)=>[i+1,e,DCOL.red])});
+  const worst=Math.max(...est.map(e=>Math.abs(e-mu)));
+  meta.innerHTML=`N = ${N.toLocaleString('fr-FR')} tirages par étude. Erreur typique σ_F/√N = <b>${se.toFixed(3)} MPa</b> ; la pire des 40 études se trompe de ${worst.toFixed(3)} MPa. L’écart-type des poutres, lui, reste 3,88 MPa. Multiplie N par 100 : l’erreur est divisée par 10.`},{btn:(k,st)=>{}})}
 
 });
 
@@ -4789,6 +4798,13 @@ SI('uqpbern',["**La situation :** estimer P(F > 30 MPa) pour la poutre par Monte
 "**Le trait :** la vraie probabilité p ≈ 0,27 %. Elle ne dépend pas de N.",
 "**Les pointillés :** p ± 2 erreurs types, avec l'erreur type √(p(1−p)/N) (chaque tirage est un pile ou face truqué : dépasse ou non).",
 "**Pourquoi ici :** pour voir que la précision dépend du nombre de dépassements observés (≈ N·p), pas seulement de N."]);
+
+SI('uqmcerr',["**La situation :** l'étape 5 de l'exo. Une « étude » = lancer le Monte Carlo de l'étape 3 avec N tirages et noter la moyenne de F obtenue.",
+"**Pourquoi 40 études :** chaque étude tire des poutres différentes, donc trouve une moyenne un peu différente. En les mettant côte à côte, on voit de combien une moyenne Monte Carlo peut se tromper.",
+"**Le trait :** la vraie moyenne de F, 18,80 MPa (calculée avec 10 millions de tirages).",
+"**Les pointillés :** ±2σ_F/√N, avec σ_F ≈ 3,88 MPa l'écart-type des poutres. Environ 95 % des études tombent entre les deux.",
+"**L'échelle verticale** s'adapte à N : lis les valeurs sur l'axe et dans le texte sous les réglages."]);
+Object.assign(SIMG.uqmcerr,{v:"40 études Monte Carlo de la même poutre, chacune avec N tirages : la moyenne de F que chacune trouve.",x:"le numéro de l'étude (1 à 40).",y:"la moyenne de F trouvée, en MPa ; trait = vraie moyenne 18,80 ; pointillés = ±2σ_F/√N.",c:"le nombre de tirages N par étude ; « Refaire les 40 études ».",r:"Attention, l'échelle verticale se resserre avec N : regarde les chiffres. Les points se rapprochent du trait en 1/√N : N × 100 ⇒ erreur ÷ 10."});
 
 /* ---------- EDP : Lire une équation (sens physique, pourquoi H¹, existence) ---------- */
 Object.assign(DSIM,{

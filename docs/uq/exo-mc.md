@@ -249,6 +249,33 @@ for j in range(nb_cases):
 
 ## Étape 5 · Combien de tirages faut-il ? (4 min)
 
+:::box
+**Où on va** · *explication réécrite par Claude*
+
+À l'étape 3, tu as trouvé une moyenne d'environ 18,8 MPa. Relance le programme : tu n'obtiens **pas exactement** le même chiffre (18,79, puis 18,81…), parce que les tirages sont au hasard. La question de l'étape 5 est simple : **de combien ma moyenne Monte Carlo peut-elle se tromper, et combien de tirages faut-il pour qu'elle soit précise ?**
+:::
+
+### L'idée, avant le code
+
+[AJOUT] Pense à un **sondage**. Si tu demandes à 100 personnes, le résultat peut être à quelques points de la vérité ; avec 10 000 personnes, il est beaucoup plus proche. Monte Carlo, c'est un sondage de poutres : chaque tirage est « une poutre interrogée », et la moyenne des N valeurs de F est le résultat du sondage.
+
+Deux choses à ne pas mélanger :
+
+| | Ce que c'est | Pour la poutre |
+|---|---|---|
+| \(\sigma_F\) (étape 3) | combien **les poutres** diffèrent entre elles | ≈ 3,88 MPa, quel que soit N |
+| \(\sigma_F/\sqrt N\) (étape 5) | combien **ta moyenne calculée** peut se tromper | diminue quand N augmente |
+
+**Pourquoi \(\sqrt N\) ?** En faisant la moyenne de N tirages, les tirages trop hauts et trop bas se **compensent en partie**. La compensation n'est pas parfaite : l'erreur ne diminue pas comme \(1/N\) mais seulement comme \(1/\sqrt N\) (la variance de la moyenne de N valeurs indépendantes vaut \(\sigma^2/N\), donc son écart-type \(\sigma/\sqrt N\)). Conséquence pratique : **pour 10 fois plus de précision, il faut 100 fois plus de tirages**.
+
+Manipule d'abord : chaque point est une étude Monte Carlo complète avec N tirages.
+
+[[sim:uqmcerr]]
+
+### Ce que fait le programme, en une phrase
+
+Il refait **tout le Monte Carlo de l'étape 3 quatre fois**, avec N = 100, puis 1 000, puis 10 000, puis 100 000 tirages, et pour chaque N il affiche la moyenne trouvée, l'écart à la vraie moyenne (18,80 MPa), et l'écart **prévu** par la formule \(\sigma_F/\sqrt N\).
+
 **Fichier `etape.py` · Étape 5 · l'erreur décroît en 1/√N** (copie tout le cadre dans VS Code à la place de l'ancien contenu, enregistre avec Ctrl+S, puis ▶)
 
 ```
@@ -258,7 +285,7 @@ import math
 y = 0.15
 mu_M, sigma_M = 10000, 2000
 mu_I, sigma_I = 8e-5, 0.05 * 8e-5
-reference = 18.797    # moyenne exacte (calculée avec des millions de tirages)
+reference = 18.80     # la « vraie » moyenne (calculée une fois avec 10 millions de tirages)
 
 def moyenne_monte_carlo(N):
     total = 0
@@ -279,22 +306,39 @@ for N in [100, 1000, 10000, 100000]:
 
 | Ligne | Ce qu'elle fait |
 |---|---|
-| `def moyenne_monte_carlo(N):` | Définit une **fonction** : un morceau de code réutilisable, qui reçoit N et fait tout le Monte Carlo. Le bloc indenté est son contenu. |
-| `total = total + ...` | On additionne les F au fur et à mesure, sans garder la liste (plus économe en mémoire). |
-| `return total / N` | Ce que la fonction renvoie : la moyenne. |
-| `for N in [100, 1000, 10000, 100000]:` | La boucle parcourt directement une liste de valeurs. |
-| `abs(m - reference)` | Valeur absolue de l'écart à la vraie moyenne. |
-| `3.88 / math.sqrt(N)` | L'**erreur type** de la moyenne : \(\sigma_F/\sqrt N\). C'est la taille typique de l'erreur attendue. |
+| `reference = 18.80` | La « vraie » moyenne de F, calculée une fois pour toutes avec 10 millions de tirages. Elle sert de juge pour mesurer l'erreur. |
+| `def moyenne_monte_carlo(N):` | Définit une **fonction** : une recette réutilisable. On lui donne N, elle fait tout le Monte Carlo de l'étape 3 avec N tirages et renvoie la moyenne. Le bloc décalé (indenté) en dessous est la recette. |
+| `total = 0` puis `total = total + M * y / I / 1e6` | On additionne les F au fur et à mesure, comme une calculatrice qui garde un sous-total. On n'a pas besoin de la liste complète pour une moyenne. |
+| `return total / N` | La fonction rend son résultat : la somme divisée par N, donc la moyenne. |
+| `for N in [100, 1000, 10000, 100000]:` | Répète le bloc en dessous pour chacune des quatre valeurs de N. |
+| `m = moyenne_monte_carlo(N)` | Lance la recette avec ce N : m est la moyenne trouvée. |
+| `erreur = abs(m - reference)` | L'écart réel à la vraie moyenne (`abs` = valeur absolue, pour ne pas avoir de signe). |
+| `prevu = 3.88 / math.sqrt(N)` | L'écart **typique** annoncé par la théorie : \(\sigma_F/\sqrt N\) avec \(\sigma_F \approx 3{,}88\) MPa. |
+| `str(N).rjust(6)` | Écrit N sur 6 caractères alignés à droite, pour que les colonnes soient alignées. Pure mise en page. |
 
-**Ce que tu dois voir** : quand N est multiplié par 100, l'erreur est divisée par environ **10**. C'est la règle de ta fiche 23 : précision en \(1/\sqrt N\), donc diviser l'erreur par 10 coûte 100 fois plus de calculs. L'erreur d'une ligne isolée fluctue (c'est du hasard) : relance deux ou trois fois pour voir la tendance.
+### Ce que tu dois voir, et comment le lire
+
+Un exemple réel (tes chiffres seront différents, c'est du hasard) :
+
+```
+N =    100   moyenne = 18.811   erreur = 0.011   ordre de grandeur prévu σ/√N = 0.388
+N =   1000   moyenne = 18.723   erreur = 0.077   ordre de grandeur prévu σ/√N = 0.123
+N =  10000   moyenne = 18.769   erreur = 0.031   ordre de grandeur prévu σ/√N = 0.039
+N = 100000   moyenne = 18.794   erreur = 0.006   ordre de grandeur prévu σ/√N = 0.012
+```
+
+- **La dernière colonne** (prévu) est divisée par environ 3,16 (= √10) à chaque ligne, puisque N est multiplié par 10 : de 0,39 à 0,012 MPa.
+- **La colonne erreur** suit la même tendance, mais **pas ligne par ligne** : ici, avec 100 tirages, on est tombé par chance très près (0,011). C'est normal, un sondage peut tomber juste par chance. La formule donne l'erreur **typique**, pas l'erreur de chaque essai.
+- Pour voir la tendance, **relance 3 ou 4 fois** : à N = 100 l'erreur saute entre 0 et 0,8 environ ; à N = 100 000 elle reste presque toujours sous 0,03.
 
 :::box
 **À retenir**
 
-- Moyenne Monte Carlo : erreur typique \(\sigma/\sqrt N\). Pour la poutre, 10 000 tirages donnent la moyenne à environ 0,04 MPa près.
+- Une moyenne Monte Carlo n'est pas exacte : elle se trompe typiquement de \(\sigma_F/\sqrt N\) (ne pas confondre avec \(\sigma_F\), la dispersion des poutres).
+- Pour la poutre : 100 tirages → ± 0,4 MPa environ ; 10 000 tirages → ± 0,04 MPa.
+- **10 fois plus précis = 100 fois plus de tirages.** C'est le prix de Monte Carlo.
 - Monte Carlo est lent pour les petites probabilités : avec une probabilité de 0,27 %, 100 000 tirages ne donnent que ≈ 270 poutres au-dessus du seuil. Pour un risque de 10⁻⁶, il faudrait des centaines de millions de tirages : c'est la raison d'être de la **réduction de variance** et des **modèles de substitution** (fiche 23).
 :::
-
 
 ## Étape 6 · La version des ingénieurs : numpy et un vrai histogramme (3 min)
 
