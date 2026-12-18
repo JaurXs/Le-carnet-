@@ -569,7 +569,32 @@ Le modèle ne sort pas une formule mais une **liste de N valeurs** \(y_1, y_2, \
 
 [AJOUT] **Le piège à éviter :** \(\pm 2 s_N/\sqrt N\) n'est **pas** l'incertitude de la sortie. C'est le flou de **ton estimation** de la moyenne (intervalle à environ 95 %, valable quand N est grand). L'incertitude de la poutre, c'est \(s_N\) et toute la distribution : avec un milliard de tirages, la moyenne serait connue presque exactement, mais les poutres resteraient aussi dispersées (3,88 MPa). C'est la distinction que tu as faite toi-même : on connaît la loi, mais on ne sait pas quelle valeur aura **cette** poutre.
 
-[AJOUT] **Ne pas réduire la sortie à « moyenne ± quelque chose ».** En ingénierie, la question posée est souvent un **quantile** (la valeur dépassée dans 5 % des cas) ou une **probabilité de dépassement** (P(F > 30 MPa)). Ces chiffres ont aussi leur erreur numérique : pour une probabilité p estimée sur N tirages, l'écart-type de l'estimation vaut \(\sqrt{p(1-p)/N}\). Pour p ≈ 0,27 % et N = 10⁶ : ≈ 0,005 %, soit environ 2 % de p. Avec N = 10⁴, ce serait environ 20 % de p : **plus l'événement est rare, plus il faut de tirages**.
+[AJOUT] **Ne pas réduire la sortie à « moyenne ± quelque chose ».** En ingénierie, la question posée est souvent un **quantile** (la valeur dépassée dans 5 % des cas) ou une **probabilité de dépassement** (P(F > 30 MPa)). Comment Monte Carlo l'estime, et avec quelle précision : juste en dessous.
+
+### 1 bis. Estimer une probabilité de dépassement
+
+**Le calcul.** On compte les tirages qui dépassent le seuil et on divise par N :
+\[ \hat p = \frac{n_{\text{dépasse}}}{N} \]
+C'est exactement la ligne `(F > 30).mean()` de l'étape 6. Cette **fréquence** converge vers la vraie probabilité \(p = P(F > 30)\) quand N augmente.
+
+[AJOUT] **La nuance qui compte :** la probabilité \(p\) elle-même **ne dépend pas de N**. C'est une propriété de ta poutre (de la loi de M, de I et du seuil). Ce qui dépend de N, c'est la **précision de ton estimation** \(\hat p\).
+
+**Pourquoi la précision dépend de N.** Chaque tirage est un pile ou face truqué (une loi de **Bernoulli**) : il dépasse le seuil avec la probabilité \(p\), il ne dépasse pas avec la probabilité \(1-p\). Le nombre de dépassements suit donc une loi binomiale, et l'**erreur type** de \(\hat p\) vaut
+\[ \sigma_{\hat p} = \sqrt{\frac{p(1-p)}{N}} \qquad\text{soit une erreur relative}\qquad \frac{\sigma_{\hat p}}{p} \approx \frac{1}{\sqrt{N p}} = \frac{1}{\sqrt{\text{nombre de dépassements observés}}} \]
+(l'approximation vaut quand \(p\) est petit, \(1-p \approx 1\)).
+
+**Sur la poutre** (\(p \approx 0{,}27\,\%\)) :
+
+| N | Dépassements observés ≈ N·p | Erreur relative ≈ 1/√(N·p) | Ce que vaut l'estimation |
+|---|---|---|---|
+| 1 000 | 2 ou 3 | ≈ 60 % | presque rien : tu peux trouver 0 %, 0,1 % ou 0,5 % |
+| 10 000 | 27 | ≈ 19 % | l'ordre de grandeur |
+| 100 000 | 270 | ≈ 6 % | correct |
+| 1 000 000 | 2 700 | ≈ 2 % | précis |
+
+**La règle pratique.** Pour une précision relative d'environ 10 %, il faut **observer environ 100 dépassements**, donc \(N \approx 100/p\). Pour la poutre : \(N \approx 100/0{,}0027 \approx 37\,000\). Pour un événement à \(10^{-6}\) (risque typique en sûreté), il faudrait \(10^8\) appels au modèle : c'est la limite de Monte Carlo simple, et la raison d'être des méthodes de tirage d'importance (hors de ton cours, juste pour situer).
+
+[[sim:uqpbern]]
 
 [[sim:uqmcdist]]
 
@@ -605,6 +630,7 @@ Le modèle ne sort pas une formule mais une **liste de N valeurs** \(y_1, y_2, \
 - Monte Carlo donne un **échantillon** de la sortie, donc une estimation de **toute sa distribution**.
 - \(s_N\) = dispersion **physique** (ne baisse pas avec N). \(\pm 2 s_N/\sqrt N\) = erreur **numérique** sur la moyenne (tend vers 0).
 - La réponse utile est souvent un **quantile** ou une **probabilité de dépassement**, pas « moyenne ± écart ». Plus l'événement est rare, plus il faut de tirages.
+- \(\hat p = n_{\text{dépasse}}/N\) ; \(p\) ne dépend pas de N, sa **précision** oui : erreur relative ≈ \(1/\sqrt{\text{nombre de dépassements}}\). 10 % de précision ⇒ environ 100 dépassements ⇒ \(N \approx 100/p\).
 - Distribution : **non paramétrique** (histogramme, KDE) par défaut ; **paramétrique** seulement avec une justification, sinon la queue peut être fausse.
 - **Taylor** : moments seulement, peu cher, modèle presque linéaire. **Monte Carlo** : tout, plus cher, marche toujours.
 :::
@@ -681,4 +707,18 @@ b) parce que la famille normale n'a pas la bonne queue (erreur de famille)
 c) parce que N est trop grand
 d) parce que Taylor est faux
 = b · Les paramètres sont bons, la forme de la queue ne l'est pas : 0,18 % au lieu de 0,27 %.
+
+11. Sur la poutre, p = P(F > 30) ≈ 0,27 %. Combien de tirages faut-il environ pour l'estimer à 10 % près ?
+a) 1 000
+b) 37 000
+c) 1 000 000
+d) 100
+= b · Il faut observer environ 100 dépassements : N ≈ 100/p ≈ 37 000.
+
+12. Tu passes de N = 10⁴ à N = 10⁶. Que devient P(F > 30) ?
+a) elle est divisée par 100
+b) elle est multipliée par 10
+c) elle ne change pas ; seule la précision de son estimation s'améliore (erreur relative divisée par 10)
+d) elle tend vers 0
+= c · p est une propriété de la poutre ; l'erreur relative ≈ 1/√(Np) est divisée par √100 = 10.
 :::

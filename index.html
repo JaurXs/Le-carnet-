@@ -2093,7 +2093,17 @@ uqmcdist(el){EK.mk(el,'Faire apparaître la distribution de F','La poutre de l�
   else if(v.w===1){const L=dens.map(([x,d])=>[x,d>0?Math.log10(d):-7]);dplot(F,{xr:[a,b],yr:[-6,-.5],xl:'F (MPa) — hauteur = log₁₀(densité) : 10⁻¹ en haut, 10⁻⁶ en bas',bars:L,bw:w,curves:sg>.5?[{f:t=>Math.log10(pdf(t)+1e-300),col:DCOL.bone,dash:1}]:[],vlines:[[30,DCOL.red]]})}
   else{const srt=Array.from(st.F.subarray(0,N)).sort((p,q)=>p-q),pts=[];const stp=Math.max(1,Math.floor(N/400));for(let i=0;i<N;i+=stp)pts.push([srt[i],(i+1)/N]);
     const q95=srt[Math.floor(.95*N)];dplot(F,{xr:[a,b],yr:[0,1.02],xl:'F (MPa) — hauteur = P(F ≤ x) · gris : niveau 95 %',curves:[{f:t=>{let lo=0,hi=N;while(lo<hi){const mid=(lo+hi)>>1;if(srt[mid]<=t)lo=mid+1;else hi=mid}return lo/N},col:DCOL.blue},{f:t=>.5*(1+erf((t-mu)/(sg*Math.SQRT2))),col:DCOL.bone,dash:1}],hl:[[.95,DCOL.dim]],vlines:[[30,DCOL.red],[q95,DCOL.dim]]});st.q=q95}
-  meta.innerHTML=`N = ${N.toLocaleString('fr-FR')} tirages, ${nb} cases de ${w.toFixed(2)} MPa. Moyenne <b>${m.toFixed(2)}</b> MPa, écart-type <b>${sd.toFixed(2)}</b> MPa (Taylor : ${mu} et ${sg.toFixed(2)}). Erreur sur la moyenne due à N fini : ±${(2*sd/Math.sqrt(N)).toFixed(3)} MPa (baisse avec N ; l’écart-type, lui, ne baisse pas). P(F > 30) = <b>${(100*over/N).toFixed(3)} %</b>${over<20?' — moins de 20 tirages au-delà du seuil : ce chiffre n’est pas fiable, augmente N':''}${v.w===2?` · quantile 95 % ≈ ${st.q.toFixed(2)} MPa (95 % des poutres sont sous cette valeur)`:''}.`},{btn:(k,st)=>{st.F=null}})}
+  meta.innerHTML=`N = ${N.toLocaleString('fr-FR')} tirages, ${nb} cases de ${w.toFixed(2)} MPa. Moyenne <b>${m.toFixed(2)}</b> MPa, écart-type <b>${sd.toFixed(2)}</b> MPa (Taylor : ${mu} et ${sg.toFixed(2)}). Erreur sur la moyenne due à N fini : ±${(2*sd/Math.sqrt(N)).toFixed(3)} MPa (baisse avec N ; l’écart-type, lui, ne baisse pas). P(F > 30) = <b>${(100*over/N).toFixed(3)} %</b>${over<20?' — moins de 20 tirages au-delà du seuil : ce chiffre n’est pas fiable, augmente N':''}${v.w===2?` · quantile 95 % ≈ ${st.q.toFixed(2)} MPa (95 % des poutres sont sous cette valeur)`:''}.`},{btn:(k,st)=>{st.F=null}})},
+uqpbern(el){EK.mk(el,'Estimer P(F > 30) : la probabilité ne bouge pas, la précision si','On refait 40 fois la même étude Monte Carlo de N tirages. Chaque point = la proportion de tirages au-dessus de 30 MPa trouvée par une étude. Le trait = la vraie valeur p ≈ 0,27 %. Les pointillés = ±2 erreurs types.',
+  EK.S('log₁₀ N (tirages par étude)','n',2,7,.1,3)+EK.BTN('Refaire les 40 études','go'),230,({v,F,meta,st})=>{const p=0.0027,N=Math.round(10**v.n);
+  if(!st.u||st.u.length!==40)st.u=Array.from({length:40},()=>[Math.random(),PSK.randn()]);
+  const lam=N*p,est=st.u.map(([u,z])=>{let k;if(lam<60){let L=Math.exp(-lam),q=1,c=0,uu=u;// Poisson par inversion avec u fixé
+      let P=L,S=L;k=0;while(uu>S&&k<400){k++;P*=lam/k;S+=P}}else k=Math.max(0,Math.round(lam+z*Math.sqrt(lam*(1-p))));return 100*k/N});
+  const se=100*Math.sqrt(p*(1-p)/N),ym=Math.max(0.6,Math.min(3,.27+2.5*se),...est.map(e=>Math.min(e,3)))*1.05;
+  dplot(F,{xr:[0,41],yr:[0,ym],xl:'étude n° 1 à 40 · hauteur = P(F > 30) estimée, en %',hl:[[.27,DCOL.bone],[.27+2*se,DCOL.dim],[Math.max(0,.27-2*se),DCOL.dim]],pts:est.map((e,i)=>[i+1,Math.min(e,ym),DCOL.red])});
+  const zero=est.filter(e=>e===0).length;
+  meta.innerHTML=`N = ${N.toLocaleString('fr-FR')} : environ <b>${lam<10?lam.toFixed(1):Math.round(lam)}</b> dépassements attendus par étude. Erreur type ${se<0.01?se.toExponential(1):se.toFixed(3)} %, soit une erreur relative ≈ 1/√(N·p) = <b>${Math.round(100/Math.sqrt(lam))} %</b>.${zero?` ${zero} étude(s) sur 40 trouvent 0 % : elles concluent à tort qu’il n’y a aucun risque.`:''} Pour 10 % de précision : N ≈ 100/p ≈ 37 000.`},{btn:(k,st)=>{st.u=null}})}
+
 });
 
 /* ===== Data Analysis : schémas interactifs supplémentaires ===== */
@@ -4765,6 +4775,7 @@ var SIMG=window.SIMG||(window.SIMG={});function SI(id,a){(SIMG[id]=SIMG[id]||{})
 Object.assign(SIMG,{
 uqmcdist:{v:"Les F obtenus par Monte Carlo, rangés dans des cases (barres), comparés à la normale que donne Taylor (pointillé).",x:"la contrainte F en MPa ; trait rouge = seuil 30 MPa.",y:"Densité : hauteur telle que l'aire vaut 1. Queue (log) : log₁₀ de la densité. Répartition : P(F ≤ x).",c:"nombre de tirages N ; nombre de cases ; la vue ; quelles entrées sont incertaines ; « Nouveaux tirages ».",r:"La vue Densité montre une cloche presque normale ; la vue Queue montre que Monte Carlo dépasse la normale à droite de 30 : d'où 0,27 % au lieu de 0,18 %. Seul I incertain : la distribution est étroite et ne touche jamais 30."}
 });
+Object.assign(SIMG,{uqpbern:{v:"40 études Monte Carlo indépendantes de la même poutre, chacune avec N tirages : la probabilité de dépassement que chacune trouve.",x:"le numéro de l'étude (1 à 40).",y:"P(F > 30) estimée, en % ; trait = vraie valeur ≈ 0,27 % ; pointillés = ±2 erreurs types.",c:"le nombre de tirages N par étude ; « Refaire les 40 études ».",r:"Les points se resserrent autour de 0,27 % quand N augmente : p ne change pas, seule la précision s'améliore. Avec peu de dépassements observés (N petit), beaucoup d'études trouvent 0 %."}});
 SI('uqmcdist',["**La situation :** l'exo Monte Carlo de la poutre. On a tiré beaucoup de couples (M, I), calculé F = M·y/I pour chacun, et on veut **voir** la loi de F, pas seulement sa moyenne et son écart-type.",
 "**Une case :** un petit intervalle de F (par exemple de 18 à 18,7 MPa). On compte combien de F tombent dedans. **Le nombre de cases** règle leur largeur : trop peu, la forme est grossière ; trop, chaque case contient peu de tirages et l'histogramme devient bruité.",
 "**Densité :** la hauteur d'une barre = (proportion des tirages dans la case) / (largeur de la case). Ainsi l'aire totale vaut 1 et l'aire entre deux valeurs = la probabilité que F tombe entre elles. C'est ce que fait density=True dans matplotlib.",
@@ -4772,6 +4783,12 @@ SI('uqmcdist',["**La situation :** l'exo Monte Carlo de la poutre. On a tiré be
 "**Queue (log) :** la même chose, mais la hauteur est en échelle logarithmique (10⁻¹, 10⁻², … 10⁻⁶). Les probabilités très faibles, invisibles sur la vue normale, deviennent lisibles : c'est là que se joue P(F > 30).",
 "**Répartition :** la courbe P(F ≤ x), qui monte de 0 à 1. On y lit directement un quantile : la valeur de F sous laquelle se trouvent 95 % des poutres.",
 "**Pourquoi ici :** une moyenne et un écart-type ne disent pas la forme. Pour un critère de sécurité (dépasser 30 MPa), c'est la forme de la queue qui compte."]);
+
+SI('uqpbern',["**La situation :** estimer P(F > 30 MPa) pour la poutre par Monte Carlo, avec p̂ = (nombre de tirages où F > 30) / N.",
+"**Une étude :** un lancement complet du script avec N tirages. On en simule 40 indépendantes pour voir à quel point leurs résultats diffèrent : c'est ça, l'erreur d'estimation.",
+"**Le trait :** la vraie probabilité p ≈ 0,27 %. Elle ne dépend pas de N.",
+"**Les pointillés :** p ± 2 erreurs types, avec l'erreur type √(p(1−p)/N) (chaque tirage est un pile ou face truqué : dépasse ou non).",
+"**Pourquoi ici :** pour voir que la précision dépend du nombre de dépassements observés (≈ N·p), pas seulement de N."]);
 
 /* ---------- EDP : Lire une équation (sens physique, pourquoi H¹, existence) ---------- */
 Object.assign(DSIM,{
