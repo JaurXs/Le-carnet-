@@ -1,6 +1,6 @@
 # Exo guidé · Faire tourner Monte Carlo sur la poutre du cours
 
-*Quantification des incertitudes · atelier de 20 min (+ 10 min d'installation la première fois) · dans VS Code · ajout de Claude, construit sur l'exemple de ta partie 9 (fiches 23 et 24)*
+*Quantification des incertitudes · atelier de 20 min, + 10 min pour l'étape 7 sur la distribution (+ 10 min d'installation la première fois) · dans VS Code · ajout de Claude, construit sur l'exemple de ta partie 9 (fiches 23 et 24)*
 
 :::box
 **Où on va**
@@ -11,7 +11,8 @@ Ton cours propage l'incertitude de la poutre avec **Taylor** : \(\mu_F \approx 1
 1. tirer des nombres au hasard selon une loi normale ;
 2. calculer la sortie du modèle pour chaque tirage ;
 3. en tirer moyenne, écart-type et une **probabilité de dépassement**, ce que Taylor ne donne pas de façon fiable ;
-4. voir l'erreur décroître en \(1/\sqrt N\).
+4. voir l'erreur décroître en \(1/\sqrt N\) ;
+5. faire apparaître la **distribution** de F et la lire (densité, queue, fonction de répartition).
 
 **Mode d'emploi** : si Python n'est pas encore installé, fais d'abord l'étape 0 (10 min, une seule fois). Ensuite, pour chaque étape : copie le code dans VS Code, lance-le, regarde le résultat, puis lis l'explication ligne par ligne en dessous. Change ensuite un nombre et relance : c'est comme ça qu'on comprend.
 :::
@@ -345,6 +346,207 @@ plt.show()                                     # ouvre la fenêtre du graphique
 
 **Ce que tu dois trouver** : environ 18,80 MPa, 3,88 MPa et 0,27 %. Avec un million de tirages, les chiffres bougent beaucoup moins qu'à l'étape 4.
 
+## Étape 7 · Faire apparaître la distribution et la lire (10 min)
+
+:::box
+**Où on va** · *étape ajoutée par Claude*
+
+À l'étape 6, tu as un tableau `F` d'un million de contraintes. Moyenne et écart-type le résument en deux chiffres, mais ils ne disent pas sa **forme**. Ici tu fais apparaître la distribution de trois façons (densité, queue en échelle log, fonction de répartition), tu la compares à ce que prédit Taylor, et tu apprends à lire chaque graphique. C'est ce graphique qu'un ingénieur met dans un rapport.
+:::
+
+### 7.1 Ce que veut dire « la distribution »
+
+[AJOUT] Chaque tirage donne **une** poutre possible et **un** F. La distribution, c'est la réponse à : « parmi toutes les poutres possibles, quelle proportion a un F dans tel intervalle ? ». Pour la voir, on découpe l'axe des F en **cases** (par exemple de 0 à 40 MPa en 100 cases de 0,4 MPa) et on compte les tirages dans chaque case : c'est l'**histogramme**. Avec `density=True`, la hauteur est divisée par N et par la largeur de case, si bien que **l'aire sous les barres vaut 1** et que l'aire entre deux valeurs est la probabilité d'y tomber. Manipule d'abord, le code vient juste après.
+
+[[sim:uqmcdist]]
+
+### 7.2 Le code
+
+**Fichier `etape.py` · Étape 7 · la distribution complète** (remplace tout l'ancien contenu, Ctrl+S, ▶ ; compte 3 à 5 secondes avant que la fenêtre s'ouvre)
+
+```
+import numpy as np
+import matplotlib.pyplot as plt
+from math import erf, sqrt
+
+# ---------- 1. La simulation (la même qu'à l'étape 6) ----------
+rng = np.random.default_rng()
+N = 1_000_000
+M = rng.normal(10000, 2000, N)
+I = rng.normal(8e-5, 0.05 * 8e-5, N)
+F = M * 0.15 / I / 1e6
+
+moy = F.mean()
+sig = F.std(ddof=1)
+
+# ---------- 2. Les chiffres qui résument la distribution ----------
+print("Moyenne        :", round(moy, 2), "MPa")
+print("Écart-type     :", round(sig, 2), "MPa")
+print("Asymétrie      :", round(((F - moy) ** 3).mean() / sig ** 3, 3), "(0 pour une normale)")
+print("Quantile 5 %   :", round(np.quantile(F, 0.05), 2), "MPa")
+print("Médiane        :", round(np.quantile(F, 0.50), 2), "MPa")
+print("Quantile 95 %  :", round(np.quantile(F, 0.95), 2), "MPa")
+print("Quantile 99,9 %:", round(np.quantile(F, 0.999), 2), "MPa")
+print("P(F > 30)      :", round(100 * (F > 30).mean(), 3), "%")
+
+# ---------- 3. La figure : trois panneaux côte à côte ----------
+x = np.linspace(0, 40, 400)
+taylor = np.exp(-0.5 * ((x - 18.75) / 3.87) ** 2) / (3.87 * np.sqrt(2 * np.pi))
+fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(15, 4.5))
+
+# (a) la densité : histogramme + courbe de Taylor
+ax1.hist(F, bins=100, range=(0, 40), density=True, alpha=0.6, label="Monte Carlo")
+ax1.plot(x, taylor, "k--", label="Taylor + normale")
+ax1.axvline(30, color="red", label="seuil 30 MPa")
+ax1.set_xlabel("Contrainte F (MPa)")
+ax1.set_ylabel("Densité de probabilité")
+ax1.set_title("(a) La distribution de F")
+ax1.legend()
+
+# (b) la queue, en échelle logarithmique
+ax2.hist(F, bins=100, range=(0, 40), density=True, alpha=0.6, label="Monte Carlo")
+ax2.plot(x, taylor, "k--", label="Taylor + normale")
+ax2.axvline(30, color="red")
+ax2.set_yscale("log")
+ax2.set_ylim(1e-6, 0.2)
+ax2.set_xlabel("Contrainte F (MPa)")
+ax2.set_title("(b) Zoom sur la queue (échelle log)")
+ax2.legend()
+
+# (c) la fonction de répartition : P(F <= x)
+F_trie = np.sort(F)
+proba = np.arange(1, N + 1) / N
+ax3.plot(F_trie, proba, label="Monte Carlo")
+ax3.plot(x, [0.5 * (1 + erf((t - 18.75) / (3.87 * sqrt(2)))) for t in x], "k--", label="Taylor + normale")
+ax3.axhline(0.95, color="gray", linestyle=":")
+ax3.axvline(30, color="red")
+ax3.set_xlabel("Contrainte F (MPa)")
+ax3.set_ylabel("P(F ≤ x)")
+ax3.set_title("(c) Fonction de répartition")
+ax3.legend()
+
+plt.tight_layout()
+plt.savefig("distribution_F.png", dpi=150)
+plt.show()
+```
+
+**Ligne par ligne**
+
+| Ligne | Ce qu'elle fait |
+|---|---|
+| `from math import erf, sqrt` | La fonction d'erreur, pour dessiner la courbe de répartition de la normale de Taylor (comme à l'étape 4). |
+| `((F - moy) ** 3).mean() / sig ** 3` | Le coefficient d'**asymétrie** : 0 pour une courbe symétrique, positif si la queue droite est plus longue. |
+| `np.quantile(F, 0.95)` | Le **quantile 95 %** : la valeur sous laquelle tombent 95 % des tirages. 0.50 donne la médiane. |
+| `x = np.linspace(0, 40, 400)` | 400 points régulièrement espacés de 0 à 40 MPa, pour tracer les courbes lisses. |
+| `taylor = np.exp(...) / (...)` | La densité de la normale de moyenne 18,75 et d'écart-type 3,87 (les chiffres de Taylor, fiche 24), calculée en chacun des 400 points. |
+| `fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(15, 4.5))` | Une figure de 15 × 4,5 pouces découpée en **3 panneaux** côte à côte ; `ax1`, `ax2`, `ax3` sont les trois zones de dessin. |
+| `ax1.hist(F, bins=100, range=(0, 40), density=True, alpha=0.6, ...)` | L'histogramme : 100 cases entre 0 et 40 MPa, hauteur en densité, barres semi-transparentes (`alpha`) pour voir la courbe derrière. |
+| `ax1.plot(x, taylor, "k--", ...)` | La courbe de Taylor, en noir (`k`) pointillé (`--`), par-dessus. |
+| `label="..."` puis `ax1.legend()` | Chaque tracé reçoit un nom ; `legend()` affiche la légende. |
+| `ax2.set_yscale("log")` | L'axe vertical en **échelle logarithmique** : chaque graduation vaut 10 fois la précédente. Les petites probabilités deviennent visibles. |
+| `ax2.set_ylim(1e-6, 0.2)` | On regarde des densités de 10⁻⁶ à 0,2. |
+| `F_trie = np.sort(F)` | Les F rangés du plus petit au plus grand. |
+| `proba = np.arange(1, N + 1) / N` | 1/N, 2/N, …, 1 : le k-ième plus petit F a une proportion k/N de tirages sous lui. Tracer `proba` contre `F_trie` donne la **fonction de répartition** P(F ≤ x). |
+| `ax3.axhline(0.95, ...)` | Trait horizontal au niveau 95 % : là où il coupe la courbe, on lit le quantile 95 %. |
+| `plt.tight_layout()` | Écarte les panneaux pour que les titres ne se chevauchent pas. |
+| `plt.savefig("distribution_F.png", dpi=150)` | Enregistre l'image dans ton dossier `monte-carlo`. **Avant** `plt.show()`, sinon l'image enregistrée est vide. |
+| `plt.show()` | Ouvre la fenêtre. Le programme attend que tu la fermes. |
+
+**Ce que tu dois trouver** (à quelques centièmes près) : moyenne 18,80 MPa, écart-type 3,88 MPa, asymétrie ≈ 0,07, quantile 5 % ≈ 12,5 MPa, médiane ≈ 18,75 MPa, quantile 95 % ≈ 25,3 MPa, quantile 99,9 % ≈ 31,3 MPa, P(F > 30) ≈ 0,27 %. Et cette figure :
+
+[[img:docs/uq/mc-dist.png]]
+
+:::corrige Si tu es resté en Python pur (étape 3, sans numpy)
+matplotlib accepte directement une liste. Ajoute en haut `import matplotlib.pyplot as plt` puis, à la fin de l'étape 3 :
+
+```
+plt.hist(F_liste, bins=60, density=True)
+plt.axvline(30, color="red")
+plt.xlabel("Contrainte F (MPa)")
+plt.ylabel("Densité de probabilité")
+plt.show()
+```
+
+Il faut quand même avoir fait `py -m pip install matplotlib` (étape 0).
+:::
+
+:::corrige Si la fenêtre ne s'ouvre pas
+- **Rien ne s'affiche et le terminal ne rend pas la main :** la fenêtre est peut-être derrière VS Code. Regarde la barre des tâches (icône de fenêtre Python).
+- **`ModuleNotFoundError: No module named 'matplotlib'` :** refais `py -m pip install numpy matplotlib` dans le terminal de VS Code.
+- **Le programme ne s'arrête pas :** c'est normal tant que la fenêtre du graphique est ouverte. Ferme-la.
+- **L'image `distribution_F.png` est blanche :** `plt.savefig` est placé après `plt.show()`. Remets-le avant.
+:::
+
+### 7.3 Lire les trois panneaux
+
+**(a) La densité.** La cloche est centrée vers 18,8 MPa ; la largeur à mi-hauteur est d'environ 2,35 écarts-types (≈ 9 MPa). La courbe de Taylor passe presque exactement sur les barres : pour le **gros** de la distribution, Taylor + normale suffit. Le seuil rouge est loin dans la queue : la surface à sa droite est trop petite pour être vue.
+
+**(b) La queue en échelle log.** C'est ici que les deux méthodes se séparent. À droite du seuil, les barres sont **au-dessus** du pointillé : Monte Carlo trouve plus de poutres très chargées que la normale. À gauche, c'est l'inverse : les barres sont **sous** le pointillé. La distribution est un peu **asymétrique vers la droite** (asymétrie ≈ 0,07 > 0).
+
+[AJOUT] D'où vient cette asymétrie : \(F\) contient \(1/I\). Quand \(I\) est un peu petit, \(1/I\) augmente **plus** qu'il ne diminue quand \(I\) est un peu grand (la courbe \(1/I\) est convexe, comme à l'étape 3). Les F élevés sont donc un peu étirés vers la droite. C'est exactement ce qui fait passer P(F > 30) de 0,18 % (normale) à 0,27 % (Monte Carlo) : **un écart de 50 % sur le risque, invisible sur le panneau (a)**.
+
+**(c) La fonction de répartition.** La courbe monte de 0 à 1. Pour lire un quantile, pars du niveau voulu sur l'axe vertical (trait gris à 0,95), va horizontalement jusqu'à la courbe, descends sur l'axe des F : environ 25,3 MPa. Pour lire une probabilité, fais l'inverse : en x = 30 la courbe vaut ≈ 0,9973, donc P(F > 30) = 1 − 0,9973 ≈ 0,27 %. Cette vue est la plus précise pour les quantiles, mais elle écrase la queue (tout est collé à 1) : pour la queue, la vue (b) reste la bonne.
+
+:::box
+**À retenir**
+
+- **Histogramme avec `density=True`** = la forme de la loi de F : aire totale 1, aire entre deux valeurs = probabilité.
+- **Échelle log** sur l'axe vertical = la seule façon de voir la queue, là où se joue le risque de dépassement.
+- **Fonction de répartition** = on y lit directement quantiles et probabilités \(P(F \le x)\).
+- Sur la poutre : Taylor + normale colle au centre mais **sous-estime la queue droite** (0,18 % au lieu de 0,27 %), à cause de la courbure de \(1/I\).
+- Ordre du code : calculs → tracés → `savefig` → `show`.
+:::
+
+### 7.4 Facultatif · Comparer des distributions : qui fait l'incertitude ?
+
+:::corrige Ouvrir l'expérience (5 min)
+La propagation d'incertitude se **voit** en comparant des distributions : on refait la simulation en annulant l'incertitude d'une entrée (écart-type 0), et on regarde ce que devient celle de F.
+
+**Fichier `etape.py` · Étape 7 bis · comparer trois situations**
+
+```
+import numpy as np
+import matplotlib.pyplot as plt
+rng = np.random.default_rng()
+N = 1_000_000
+def simule(sigma_M, sigma_I):
+    M = rng.normal(10000, sigma_M, N)
+    I = rng.normal(8e-5, sigma_I, N)
+    return M * 0.15 / I / 1e6
+cas = {"M et I incertains": simule(2000, 0.4e-5),
+       "seul M incertain (sigma_I = 0)": simule(2000, 0),
+       "seul I incertain (sigma_M = 0)": simule(0, 0.4e-5)}
+for nom, F in cas.items():
+    print(nom, ": écart-type", round(F.std(ddof=1), 2), "MPa, P(F>30) =", round(100 * (F > 30).mean(), 3), "%")
+    plt.hist(F, bins=100, range=(0, 40), density=True, histtype="step", linewidth=2, label=nom)
+plt.axvline(30, color="red")
+plt.xlabel("Contrainte F (MPa)")
+plt.ylabel("Densité de probabilité")
+plt.legend(loc="upper left")
+plt.savefig("comparaison.png")
+plt.show()
+```
+
+| Ligne | Ce qu'elle fait |
+|---|---|
+| `def simule(sigma_M, sigma_I):` | Définit une **fonction** : un bloc de code réutilisable qui reçoit deux écarts-types et renvoie le tableau des F. |
+| `rng.normal(10000, 0, N)` | Avec un écart-type 0, toutes les valeurs valent la moyenne : M est **fixé**. |
+| `cas = {"...": simule(...), ...}` | Un **dictionnaire** : à chaque nom de situation, son tableau de F. |
+| `for nom, F in cas.items():` | Parcourt les trois situations, une par une. |
+| `histtype="step", linewidth=2` | Histogramme dessiné en contour seulement, pour superposer trois histogrammes lisiblement. |
+
+**Ce que tu dois trouver :**
+
+| Situation | Écart-type de F | P(F > 30) |
+|---|---|---|
+| M et I incertains | ≈ 3,88 MPa | ≈ 0,27 % |
+| seul M incertain | ≈ 3,75 MPa | ≈ 0,13 % |
+| seul I incertain | ≈ 0,95 MPa | ≈ 0 % |
+
+[[img:docs/uq/mc-comp.png]]
+
+**Lecture :** la courbe « seul M » recouvre presque celle « M et I » : c'est M (COV 20 %) qui fait l'essentiel de la largeur. Avec seul I (COV 5 %), F reste entre 15 et 23 MPa et ne touche jamais 30. Mais I n'est pas négligeable pour le risque : l'ajouter à M **double** P(F > 30) (0,13 % → 0,27 %), alors qu'il ne change l'écart-type que de 3,5 %. Les écarts-types s'additionnent au carré (3,75² + 0,95² ≈ 3,87²), les probabilités de queue non.
+:::
 
 ## Vérification des connaissances
 
@@ -383,4 +585,25 @@ b) 10 000
 c) 100 000
 d) 1 000 000
 = c · Erreur en 1/√N : diviser par 10 demande 100 fois plus de tirages.
+
+6. Sur l'histogramme en densité, que vaut l'aire de toutes les barres ?
+a) N
+b) 1
+c) la moyenne de F
+d) 100
+= b · `density=True` divise par N et par la largeur de case : l'aire totale est 1, l'aire entre deux valeurs est une probabilité.
+
+7. Pourquoi tracer la densité en échelle logarithmique ?
+a) pour que la cloche soit plus jolie
+b) pour voir les très petites probabilités de la queue, là où se joue le dépassement du seuil
+c) parce que F suit une loi lognormale
+d) pour calculer la moyenne
+= b · Sur l'échelle normale, la queue au-delà de 30 MPa est invisible ; en log, l'écart Monte Carlo / normale apparaît.
+
+8. Sur la fonction de répartition, la courbe vaut 0,95 en x ≈ 25,3 MPa. Cela veut dire :
+a) 95 % des poutres ont F ≤ 25,3 MPa
+b) F vaut 25,3 MPa avec une probabilité 0,95
+c) 5 % des poutres ont F ≤ 25,3 MPa
+d) la moyenne vaut 25,3 MPa
+= a · C'est le quantile 95 %.
 :::

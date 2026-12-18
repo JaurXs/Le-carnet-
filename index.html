@@ -2078,6 +2078,24 @@ uqmc(el){EK.mk(el,'Propager par Monte Carlo : la précision coûte des tirages',
   meta.innerHTML=`N ≈ ${N} : estimation ${cur[1].toFixed(3)}, valeur exacte ${exact.toFixed(3)} (beige). Erreur typique ≈ σ_Y/√N = <b>${(st.sd/Math.sqrt(N)).toFixed(3)}</b>.`},{btn:(b,st)=>{st.s=null}})}
 });
 
+/* ===== UQ : exo Monte Carlo, faire apparaître la distribution (ajout de Claude) ===== */
+Object.assign(DSIM,{
+uqmcdist(el){EK.mk(el,'Faire apparaître la distribution de F','La poutre de l’exo : F = M·y/I, M ~ N(10 000 ; 2 000), I ~ N(8·10⁻⁵ ; 0,4·10⁻⁵), y = 0,15 m. Chaque tirage dépose un F dans une case. Choisis le nombre de tirages, la largeur des cases et la vue.',
+  EK.S('log₁₀ N (tirages)','n',2,5.5,.1,3)+EK.S('nombre de cases','b',10,120,5,60)+EK.SEG('w',['Densité','Queue (log)','Répartition'])+EK.SEG('s',['M et I','seul M','seul I'])+EK.BTN('Nouveaux tirages','go'),230,({v,F,meta,st})=>{
+  const sM=[2000,2000,0][v.s],sI=[0.4e-5,0,0.4e-5][v.s];const key=v.s;
+  if(!st.F||st.k!==key){st.k=key;st.F=new Float64Array(316228);for(let i=0;i<st.F.length;i++){const M=10000+sM*PSK.randn(),I=8e-5+sI*PSK.randn();st.F[i]=M*0.15/I/1e6}}
+  const N=Math.round(10**v.n),a=0,b=40,nb=v.b,w=(b-a)/nb,h=new Array(nb).fill(0);let s=0,s2=0,over=0;
+  for(let i=0;i<N;i++){const f=st.F[i];s+=f;s2+=f*f;if(f>30)over++;const k=Math.floor((f-a)/w);if(k>=0&&k<nb)h[k]++}
+  const m=s/N,sd=Math.sqrt(Math.max(0,(s2-N*m*m)/(N-1))),mu=18.75,sg=Math.sqrt(3.75**2*(sM/2000)**2+0.9375**2*(sI/0.4e-5)**2)||1e-9;
+  const pdf=t=>Math.exp(-.5*((t-mu)/sg)**2)/(sg*Math.sqrt(2*Math.PI)),erf=z=>{const t=1/(1+.3275911*Math.abs(z)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-z*z);return z<0?-y:y};
+  const dens=h.map((c,i)=>[a+(i+.5)*w,c/(N*w)]);
+  if(v.w===0){const ym=Math.max(...dens.map(q=>q[1]),sg>.5?pdf(mu):0)*1.1;dplot(F,{xr:[a,b],yr:[0,ym],xl:'F (MPa) — barres : Monte Carlo · pointillé : Taylor + normale · rouge : seuil 30',bars:dens,bw:w,curves:sg>.5?[{f:pdf,col:DCOL.bone,dash:1}]:[],vlines:[[30,DCOL.red]]})}
+  else if(v.w===1){const L=dens.map(([x,d])=>[x,d>0?Math.log10(d):-7]);dplot(F,{xr:[a,b],yr:[-6,-.5],xl:'F (MPa) — hauteur = log₁₀(densité) : 10⁻¹ en haut, 10⁻⁶ en bas',bars:L,bw:w,curves:sg>.5?[{f:t=>Math.log10(pdf(t)+1e-300),col:DCOL.bone,dash:1}]:[],vlines:[[30,DCOL.red]]})}
+  else{const srt=Array.from(st.F.subarray(0,N)).sort((p,q)=>p-q),pts=[];const stp=Math.max(1,Math.floor(N/400));for(let i=0;i<N;i+=stp)pts.push([srt[i],(i+1)/N]);
+    const q95=srt[Math.floor(.95*N)];dplot(F,{xr:[a,b],yr:[0,1.02],xl:'F (MPa) — hauteur = P(F ≤ x) · gris : niveau 95 %',curves:[{f:t=>{let lo=0,hi=N;while(lo<hi){const mid=(lo+hi)>>1;if(srt[mid]<=t)lo=mid+1;else hi=mid}return lo/N},col:DCOL.blue},{f:t=>.5*(1+erf((t-mu)/(sg*Math.SQRT2))),col:DCOL.bone,dash:1}],hl:[[.95,DCOL.dim]],vlines:[[30,DCOL.red],[q95,DCOL.dim]]});st.q=q95}
+  meta.innerHTML=`N = ${N.toLocaleString('fr-FR')} tirages, ${nb} cases de ${w.toFixed(2)} MPa. Moyenne <b>${m.toFixed(2)}</b> MPa, écart-type <b>${sd.toFixed(2)}</b> MPa (Taylor : ${mu} et ${sg.toFixed(2)}). P(F > 30) = <b>${(100*over/N).toFixed(3)} %</b>${over<20?' — moins de 20 tirages au-delà du seuil : ce chiffre n’est pas fiable, augmente N':''}${v.w===2?` · quantile 95 % ≈ ${st.q.toFixed(2)} MPa (95 % des poutres sont sous cette valeur)`:''}.`},{btn:(k,st)=>{st.F=null}})}
+});
+
 /* ===== Data Analysis : schémas interactifs supplémentaires ===== */
 const DAK={tab(head,rows,hl){const th=head.map(h=>`<th style="padding:3px 8px;border-bottom:1px solid #2948a4;text-align:left;color:#95a6dc">${h}</th>`).join('');
   return `<table style="border-collapse:collapse;font-size:12px;margin:6px 8px 6px 0;display:inline-table;vertical-align:top">${th?'<tr>'+th+'</tr>':''}${rows.map((r,i)=>`<tr style="${hl&&hl(r,i)?'background:rgba(243,104,127,.22)':''}">${r.map(c=>`<td style="padding:3px 8px;border-bottom:1px solid #203982">${c==null?'<i style="color:#788ed2">null</i>':c}</td>`).join('')}</tr>`).join('')}</table>`}};
@@ -4742,6 +4760,18 @@ SI('uqmc',["**La situation :** propager une incertitude par Monte Carlo (méthod
 SI('taylor',["**La situation :** la méthode du développement (Taylor) qu'on vient de voir. Y = f(X), avec X normale de moyenne μ et d'écart type σ.",
 "**Ordre 1 :** on remplace f par sa tangente en μ. Alors σ_Y ≈ |f′(μ)| σ_X.",
 "**Monte Carlo :** 20 000 tirages qui donnent le vrai σ_Y, pour comparer. Avec f presque linéaire ou σ petit, les deux coïncident ; si f est très courbée sur la largeur σ, la tangente se trompe."]);
+
+var SIMG=window.SIMG||(window.SIMG={});function SI(id,a){(SIMG[id]=SIMG[id]||{}).i=a}
+Object.assign(SIMG,{
+uqmcdist:{v:"Les F obtenus par Monte Carlo, rangés dans des cases (barres), comparés à la normale que donne Taylor (pointillé).",x:"la contrainte F en MPa ; trait rouge = seuil 30 MPa.",y:"Densité : hauteur telle que l'aire vaut 1. Queue (log) : log₁₀ de la densité. Répartition : P(F ≤ x).",c:"nombre de tirages N ; nombre de cases ; la vue ; quelles entrées sont incertaines ; « Nouveaux tirages ».",r:"La vue Densité montre une cloche presque normale ; la vue Queue montre que Monte Carlo dépasse la normale à droite de 30 : d'où 0,27 % au lieu de 0,18 %. Seul I incertain : la distribution est étroite et ne touche jamais 30."}
+});
+SI('uqmcdist',["**La situation :** l'exo Monte Carlo de la poutre. On a tiré beaucoup de couples (M, I), calculé F = M·y/I pour chacun, et on veut **voir** la loi de F, pas seulement sa moyenne et son écart-type.",
+"**Une case :** un petit intervalle de F (par exemple de 18 à 18,7 MPa). On compte combien de F tombent dedans. **Le nombre de cases** règle leur largeur : trop peu, la forme est grossière ; trop, chaque case contient peu de tirages et l'histogramme devient bruité.",
+"**Densité :** la hauteur d'une barre = (proportion des tirages dans la case) / (largeur de la case). Ainsi l'aire totale vaut 1 et l'aire entre deux valeurs = la probabilité que F tombe entre elles. C'est ce que fait density=True dans matplotlib.",
+"**Taylor + normale (pointillé) :** la cloche de moyenne 18,75 MPa et d'écart-type 3,87 MPa que donne la propagation au premier ordre de la fiche 24, si l'on suppose F normale.",
+"**Queue (log) :** la même chose, mais la hauteur est en échelle logarithmique (10⁻¹, 10⁻², … 10⁻⁶). Les probabilités très faibles, invisibles sur la vue normale, deviennent lisibles : c'est là que se joue P(F > 30).",
+"**Répartition :** la courbe P(F ≤ x), qui monte de 0 à 1. On y lit directement un quantile : la valeur de F sous laquelle se trouvent 95 % des poutres.",
+"**Pourquoi ici :** une moyenne et un écart-type ne disent pas la forme. Pour un critère de sécurité (dépasser 30 MPa), c'est la forme de la queue qui compte."]);
 
 /* ---------- EDP : Lire une équation (sens physique, pourquoi H¹, existence) ---------- */
 Object.assign(DSIM,{
