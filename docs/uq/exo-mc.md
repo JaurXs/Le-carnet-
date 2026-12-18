@@ -548,6 +548,67 @@ plt.show()
 **Lecture :** la courbe « seul M » recouvre presque celle « M et I » : c'est M (COV 20 %) qui fait l'essentiel de la largeur. Avec seul I (COV 5 %), F reste entre 15 et 23 MPa et ne touche jamais 30. Mais I n'est pas négligeable pour le risque : l'ajouter à M **double** P(F > 30) (0,13 % → 0,27 %), alors qu'il ne change l'écart-type que de 3,5 %. Les écarts-types s'additionnent au carré (3,75² + 0,95² ≈ 3,87²), les probabilités de queue non.
 :::
 
+## Synthèse · Ce que Monte Carlo donne en sortie, et comment s'en servir
+
+:::box
+**Où on va** · *synthèse ajoutée à ta demande*
+
+Tu as lu un résumé en trois points (ce que donne Monte Carlo, paramétrique ou non, Taylor ou Monte Carlo). Il est repris ici, remis en ordre, avec les nuances corrigées et les chiffres de la poutre. C'est la page à relire pour savoir **quoi faire de la liste des \(y_1, \dots, y_N\)**.
+:::
+
+### 1. Ce qu'on obtient : un échantillon, pas une formule
+
+Le modèle ne sort pas une formule mais une **liste de N valeurs** \(y_1, y_2, \dots, y_N\) (dans l'exo : les N contraintes F). Cette liste est un **échantillon de la loi de la sortie**. On en tire deux choses de nature **différente** :
+
+| Ce qu'on calcule | Ce que ça mesure | Que se passe-t-il si N augmente ? | Poutre, N = 10⁶ |
+|---|---|---|---|
+| Moyenne \(\bar y_N\) | la tendance centrale de la sortie | se stabilise sur la vraie moyenne | 18,80 MPa |
+| Écart-type \(s_N\) | la **dispersion physique** : les poutres réelles sont différentes les unes des autres | **ne diminue pas**, il se stabilise | 3,88 MPa |
+| Forme : histogramme, quantiles, P(dépassement) | ce qui compte pour la sécurité | se précise | quantile 95 % ≈ 25,3 MPa ; P(F > 30) ≈ 0,27 % |
+| \(\pm 2\,s_N/\sqrt N\) | l'**erreur numérique** sur la moyenne, parce que N est fini | **tend vers 0** | ± 0,008 MPa |
+
+[AJOUT] **Le piège à éviter :** \(\pm 2 s_N/\sqrt N\) n'est **pas** l'incertitude de la sortie. C'est le flou de **ton estimation** de la moyenne (intervalle à environ 95 %, valable quand N est grand). L'incertitude de la poutre, c'est \(s_N\) et toute la distribution : avec un milliard de tirages, la moyenne serait connue presque exactement, mais les poutres resteraient aussi dispersées (3,88 MPa). C'est la distinction que tu as faite toi-même : on connaît la loi, mais on ne sait pas quelle valeur aura **cette** poutre.
+
+[AJOUT] **Ne pas réduire la sortie à « moyenne ± quelque chose ».** En ingénierie, la question posée est souvent un **quantile** (la valeur dépassée dans 5 % des cas) ou une **probabilité de dépassement** (P(F > 30 MPa)). Ces chiffres ont aussi leur erreur numérique : pour une probabilité p estimée sur N tirages, l'écart-type de l'estimation vaut \(\sqrt{p(1-p)/N}\). Pour p ≈ 0,27 % et N = 10⁶ : ≈ 0,005 %, soit environ 2 % de p. Avec N = 10⁴, ce serait environ 20 % de p : **plus l'événement est rare, plus il faut de tirages**.
+
+[[sim:uqmcdist]]
+
+### 2. Tracer la distribution : non paramétrique d'abord
+
+| Approche | Comment on trace | Quand l'utiliser |
+|---|---|---|
+| **Non paramétrique** (par défaut) | directement à partir des N points : **histogramme**, ou courbe lissée par noyaux (**KDE**, *kernel density estimation* : une petite bosse posée sur chaque point, puis on additionne) | par défaut. On ne suppose rien : asymétrie, deux bosses, queue lourde, tout apparaît. |
+| **Paramétrique** (exception) | on choisit une famille de lois (normale, lognormale, Weibull…) et on ajuste ses paramètres sur l'échantillon (pour une normale : \(\bar y_N\) et \(s_N\)) | seulement avec une **raison** de croire à cette famille (physique, théorie), ou si N est trop petit pour un histogramme propre. |
+
+[AJOUT] Le risque du paramétrique, chiffré sur la poutre : en mettant \(\bar y_N\) et \(s_N\) dans une loi normale, on retrouve P(F > 30) ≈ 0,18 % au lieu des 0,27 % que donnent les tirages eux-mêmes. L'erreur ne vient pas des paramètres mais de la **famille** : la normale n'a pas la bonne queue. C'est ce que montre l'animation ci-dessous (erreur de famille contre erreur d'estimation).
+
+[[sim:uqparam]]
+
+[AJOUT] Le résumé que tu as lu dit « dans 90 % des cas » : ce chiffre n'a pas de source, ignore-le. Retiens seulement : non paramétrique par défaut, paramétrique avec une justification.
+
+### 3. Taylor ou Monte Carlo ?
+
+| | **Taylor** (développement au 1er ordre) | **Monte Carlo** |
+|---|---|---|
+| Ce qu'il donne | moyenne et variance seulement | la distribution entière : moyenne, variance, quantiles, queues |
+| Coût | peu d'appels au modèle (le point moyen + les dérivées) | N appels ; erreur en \(1/\sqrt N\), quel que soit le nombre d'entrées |
+| Quand il marche | modèle **presque linéaire** sur la plage des entrées, incertitudes **petites** | toujours (il suffit de savoir tirer les entrées et lancer le modèle) |
+| Quand le choisir | modèle **coûteux** et besoin seulement de moyenne et variance | modèle **non linéaire**, incertitudes **grandes**, ou besoin de la **forme** et des **risques extrêmes** |
+
+[AJOUT] Sur la poutre, les deux disent la même chose pour la moyenne et l'écart-type (18,75 / 3,87 contre 18,80 / 3,88), parce que le modèle est presque linéaire sur la plage utile. Ils divergent sur le risque (0,18 % contre 0,27 %) : c'est exactement le cas où Monte Carlo est indispensable.
+
+[[sim:uqmc]]
+
+:::box
+**À retenir**
+
+- Monte Carlo donne un **échantillon** de la sortie, donc une estimation de **toute sa distribution**.
+- \(s_N\) = dispersion **physique** (ne baisse pas avec N). \(\pm 2 s_N/\sqrt N\) = erreur **numérique** sur la moyenne (tend vers 0).
+- La réponse utile est souvent un **quantile** ou une **probabilité de dépassement**, pas « moyenne ± écart ». Plus l'événement est rare, plus il faut de tirages.
+- Distribution : **non paramétrique** (histogramme, KDE) par défaut ; **paramétrique** seulement avec une justification, sinon la queue peut être fausse.
+- **Taylor** : moments seulement, peu cher, modèle presque linéaire. **Monte Carlo** : tout, plus cher, marche toujours.
+:::
+
 ## Vérification des connaissances
 
 :::qcm Exo Monte Carlo
@@ -606,4 +667,18 @@ b) F vaut 25,3 MPa avec une probabilité 0,95
 c) 5 % des poutres ont F ≤ 25,3 MPa
 d) la moyenne vaut 25,3 MPa
 = a · C'est le quantile 95 %.
+
+9. Tu passes de N = 10⁴ à N = 10⁶ tirages. Que devient l'écart-type empirique \(s_N\) de F ?
+a) il est divisé par 10
+b) il est divisé par 100
+c) il reste ≈ 3,88 MPa : c'est la dispersion physique des poutres
+d) il tend vers 0
+= c · Seule l'erreur sur la moyenne, \(2 s_N/\sqrt N\), est divisée par 10.
+
+10. Pourquoi ajuster une loi normale sur \(\bar y_N\) et \(s_N\) donne-t-il un mauvais P(F > 30) ?
+a) parce que la moyenne est fausse
+b) parce que la famille normale n'a pas la bonne queue (erreur de famille)
+c) parce que N est trop grand
+d) parce que Taylor est faux
+= b · Les paramètres sont bons, la forme de la queue ne l'est pas : 0,18 % au lieu de 0,27 %.
 :::
