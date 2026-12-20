@@ -25,6 +25,13 @@ On révise ici **uniquement les 8 méthodes dont ce TD a besoin** ; juste après
 
 [AJOUT] **Quand** : dès qu'un débit ou une cadence apparaît. C'est la source n° 1 d'erreurs.
 
+**Formule générale**
+
+\[ T_R=T_O-T_{\text{arrêts planifiés}},\qquad T_F=T_R-T_{\text{autres arrêts}},\qquad T_U=n_{bons}\,t_c,\qquad \mathrm{TRS}=\frac{T_U}{T_R} \]
+\[ \frac{Q}{T_R}\;\longleftrightarrow\;C_{\text{réelle}}=\mathrm{TRS}\times C_{th}\qquad\qquad \frac{Q}{T_U}\;\longleftrightarrow\;C_{th}=\frac{1}{t_c} \]
+
+Notations : \(T_O\) temps d'ouverture ; \(T_R\) temps requis ; \(T_F\) temps de fonctionnement ; \(T_U\) temps utile ; \(t_c\) temps de cycle théorique par unité ; \(n_{bons}\) unités bonnes ; Q quantité à produire ; \(C_{th}\) capacité théorique (unités par unité de temps). Une demande ne se compare qu'à une capacité **de même base**.
+
 **Étapes**
 1. Écrire les temps emboîtés : temps d'ouverture → temps requis \(T_R\) (ouverture − arrêts **planifiés**) → temps de fonctionnement \(T_F\) (\(T_R\) − tous les autres arrêts) → temps utile (temps passé à produire des pièces bonnes à la cadence théorique). TRS = temps utile / \(T_R\).
 2. Pour chaque débit, dire sur quelle base il est calculé.
@@ -32,13 +39,19 @@ On révise ici **uniquement les 8 méthodes dont ce TD a besoin** ; juste après
 
 **Pièges** : comparer une demande sur temps utile à une cadence réelle compte les pertes deux fois (TD 1 ex. 2 : 235 contre 247 fûts/h, faux). Diviser un débit déjà sur temps utile par \(C_{nom} \times TRS\) retire aussi les pertes deux fois (TD 3 ex. 2 : 21 machines au lieu de 16).
 
-**Exemple** : campagne 90 j × 24 h = 2 160 h d'ouverture ; avec TRS 0,85, 1 836 h utiles.
+**Application** : campagne 90 j × 24 h = 2 160 h d'ouverture ; avec TRS 0,85, 1 836 h utiles.
 
 [[sim:actemps]]
 
 ### M2. Takt time et cadence demandée
 
 [AJOUT] **Quand** : on donne une quantité à produire et une durée.
+
+**Formule générale**
+
+\[ n_u=\Big\lceil \frac{Q}{q_u}\Big\rceil,\qquad T_{takt}=\frac{T_{dispo}}{n_u},\qquad c=\frac{n_u}{T_{dispo}}=\frac{1}{T_{takt}}\quad\Big(=\frac{3\,600}{T_{takt}[\mathrm s]}\ \text{unités/h}\Big) \]
+
+Notations : Q quantité demandée (t, kg, pièces…) ; \(q_u\) quantité par unité de flux (t par fût, pièces par carton) ; \(n_u\) nombre d'unités de flux, arrondi au-dessus ; \(T_{dispo}\) temps disponible **sur la base choisie** (M1) ; \(T_{takt}\) temps alloué par unité ; c cadence demandée.
 
 **Étapes**
 1. Convertir la quantité en **unités de flux** (fûts, cartons) et **arrondir au-dessus** (on ne livre pas un demi-fût).
@@ -47,7 +60,7 @@ On révise ici **uniquement les 8 méthodes dont ce TD a besoin** ; juste après
 
 **Pièges** : oublier de convertir en unités ; donner un seul takt sans dire sa base.
 
-**Exemple** : 100 000 t / 0,22 t = 454 546 fûts ; sur ouverture, takt = 2 160 × 3 600 / 454 546 ≈ 17,1 s, soit 210,4 fûts/h ; sur temps utile ≈ 14,5 s, soit 247,6 fûts/h.
+**Application** : 100 000 t / 0,22 t = 454 546 fûts ; sur ouverture, takt = 2 160 × 3 600 / 454 546 ≈ 17,1 s, soit 210,4 fûts/h ; sur temps utile ≈ 14,5 s, soit 247,6 fûts/h.
 
 [[sim:actakt]]
 
@@ -55,31 +68,49 @@ On révise ici **uniquement les 8 méthodes dont ce TD a besoin** ; juste après
 
 [AJOUT] **Quand** : plusieurs postes en série, temps donnés dans des unités différentes.
 
+**Formule générale**
+
+\[ t_k=\frac{t_{\text{lot},k}}{b_k},\qquad t_g=\max_k\,t_k,\qquad C_{th}=\frac{1}{t_g} \]
+
+Notations : poste k ; \(t_{\text{lot},k}\) temps pour traiter un lot ; \(b_k\) nombre d'unités par lot (\(b_k=1\) si le poste traite les unités une par une) ; \(t_k\) temps **par unité** ; \(t_g\) temps du goulot ; \(C_{th}\) capacité théorique de la ligne entière, fixée par le goulot.
+
 **Étapes**
 1. Ramener chaque poste à **la même unité** (s par fût). Un poste qui traite un lot : temps du lot / taille du lot.
 2. Le goulot est le poste au **plus grand temps par unité**. Il fixe la capacité de la ligne.
 
 **Pièges** : comparer 40 s par palette à 13 s par fût sans diviser par 4.
 
-**Exemple** : P5 = 40 s / 4 fûts = 10 s/fût ; temps 10, 13, 9, 8, 10 s → goulot P2 (13 s).
+**Application** : P5 = 40 s / 4 fûts = 10 s/fût ; temps 10, 13, 9, 8, 10 s → goulot P2 (13 s).
 
 ### M4. La ligne tient-elle ? Marge et TRS minimal
 
 [AJOUT] **Quand** : après M2 et M3.
 
+**Formule générale**
+
+\[ C_{th}=\frac{1}{t_g},\qquad C_{\text{réelle}}=\mathrm{TRS}\times C_{th},\qquad m=\frac{C_{\text{réelle}}}{c}-1,\qquad \mathrm{TRS}_{min}=\frac{c}{C_{th}} \]
+
+Notations : \(t_g\) temps du goulot (M3) ; c cadence demandée ramenée au **temps requis** (M1, M2) ; m marge relative (la ligne tient si m ≥ 0, c'est-à-dire si \(\mathrm{TRS}\ge\mathrm{TRS}_{min}\)). Avec \(t_g\) en secondes et c en unités/h, \(C_{th}=3\,600/t_g\).
+
 **Étapes**
-1. Capacité théorique = 3 600 / temps du goulot.
-2. Cadence réelle prévue = TRS × capacité théorique.
-3. Comparer à la demande **sur ouverture** ; marge = réelle / demande − 1.
-4. TRS minimal = demande sur ouverture / capacité théorique.
+1. Capacité théorique \(C_{th}=1/t_g\) (soit \(3\,600/t_g\) unités/h si \(t_g\) est en secondes).
+2. Cadence réelle prévue \(C_{\text{réelle}}=\mathrm{TRS}\times C_{th}\).
+3. Comparer à la cadence demandée c **sur temps requis** (ici égal à l'ouverture, sans arrêt planifié) ; marge \(m=C_{\text{réelle}}/c-1\).
+4. TRS minimal \(\mathrm{TRS}_{min}=c/C_{th}\).
 
 **Pièges** : la marge repose sur un TRS **prévu** : comparer le TRS minimal au TRS **mesuré** (TD 3 : 0,748 < 0,76, la marge a disparu).
 
-**Exemple** : 3 600 / 13 ≈ 276,9 fûts/h ; × 0,85 ≈ 235,4 ; marge 235,4 / 210,4 − 1 ≈ + 11,9 % ; TRS minimal 210,4 / 276,9 ≈ 0,76.
+**Application** : 3 600 / 13 ≈ 276,9 fûts/h ; × 0,85 ≈ 235,4 ; marge 235,4 / 210,4 − 1 ≈ + 11,9 % ; TRS minimal 210,4 / 276,9 ≈ 0,76.
 
 ### M5. Temps de traversée et part de valeur ajoutée
 
 [AJOUT] **Quand** : on donne des temps opératoires et des attentes.
+
+**Formule générale**
+
+\[ T_{op}=\sum_j t_j,\qquad T_{trav}=T_{op}+\sum_j w_j,\qquad \text{VA}=\frac{T_{op}}{T_{trav}} \]
+
+Notations : \(t_j\) temps de l'opération j subie par **une** unité ; \(w_j\) attente avant l'opération j (file, transport, stock) ; \(T_{trav}\) temps de traversée ; VA part de valeur ajoutée.
 
 **Étapes**
 1. Temps opératoire = somme des temps des opérations que subit **une** unité (pour un lot, l'unité subit l'opération complète).
@@ -89,11 +120,17 @@ On révise ici **uniquement les 8 méthodes dont ce TD a besoin** ; juste après
 
 **Pièges** : préciser l'hypothèse pour un poste par lot (40 s ou 10 s par fût) et donner les deux résultats si c'est ambigu.
 
-**Exemple** : 80 s d'opérations, 210 s de traversée, valeur ajoutée ≈ 38 %.
+**Application** : 80 s d'opérations, 210 s de traversée, valeur ajoutée ≈ 38 %.
 
 ### M6. Bilan d'accumulation : le stock qui monte et descend
 
 [AJOUT] **Quand** : arrivées et sorties à des rythmes différents dans le temps.
+
+**Formule générale**
+
+\[ I(t)=I(t_0)+\int_{t_0}^{t}\big(R_e(u)-R_s(u)\big)\,du,\qquad \bar I=\frac{1}{T}\int_0^T I(t)\,dt \]
+
+Sur un intervalle de durée Δt où les débits sont constants : \(\Delta I=(R_e-R_s)\,\Delta t\). Notations : I stock (encours) ; \(R_e\), \(R_s\) débits d'entrée et de sortie ; T période étudiée. Le stock est maximal à la fin d'une phase où \(R_e>R_s\).
 
 **Étapes**
 1. Sur chaque intervalle : \(dI/dt = R_{entrée} - R_{sortie}\) (stock qui monte ou descend à vitesse constante).
@@ -102,13 +139,19 @@ On révise ici **uniquement les 8 méthodes dont ce TD a besoin** ; juste après
 
 **Pièges** : « totaux égaux » ne veut pas dire « pas de stock » : c'est le **calendrier** qui crée le stock.
 
-**Exemple** : 714 t/h de 6 h à 18 h, 357 t/h en continu : le stock monte de 357 t/h, \(I_{max}\) = 357 × 12 = 4 284 t à 18 h ; triangle sur 24 h, \(\bar I\) = 2 142 t.
+**Application** : 714 t/h de 6 h à 18 h, 357 t/h en continu : le stock monte de 357 t/h, \(I_{max}\) = 357 × 12 = 4 284 t à 18 h ; triangle sur 24 h, \(\bar I\) = 2 142 t.
 
 [[sim:acfosse]]
 
 ### M7. Attente maximale en FIFO
 
 [AJOUT] **Quand** : on demande l'attente d'une unité précise (souvent la dernière arrivée au pic).
+
+**Formule générale**
+
+\[ \int_{t_a}^{t_a+W}R_s(u)\,du=Q_{devant}\qquad\Longrightarrow\qquad W=\frac{Q_{devant}}{R_s}\ \text{si } R_s \text{ est constant} \]
+
+Notations : \(t_a\) instant d'arrivée de l'unité suivie ; \(Q_{devant}\) quantité déjà présente devant elle (FIFO) à cet instant ; \(R_s\) débit de sortie ; W son attente.
 
 **Étapes**
 1. Quantité devant elle \(Q_{devant}\) au moment où elle arrive.
@@ -117,11 +160,17 @@ On révise ici **uniquement les 8 méthodes dont ce TD a besoin** ; juste après
 
 **Pièges** : ce n'est **pas** la loi de Little (Little ne parle que de moyennes) : \(I_{max} = R \times W_{max}\) n'est pas une loi en général.
 
-**Exemple** : 4 284 t devant à 18 h, 357 t/h → 12 h, subie par le dernier camion.
+**Application** : 4 284 t devant à 18 h, 357 t/h → 12 h, subie par le dernier camion.
 
 ### M18. Comparer des implantations
 
 [AJOUT] **Quand** : zones à placer sur une grille, flux pondérés.
+
+**Formule générale**
+
+\[ C(\pi)=\sum_{i<j}w_{ij}\,d\big(\pi(i),\pi(j)\big),\qquad d\big((x,y),(x',y')\big)=\lvert x-x'\rvert+\lvert y-y'\rvert\ \text{(rectilinéaire)} \]
+
+Notations : zones i, j ; \(w_{ij}\) flux entre elles (nombre de trajets, tonnes…) ; π implantation (la case attribuée à chaque zone) ; d distance entre deux cases. On cherche π de coût minimal **parmi celles qui respectent les contraintes** ; avec n zones il y a n! implantations.
 
 **Étapes**
 1. Matrice des distances entre cases (rectilinéaire : on suit les allées).
@@ -129,7 +178,7 @@ On révise ici **uniquement les 8 méthodes dont ce TD a besoin** ; juste après
 3. Classer, puis **vérifier les contraintes** (accès route, contiguïtés interdites) ; proposer une variante par échange de deux zones et recalculer.
 4. Grand nombre de zones : n! dispositions, problème NP-difficile ; heuristiques d'échange, métaheuristiques ou PLNE avec borne.
 
-**Exemple** : D 1 960 < B 2 130 < A 2 250 < C 3 210 ; D viole la contrainte d'humidité (E sous M) ; RDM / PES coûte 2 120 et respecte tout.
+**Application** : D 1 960 < B 2 130 < A 2 250 < C 3 210 ; D viole la contrainte d'humidité (E sous M) ; RDM / PES coûte 2 120 et respecte tout.
 
 [[sim:acimplant]]
 
