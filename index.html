@@ -3538,6 +3538,154 @@ tcschel(el){EK.mk(el,'Le séminaire de Schelling : qui vient, si d’autres vien
     meta.innerHTML=`Le groupe se stabilise à <b>${EK.fmt(fin,0)} %</b> de présents. Points stables (verts) : ${st.join(', ')||'aucun'} ; les rouges sont des seuils de bascule. `+(st.length>1?'Deux issues possibles : tout dépend du départ (sensibilité aux conditions initiales, deux phases).':'Une seule issue, quel que soit le départ.')})}
 });
 
+/* ===== Random Processes (JHU) : schémas interactifs (ajout de Claude) ===== */
+const RPK={
+  erf(z){const t=1/(1+.3275911*Math.abs(z)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-z*z);return z<0?-y:y},
+  Phi(z){if(z<-5){const p=Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);return p/(-z)*(1-1/(z*z)+3/(z**4))}return .5*(1+RPK.erf(z/Math.SQRT2))},
+  // points sur un panneau déjà tracé par dplot (même repère)
+  dots(F,xr,yr,P,col,r=1.8){const{x,w,h}=F,ox=F.ox||0,pad=30,[a,b]=xr,[y0,y1]=yr;x.fillStyle=col;
+    for(const[t,v,c]of P){if(t<a||t>b||v<y0||v>y1)continue;if(c)x.fillStyle=c;x.beginPath();x.arc(ox+pad+(w-pad-10)*(t-a)/(b-a),h-pad+6-(h-pad-4)*(v-y0)/(y1-y0),r,0,7);x.fill();if(c)x.fillStyle=col}},
+  // courbe à partir d'échantillons (ts croissants)
+  samp(ts,ys){return t=>{if(t<ts[0]||t>ts[ts.length-1])return NaN;let lo=0,hi=ts.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(ts[m]<=t)lo=m;else hi=m}const r=(t-ts[lo])/((ts[hi]-ts[lo])||1);return ys[lo]*(1-r)+ys[hi]*r}},
+  // FFT radix 2 en place (re, im de longueur 2^k)
+  fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+    for(let len=2;len<=n;len<<=1){const ang=-2*Math.PI/len,wr=Math.cos(ang),wi=Math.sin(ang);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let j=0;j<len/2;j++){const a=i+j,b=a+len/2,tr=re[b]*cr-im[b]*ci,ti=re[b]*ci+im[b]*cr;re[b]=re[a]-tr;im[b]=im[a]-ti;re[a]+=tr;im[a]+=ti;const nr=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=nr}}}},
+  // processus exponentiel (AR(1) exact) : n pas de dt, moyenne 0, écart-type s
+  ar1(n,dt,a,s){const f=Math.exp(-a*dt),q=s*Math.sqrt(1-f*f),x=new Float64Array(n);x[0]=s*PSK.randn();for(let i=1;i<n;i++)x[i]=f*x[i-1]+q*PSK.randn();return x},
+  // somme de cosinus à phases aléatoires : G unilatéral en fonction de ω (variance = ∫0^∞ G dω), K fréquences jusqu'à wmax
+  spec(Gw,wmax,K,ph){const dw=wmax/K,A=[],W=[];for(let k=1;k<=K;k++){const w=(k-.5)*dw;W.push(w);A.push(Math.sqrt(2*Gw(w)*dw))}const P=ph||A.map(()=>2*Math.PI*Math.random());return{f:t=>{let s=0;for(let k=0;k<K;k++)s+=A[k]*Math.cos(W[k]*t+P[k]);return s},A,W,P,dw}},
+  mean(a){let s=0;for(const v of a)s+=v;return s/a.length},
+  sd(a){const m=RPK.mean(a);let s=0;for(const v of a)s+=(v-m)**2;return Math.sqrt(s/(a.length-1))},
+  corr(a,b){const ma=RPK.mean(a),mb=RPK.mean(b);let sab=0,sa=0,sb=0;for(let i=0;i<a.length;i++){sab+=(a[i]-ma)*(b[i]-mb);sa+=(a[i]-ma)**2;sb+=(b[i]-mb)**2}return sab/Math.sqrt(sa*sb)},
+  f:(v,d=2)=>EK.fmt(v,d).replace('.',',')
+};
+Object.assign(DSIM,{
+/* ---------- Fiche 2 : forme d'une loi ---------- */
+rpforme(el){EK.mk(el,'Asymétrie γ₁ et aplatissement γ₂ : la forme au-delà de μ et σ','Toutes les lois sont ramenées à moyenne 0 et écart-type 1 : seule la forme change. Pointillé = la normale. Change la loi, puis passe en vue « queues (log) ».',
+  EK.SEG('l',['Normale','Uniforme','Lognormale','Exponentielle','Laplace'],2)+EK.S('s (lognormale)','s',.1,1,.05,.5)+EK.SEG('w',['Densité','Queues (log)']),230,({v,F,meta})=>{
+  const s=v.s,m=Math.exp(s*s/2),sl=m*Math.sqrt(Math.exp(s*s)-1),r3=Math.sqrt(3),b=1/Math.SQRT2;
+  const pdf=[z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI),z=>Math.abs(z)<=r3?1/(2*r3):0,z=>{const x=m+sl*z;return x>0?sl*Math.exp(-((Math.log(x))**2)/(2*s*s))/(x*s*Math.sqrt(2*Math.PI)):0},z=>z>-1?Math.exp(-(z+1)):0,z=>Math.exp(-Math.abs(z)/b)/(2*b)][v.l];
+  const e2=Math.exp(s*s),G=[[0,0],[0,-1.2],[(e2+2)*Math.sqrt(e2-1),e2**4+2*e2**3+3*e2**2-6],[2,6],[0,3]][v.l];
+  const nm=['Normale','Uniforme','Lognormale','Exponentielle','Laplace'][v.l];const phi=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
+  if(v.w===0){let ym=.45;for(let i=0;i<=200;i++)ym=Math.max(ym,pdf(-4+8*i/200));dplot(F,{xr:[-4,4],yr:[0,Math.min(ym*1.1,1.2)],xl:'z = (x − μ)/σ',curves:[{f:phi,col:DCOL.bone,dash:1},{f:pdf,col:DCOL.red,fill:1}],vlines:[[0,DCOL.dim]]})}
+  else dplot(F,{xr:[-5,5],yr:[-6,0],xl:'z = (x − μ)/σ — hauteur = log₁₀(densité)',curves:[{f:z=>Math.log10(phi(z)),col:DCOL.bone,dash:1},{f:z=>{const p=pdf(z);return p>0?Math.log10(p):NaN},col:DCOL.red}]});
+  const [g1,g2]=G,P3=1-RPK.Phi(3),p3=v.l===0?P3:v.l===1?0:v.l===3?Math.exp(-4):v.l===4?.5*Math.exp(-3/b):(()=>{const x=m+3*sl;return 1-RPK.Phi(Math.log(x)/s)})();
+  meta.innerHTML=`<b>${nm}</b> : γ₁ = <b>${RPK.f(g1)}</b> ${g1>0.05?'(queue longue à <b>droite</b>)':g1<-0.05?'(queue à gauche)':'(symétrique)'} · γ₂ = <b>${RPK.f(g2)}</b> ${g2>0.05?'(<b>leptokurtique</b> : queues plus lourdes que la normale)':g2<-0.05?'(<b>platykurtique</b> : queues plus légères)':'(comme la normale)'}. P(Z > 3) = <b>${p3<1e-12?'0':EK.fmt(100*p3,3).replace('.',',')} %</b> contre ${EK.fmt(100*P3,3).replace('.',',')} % pour la normale : c'est là que γ₁ et γ₂ comptent pour un dimensionnement.`})},
+
+/* ---------- Fiche 5 : distorsion de corrélation (Nataf) ---------- */
+rpnataf(el){EK.mk(el,'Nataf : la corrélation ρ des gaussiennes n’est pas celle ξ des variables','X₁ = e^{sZ₁}, X₂ = e^{sZ₂} (deux lognormales identiques), les gaussiennes Z ont la corrélation ρ. Gauche : 600 tirages de (X₁, X₂). Droite : ξ en fonction de ρ.',
+  EK.S('ρ (gaussiennes)','r',-1,1,.05,-.8)+EK.S('s (dissymétrie des lognormales)','s',.1,1.5,.05,1)+EK.BTN('Nouveaux tirages','go'),230,({v,F,meta,st})=>{
+  if(!st.z||st.z.length!==1200){st.z=Array.from({length:1200},()=>PSK.randn())}
+  const r=v.r,s=v.s,xi=q=>(Math.exp(q*s*s)-1)/(Math.exp(s*s)-1),P=EK.panels(F,2),pts=[],A=[],B=[];
+  for(let i=0;i<600;i++){const z1=st.z[2*i],z2=r*z1+Math.sqrt(Math.max(0,1-r*r))*st.z[2*i+1];const x1=Math.exp(s*z1),x2=Math.exp(s*z2);A.push(x1);B.push(x2);pts.push([x1,x2])}
+  const top=Math.exp(2.2*s);dplot(P[0],{xr:[0,top],yr:[0,top],xl:'X₁ (vertical : X₂)'});RPK.dots(P[0],[0,top],[0,top],pts,DCOL.sep,1.6);
+  dplot(P[1],{xr:[-1,1],yr:[-1,1],xl:'ρ (vertical : ξ)',zero:1,curves:[{f:q=>q,col:DCOL.dim,dash:1},{f:xi,col:DCOL.red}],pts:[[r,xi(r),DCOL.bone]]});
+  const xm=xi(-1);meta.innerHTML=`ρ = <b>${RPK.f(r)}</b> ⇒ ξ exact = <b>${RPK.f(xi(r),3)}</b> (sur ces 600 tirages : ${RPK.f(RPK.corr(A,B),3)}). |ξ| ≤ |ρ| toujours. Pour s = ${RPK.f(s)}, la corrélation la plus négative possible entre ces deux lognormales est ξ = <b>${RPK.f(xm,3)}</b> (ρ = −1) : demander ξ = −0,8 serait impossible${xm>-.8?' ici':''}. Plus s est petit (lognormale presque normale), plus la courbe colle à la diagonale.`},{btn:(k,st)=>{st.z=null}})},
+
+/* ---------- Fiche 6 : vue d'ensemble d'un processus ---------- */
+rpens(el){EK.mk(el,'Un processus = une famille de courbes : ce qu’on lit à un instant, et entre deux instants','400 réalisations du même processus (8 dessinées). Les traits verticaux t₁ et t₂ coupent toutes les courbes : au milieu, l’histogramme des X(t₁) ; à droite, le nuage des couples (X(t₁), X(t₂)).',
+  EK.S('t₁','t1',0,10,.1,3)+EK.S('t₂','t2',0,10,.1,4)+EK.S('a (vitesse de perte de mémoire)','a',.1,3,.1,.5)+EK.SEG('m',['Stationnaire','Non stationnaire'])+EK.BTN('Nouvelles réalisations','go'),240,({v,F,meta,st})=>{
+  const n=201,dt=.05,key=v.a+'|'+v.m;if(st.k!==key||!st.X){st.k=key;st.X=Array.from({length:400},()=>RPK.ar1(n,dt,v.a,1))}
+  const mu=t=>v.m?.3*t:0,sg=t=>v.m?.4+.16*t:1,val=(j,i)=>mu(i*dt)+sg(i*dt)*st.X[j][i];
+  const i1=Math.round(v.t1/dt),i2=Math.round(v.t2/dt),P=EK.panels(F,3),yr=[-4,v.m?7:4],ts=Array.from({length:n},(_,i)=>i*dt);
+  dplot(P[0],{xr:[0,10],yr,xl:'t',zero:1,curves:[...Array.from({length:8},(_,j)=>({f:RPK.samp(ts,ts.map((_,i)=>val(j,i))),col:j?DCOL.sep:DCOL.bone})),{f:mu,col:DCOL.red,dash:1}],vlines:[[v.t1,DCOL.red],[v.t2,DCOL.green]]});
+  const a1=st.X.map((_,j)=>val(j,i1)),a2=st.X.map((_,j)=>val(j,i2)),nb=24,w=(yr[1]-yr[0])/nb,h=new Array(nb).fill(0);a1.forEach(x=>{const k=Math.floor((x-yr[0])/w);if(k>=0&&k<nb)h[k]++});
+  const dens=h.map((c,i)=>[yr[0]+(i+.5)*w,c/(400*w)]);const m1=mu(v.t1),s1=sg(v.t1);
+  dplot(P[1],{xr:yr,yr:[0,.6],xl:'valeurs de X(t₁)',bars:dens,bw:w,curves:[{f:x=>Math.exp(-.5*((x-m1)/s1)**2)/(s1*Math.sqrt(2*Math.PI)),col:DCOL.bone,dash:1}],vlines:[[m1,DCOL.red]]});
+  dplot(P[2],{xr:yr,yr,xl:'X(t₁) (vertical : X(t₂))'});RPK.dots(P[2],yr,yr,a1.map((x,j)=>[x,a2[j]]),DCOL.sep,1.5);
+  const rho=Math.exp(-v.a*Math.abs(v.t1-v.t2)),C=s1*sg(v.t2)*rho;
+  meta.innerHTML=`À t₁ : moyenne d’ensemble <b>${RPK.f(RPK.mean(a1))}</b> (théorie ${RPK.f(m1)}), écart-type <b>${RPK.f(RPK.sd(a1))}</b> (théorie ${RPK.f(s1)}). Entre t₁ et t₂ (écart ${RPK.f(Math.abs(v.t1-v.t2),1)}) : corrélation <b>${RPK.f(RPK.corr(a1,a2))}</b> (théorie e^(−a|t₂−t₁|) = ${RPK.f(rho)}), covariance C(t₁,t₂) ≈ ${RPK.f(C)}. ${v.m?'<b>Non stationnaire</b> : moyenne et écart-type changent avec t, donc C dépend de t₁ et t₂ séparément, pas seulement de leur écart.':'<b>Stationnaire</b> : déplace t₁ et t₂ ensemble, l’écart fixe : la corrélation ne bouge pas.'}`},{btn:(k,st)=>{st.X=null}})},
+
+/* ---------- Fiche 7 : catalogue R(τ) ↔ G(f) ---------- */
+rpcat(el){EK.mk(el,'Le catalogue : forme de R(τ), forme du spectre, allure du signal','Gauche : la fonction d’autocorrélation R(τ). Milieu : le spectre unilatéral G(f). Droite : une réalisation fabriquée avec ce spectre. Variance 1 pour tous.',
+  EK.SEG('m',['Constant','Bruit blanc','Passe-bas','Passe-bande','Exponentiel','Exp-cosinus'],4)+EK.S('B (largeur de bande, Hz)','B',.2,3,.1,1)+EK.S('a (s⁻¹)','a',.2,6,.1,1.5)+EK.S('f₀ (Hz)','f0',.3,3,.1,1.5)+EK.BTN('Nouvelle réalisation','go'),220,({v,F,meta,st})=>{
+  const B=v.B,a=v.a,f0=v.f0,FM=5,sinc=x=>Math.abs(x)<1e-9?1:Math.sin(x)/x;
+  const R=[t=>1,t=>Math.abs(t)<.02?1:0,t=>sinc(2*Math.PI*B*t),t=>sinc(Math.PI*B*t)*Math.cos(2*Math.PI*f0*t),t=>Math.exp(-a*Math.abs(t)),t=>Math.exp(-a*Math.abs(t))*Math.cos(2*Math.PI*f0*t)][v.m];
+  // G(f) unilatéral, normalisé à variance 1
+  const lor=(f,c)=>4*a/(a*a+4*Math.PI**2*(f-c)**2);
+  const G=[f=>0,f=>1/FM,f=>f<=B?1/B:0,f=>Math.abs(f-f0)<=B/2?1/B:0,f=>lor(f,0),f=>(lor(f,f0)+lor(f,-f0))/2][v.m];
+  if(!st.ph||st.ph.length!==600)st.ph=Array.from({length:600},()=>2*Math.PI*Math.random()),st.c=PSK.randn();
+  const K=600,df=FM/K,amp=[],fr=[];let tot=0;for(let k=0;k<K;k++){const f=(k+.5)*df;fr.push(f);const g=G(f);amp.push(Math.sqrt(2*g*df));tot+=g*df}
+  const sc=v.m===0?0:1/Math.sqrt(tot||1),x=v.m===0?(()=>st.c):(t=>{let s=0;for(let k=0;k<K;k++)s+=amp[k]*Math.cos(2*Math.PI*fr[k]*t+st.ph[k]);return s*sc});
+  const P=EK.panels(F,3);dplot(P[0],{xr:[-3,3],yr:[-1.05,1.1],xl:'τ (s)',zero:1,curves:[{f:R,col:DCOL.red}]});
+  let gm=0;for(let i=0;i<=300;i++)gm=Math.max(gm,G(FM*i/300));
+  if(v.m===0)dplot(P[1],{xr:[0,FM],yr:[0,1.1],xl:'f (Hz)',vlines:[[0.03,DCOL.red]],pts:[[0.03,1,DCOL.red]]});else dplot(P[1],{xr:[0,FM],yr:[0,gm*1.15||1],xl:'f (Hz)',curves:[{f:f=>G(f)*sc*sc,col:DCOL.red,fill:1}]});
+  dplot(P[2],{xr:[0,6],yr:[-3.5,3.5],xl:'t (s)',zero:1,curves:[{f:x,col:DCOL.bone}]});
+  const txt=['Une seule valeur tirée au hasard, gardée pour toujours : R ne décroît jamais, tout le « spectre » est en f = 0. Exemple : le module d’Young d’<b>une</b> poutre donnée.','Aucune mémoire : R est un pic en τ = 0, spectre plat (ici coupé à 5 Hz pour pouvoir dessiner). Idéalisation : la variance infinie du vrai bruit blanc n’existe pas physiquement.',`Toutes les fréquences de 0 à B = ${RPK.f(B,1)} Hz, à égalité. R s’annule pour la première fois en τ = 1/(2B) = ${RPK.f(1/(2*B))} s : plus B est grand, plus la mémoire est courte.`,`Énergie concentrée autour de f₀ = ${RPK.f(f0,1)} Hz : le signal oscille presque régulièrement, avec une amplitude qui flotte. R oscille à f₀ sous une enveloppe qui décroît d’autant plus vite que B est grand.`,`Mémoire ≈ 1/a = ${RPK.f(1/a)} s. a grand : R chute vite, spectre large, signal agité. C’est le modèle du mini-projet (vent).`,`Oscillation à f₀ = ${RPK.f(f0,1)} Hz qui perd sa phase en ≈ 1/a = ${RPK.f(1/a)} s. Spectre = bosse autour de f₀. Exemple : réponse d’une structure peu amortie, houle.`][v.m];
+  meta.innerHTML=txt},{btn:(k,st)=>{st.ph=null}})},
+
+/* ---------- Fiche 8 : Fourier, reconstruire avec une bande limitée ---------- */
+rpfourier(el){EK.mk(el,'Transformée de Fourier : la recette en fréquences, et la reconstruction','Gauche : X̂(ω) = (1/2π)∫x(t)e^{−iωt}dt. Droite : le signal d’origine (pointillé) et le signal reconstruit en ne gardant que les fréquences |ω| ≤ Ω.',
+  EK.SEG('s',['Créneau','e^(−a|t|)'])+EK.S('T (demi-largeur du créneau)','T',.3,3,.1,1)+EK.S('a','a',.3,4,.1,1)+EK.S('Ω (fréquences gardées, rad/s)','W',1,40,.5,8),230,({v,F,meta})=>{
+  const T=v.T,a=v.a,W=v.W;const X=v.s===0?w=>Math.abs(w)<1e-9?T/Math.PI:Math.sin(w*T)/(Math.PI*w):w=>a/(Math.PI*(a*a+w*w));
+  const x0=v.s===0?t=>Math.abs(t)<T?1:0:t=>Math.exp(-a*Math.abs(t));const M=500,dw=W/M,Xs=Array.from({length:M},(_,k)=>X((k+.5)*dw));
+  const xr=t=>{let s=0;for(let k=0;k<M;k++)s+=Xs[k]*Math.cos((k+.5)*dw*t);return 2*s*dw};
+  const P=EK.panels(F,2),Wd=Math.max(40,W),top=v.s===0?T/Math.PI:1/(Math.PI*a);
+  dplot(P[0],{xr:[-Wd/2,Wd/2],yr:[v.s===0?-top*.3:0,top*1.15],xl:'ω (rad/s)',zero:1,curves:[{f:X,col:DCOL.sep},{f:w=>Math.abs(w)<=W?X(w):NaN,col:DCOL.red,fill:1}],vlines:[[-W,DCOL.dim],[W,DCOL.dim]]});
+  dplot(P[1],{xr:[-4,4],yr:[-.25,1.25],xl:'t',zero:1,curves:[{f:x0,col:DCOL.bone,dash:1},{f:xr,col:DCOL.red}]});
+  let kept=0,all=0;for(let i=0;i<4000;i++){const w=(i+.5)*0.05,e=X(w)**2;all+=e;if(w<=W)kept+=e}
+  meta.innerHTML=v.s===0?`Pic de X̂ en 0 : T/π = <b>${RPK.f(T/Math.PI)}</b> ; premiers zéros en ±π/T = <b>±${RPK.f(Math.PI/T)}</b> rad/s. Créneau <b>large</b> ⇒ transformée <b>étroite</b>. Les coins du créneau demandent des fréquences très hautes : avec Ω fini, la reconstruction ondule près des sauts (phénomène de Gibbs, ≈ 9 % de dépassement qui ne disparaît pas, il se resserre).`:`Max de X̂ : 1/(πa) = <b>${RPK.f(1/(Math.PI*a))}</b>, largeur ≈ a = ${RPK.f(a,1)} rad/s. Décroissance <b>rapide</b> en temps (a grand) ⇔ spectre <b>large</b>. La pointe en t = 0 est la dernière chose à se reconstruire : elle vit dans les hautes fréquences.`;
+  meta.innerHTML+=` Part de « l’énergie » ∫|X̂|² gardée pour |ω| ≤ Ω : <b>${RPK.f(100*kept/all,1)} %</b>.`})},
+
+/* ---------- Fiche 9 : B(τ) ↔ S(ω) pour le processus exponentiel ---------- */
+rpsdf(el){EK.mk(el,'Densité spectrale : même processus vu dans le temps et en fréquence','B(τ) = σ²e^{−a|τ|} et S(ω) = σ²a/(π(a² + ω²)). Gauche : une réalisation. Milieu : B(τ). Droite : S(ω). Les axes sont fixes : regarde ce qui bouge.',
+  EK.S('a (s⁻¹)','a',.2,5,.1,1)+EK.S('σ','s',.5,2,.1,1)+EK.BTN('Nouvelle réalisation','go'),220,({v,F,meta,st})=>{
+  const a=v.a,s=v.s,n=601,dt=.02;if(!st.e||st.e.length!==n)st.e=Array.from({length:n},()=>PSK.randn());
+  const f=Math.exp(-a*dt),x=new Float64Array(n);x[0]=s*st.e[0];for(let i=1;i<n;i++)x[i]=f*x[i-1]+s*Math.sqrt(1-f*f)*st.e[i];
+  const ts=Array.from({length:n},(_,i)=>i*dt),P=EK.panels(F,3);
+  dplot(P[0],{xr:[0,12],yr:[-6,6],xl:'t (s)',zero:1,curves:[{f:RPK.samp(ts,Array.from(x)),col:DCOL.bone}],hl:[[2*s,DCOL.dim],[-2*s,DCOL.dim]]});
+  dplot(P[1],{xr:[-4,4],yr:[0,4.2],xl:'τ (s)',curves:[{f:t=>s*s*Math.exp(-a*Math.abs(t)),col:DCOL.red,fill:1}],vlines:[[1/a,DCOL.dim],[-1/a,DCOL.dim]]});
+  dplot(P[2],{xr:[-10,10],yr:[0,2],xl:'ω (rad/s)',curves:[{f:w=>s*s*a/(Math.PI*(a*a+w*w)),col:DCOL.red,fill:1}],vlines:[[a,DCOL.dim],[-a,DCOL.dim]]});
+  meta.innerHTML=`Variance σ² = <b>${RPK.f(s*s)}</b> = B(0) = aire sous S. Mémoire : 1/a = <b>${RPK.f(1/a)}</b> s (B tombe à 1/e, traits gris), échelle intégrale θ = ∫ρ dτ = 2/a = ${RPK.f(2/a)} s. S(0) = σ²/(πa) = <b>${RPK.f(s*s/(Math.PI*a))}</b> ; S est à moitié de son pic en ω = ±a. ${a>2?'a grand : signal agité, B étroite, S large et basse.':a<.6?'a petit : signal lent, B large, S étroite et haute.':'Augmente a : B se resserre, S s’étale. Augmente σ : tout est multiplié par σ², la forme ne change pas.'}`},{btn:(k,st)=>{st.e=null}})},
+
+/* ---------- Fiche 10 : moments spectraux, largeur de bande ---------- */
+rpmom(el){EK.mk(el,'Moments spectraux et largeur de bande δ','Gauche : le spectre S(ω) côté ω ≥ 0, avec la fréquence moyenne λ₁/λ₀ (rouge) et la fréquence quadratique √(λ₂/λ₀) (vert). Droite : une réalisation fabriquée avec ce spectre. Variance 1.',
+  EK.SEG('m',['Exponentiel','Passe-bas','Passe-bande','Lorentzien coupé'])+EK.S('paramètre (a, ω_u, largeur ou ω_c)','p',.2,10,.1,2)+EK.S('ω₀ (passe-bande, rad/s)','w0',1,10,.1,5)+EK.BTN('Nouvelle réalisation','go'),220,({v,F,meta,st})=>{
+  const p=v.p,w0=v.w0,WM=30;const S=[w=>Math.exp(-w/p),w=>w<=p?1:0,w=>Math.abs(w-w0)<=p/2?1:0,w=>w<=p?1/(1+w*w):0][v.m];
+  const N=6000,dw=WM/N;let l0=0,l1=0,l2=0;for(let i=0;i<N;i++){const w=(i+.5)*dw,s=S(w)*dw;l0+=s;l1+=w*s;l2+=w*w*s}
+  const d=Math.sqrt(Math.max(0,1-l1*l1/(l0*l2))),m1=l1/l0,m2=Math.sqrt(l2/l0);
+  if(!st.ph||st.ph.length!==800)st.ph=Array.from({length:800},()=>2*Math.PI*Math.random());const K=800,dk=WM/K,A=[];for(let k=0;k<K;k++)A.push(Math.sqrt(2*S((k+.5)*dk)*dk/(2*l0)));
+  const x=t=>{let s=0;for(let k=0;k<K;k++)s+=A[k]*Math.cos((k+.5)*dk*t+st.ph[k]);return s};
+  let sm=0;for(let i=0;i<=300;i++)sm=Math.max(sm,S(12*i/300));const P=EK.panels(F,2);
+  dplot(P[0],{xr:[0,12],yr:[0,sm*1.15||1],xl:'ω (rad/s)',curves:[{f:S,col:DCOL.sep,fill:1}],vlines:[[m1,DCOL.red],[m2,DCOL.green]]});
+  dplot(P[1],{xr:[0,10],yr:[-3.5,3.5],xl:'t (s)',zero:1,curves:[{f:x,col:DCOL.bone}]});
+  meta.innerHTML=`λ₁/λ₀ = <b>${RPK.f(m1)}</b> rad/s, √(λ₂/λ₀) = <b>${RPK.f(m2)}</b> rad/s ⇒ δ = √(1 − λ₁²/(λ₀λ₂)) = <b>${RPK.f(d,3)}</b>. `+['δ = 0,707 quel que soit a : δ ne dépend que de la <b>forme</b> du spectre, pas de son échelle.','δ = 0,5 quel que soit ω_u : bande coupée net.',`Bande étroite autour de ω₀ : δ ≈ largeur/(√12·ω₀) devient petit, le signal ressemble à un cosinus de fréquence ω₀ dont l’amplitude varie lentement.`,`Le vrai lorentzien (exponentiel en temps) a λ₂ = ∞ : sans coupure ω_c, δ n’existe pas (signal non dérivable). Monte ω_c : λ₂ grandit sans limite et δ tend vers 1.`][v.m]},{btn:(k,st)=>{st.ph=null}})},
+
+/* ---------- Fiche 11 : périodogramme seul ou moyenné ---------- */
+rpperio(el){EK.mk(el,'Estimer S(ω) à partir de mesures : un périodogramme seul est du bruit','Processus exponentiel σ = 1,5, a = 0,1 s⁻¹, mesuré toutes les 0,5 s. On coupe l’enregistrement en M morceaux de durée T, on calcule Ŝ = (2π/T)|X̂|² sur chacun, puis on fait la moyenne. Axes logarithmiques. Trait = S exact.',
+  EK.S('M (morceaux moyennés)','M',1,64,1,1)+EK.SEG('T',['T = 128 s','T = 512 s','T = 2 048 s'],1)+EK.SEG('n',['avec 2π/T','sans 2π/T'])+EK.BTN('Nouvel enregistrement','go'),240,({v,F,meta,st})=>{
+  const dt=.5,a=.1,s=1.5,Nn=[256,1024,4096][v.T],T=Nn*dt,M=v.M,key=v.T+'|'+M;
+  if(st.k!==key||!st.S){st.k=key;const acc=new Float64Array(Nn/2);for(let m=0;m<M;m++){const x=RPK.ar1(Nn,dt,a,s),re=Float64Array.from(x),im=new Float64Array(Nn);RPK.fft(re,im);for(let k=1;k<Nn/2;k++)acc[k]+=(re[k]**2+im[k]**2)*dt/(2*Math.PI*Nn)}st.S=acc.map(z=>z/M)}
+  const Se=w=>s*s*a/(Math.PI*(a*a+w*w)),fac=v.n?T/(2*Math.PI):1,pts=[],rat=[];
+  for(let k=1;k<Nn/2;k++){const w=2*Math.PI*k/T;if(w>1.5)break;const e=st.S[k]*fac;pts.push([Math.log10(w),Math.log10(e)]);rat.push(e/Se(w))}
+  const xr=[Math.log10(2*Math.PI/2048),Math.log10(1.5)],yr=[-3.5,v.n?4:1.5];
+  dplot(F,{xr,yr,xl:'log₁₀ ω (rad/s) — vertical : log₁₀ S',curves:[{f:L=>Math.log10(Se(10**L)),col:DCOL.red}]});RPK.dots(F,xr,yr,pts,DCOL.bone,2);
+  const mr=RPK.mean(rat),sr=RPK.sd(rat);
+  meta.innerHTML=`Durée totale mesurée : M × T = <b>${(M*T).toLocaleString('fr-FR')} s</b>. Rapport estimé/exact : moyenne <b>${RPK.f(mr)}</b>, dispersion <b>${RPK.f(sr)}</b> (théorie ≈ 1/√M = ${RPK.f(1/Math.sqrt(M))}). `+(v.n?`<b>Sans 2π/T</b>, tout est multiplié par T/2π = ${RPK.f(T/(2*Math.PI),0)} : les points ne sont plus du tout sur la courbe, et le facteur change avec T.`:M===1?'Un seul morceau : ~100 % d’erreur en chaque fréquence, et allonger T ne réduit pas le bruit, il ajoute des fréquences. Monte M.':'La moyenne de M périodogrammes divise la dispersion par √M.')},{btn:(k,st)=>{st.S=null}})},
+
+/* ---------- Fiche 12 : deux variables corrélées et fiabilité ---------- */
+rpgauss2(el){EK.mk(el,'Charge et capacité corrélées : la recette X = ΦZ et la probabilité de ruine','Charge Y₁ (μ = 2, σ = 1), capacité Y₂ (μ = 5, σ = 1), corrélation ρ, tirées par X₁ = (Z₁+Z₂)/√2, X₂ = (Z₁−Z₂)/√2 avec Var Z₁ = 1+ρ, Var Z₂ = 1−ρ. Ruine si Y₂ < Y₁ (sous la diagonale rouge).',
+  EK.S('ρ','r',-.9,.9,.05,0)+EK.BTN('Nouveaux tirages','go'),230,({v,F,meta,st})=>{
+  const r=v.r,N=20000;if(!st.z)st.z=Array.from({length:2*N},()=>PSK.randn());
+  const pts=[],Y1=[],Y2=[];let fail=0;for(let i=0;i<N;i++){const z1=Math.sqrt(1+r)*st.z[2*i],z2=Math.sqrt(1-r)*st.z[2*i+1],y1=2+(z1+z2)/Math.SQRT2,y2=5+(z1-z2)/Math.SQRT2;if(y2<y1)fail++;if(i<1500){pts.push([y1,y2,y2<y1?DCOL.red:null]);Y1.push(y1);Y2.push(y2)}}
+  const pf=q=>RPK.Phi(-3/Math.sqrt(2*(1-q))),P=EK.panels(F,2);
+  dplot(P[0],{xr:[-2,8],yr:[-2,8],xl:'charge Y₁ (vertical : capacité Y₂)',curves:[{f:x=>x,col:DCOL.red}]});RPK.dots(P[0],[-2,8],[-2,8],pts,DCOL.sep,1.5);
+  dplot(P[1],{xr:[-.9,.9],yr:[-12,0],xl:'ρ — vertical : log₁₀ p_f',curves:[{f:q=>Math.log10(pf(q)),col:DCOL.red}],pts:[[r,Math.log10(pf(r)),DCOL.bone]]});
+  meta.innerHTML=`Corrélation des 1 500 points dessinés : ${RPK.f(RPK.corr(Y1,Y2))}. p_f exact = Φ(−3/√(2(1−ρ))) = <b>${EK.fmt(pf(r),3).replace('.',',')}</b> ; Monte Carlo sur ${N.toLocaleString('fr-FR')} tirages : <b>${fail}</b> ruines${fail<20?' (trop peu pour estimer : il faudrait N ≈ 100/p_f)':` ⇒ ${EK.fmt(fail/N,3).replace('.',',')}`}. ${r>.3?'ρ > 0 : charge et capacité montent ensemble, le nuage s’aligne <b>parallèlement</b> à la diagonale, la ruine devient rare.':r<-.3?'ρ < 0 : forte charge quand faible capacité, le nuage s’étire <b>vers</b> la zone de ruine.':'Fais varier ρ : la marge moyenne (3) ne change pas, seule sa dispersion Var(Y₂−Y₁) = 2(1−ρ) change.'}`},{btn:(k,st)=>{st.z=null}})},
+
+/* ---------- Fiche 12 : représentation spectrale ---------- */
+rpspec(el){EK.mk(el,'Simuler un processus par une somme de cosinus','Processus exponentiel, σ = 1 : X(t) = Σ A_k cos(ω_k t + φ_k), A_k = 2√(S(ω_k)Δω), phases tirées au hasard. Gauche : 200 s de signal. Droite : S(ω) et les fréquences ω_k utilisées.',
+  EK.S('log₂ K (nombre de cosinus)','K',2,11,1,7)+EK.S('ω_max (rad/s)','wm',.5,10,.5,3)+EK.S('a (s⁻¹)','a',.1,2,.05,.3)+EK.BTN('Nouvelles phases','go'),220,({v,F,meta,st})=>{
+  const K=2**v.K,wm=v.wm,a=v.a,S=w=>a/(Math.PI*(a*a+w*w)),dw=wm/K;if(!st.ph||st.ph.length!==K)st.ph=Array.from({length:K},()=>2*Math.PI*Math.random());
+  const W=[],A=[];let cap=0;for(let k=0;k<K;k++){const w=(k+.5)*dw;W.push(w);A.push(2*Math.sqrt(S(w)*dw));cap+=A[k]**2/2}
+  const x=t=>{let s=0;for(let k=0;k<K;k++)s+=A[k]*Math.cos(W[k]*t+st.ph[k]);return s};
+  let m=0,m2=0;const n=2000;for(let i=0;i<n;i++){const y=x(200*i/n);m+=y;m2+=y*y}m/=n;const vt=m2/n-m*m;
+  const P=EK.panels(F,2),per=2*Math.PI/dw,Sm=S(0)*1.1,bw=Math.max(dw,.03);
+  dplot(P[0],{xr:[0,200],yr:[-3.5,3.5],xl:'t (s)',zero:1,curves:[{f:x,col:DCOL.bone}],vlines:per<200?[[per,DCOL.red]]:[]});
+  dplot(P[1],{xr:[0,Math.max(wm*1.2,1)],yr:[0,Sm],xl:'ω (rad/s)',bars:K<=128?W.map(w=>[w,S(w)]):[],bw:bw*.6,curves:[{f:S,col:DCOL.red}],vlines:[[wm,DCOL.dim]]});
+  meta.innerHTML=`Δω = ${RPK.f(dw,4)} rad/s ⇒ le signal se répète avec la période 2π/Δω = <b>${RPK.f(per,0)} s</b>${per<200?' (trait rouge : au-delà, c’est une copie !)':''}. Variance capturée Σ A_k²/2 = <b>${RPK.f(cap,3)}</b> = (2/π)·arctan(ω_max/a), sur 1 visée : ce qui manque est au-delà de ω_max. Variance mesurée sur ces 200 s : ${RPK.f(vt,3)}${K<16?' — avec si peu de cosinus, le signal n’est pas gaussien (presque une somme de sinus réguliers)':''}.`},{btn:(k,st)=>{st.ph=null}})}
+});
+
 /* Guides de lecture des schémas — EDP */
 var SIMG=window.SIMG||(window.SIMG={});
 var _XG='position x dans ]0, 1[.';
@@ -4282,6 +4430,68 @@ psdegen:{v:"À gauche, deux barres : probabilité d’être dans le fondamental 
 SI('psderive',["**La situation :** un marcheur fait n pas indépendants de longueur 1, à droite avec la probabilité p, à gauche avec 1 − p (problème 1).","**m = 2p − 1** : le pas moyen ; **σ² = 4p(1 − p)** : la variance d’un pas. Après n pas, le TCL donne une gaussienne de moyenne nm et de variance nσ².","**Dérive** : le déplacement moyen nm ; **étalement** : l’écart-type σ√n.","**Pourquoi c'est ici :** l’examen demande toujours de « discuter les régimes ». Ici le régime se lit en comparant nm et σ√n."]);
 SI('psbosses',["**La situation :** à t = 0, on dépose la moitié de l’encre en x = −d et l’autre moitié en x = +d, dans un milieu où elle diffuse (problème 4).","**χ²** : la variance gagnée par unité de temps (§ 3.2) ; **s = χ√t** : l’écart-type de chaque tache à l’instant t.","**Fonction de Green** : la réponse à une source ponctuelle, ici une gaussienne ; deux sources ⇒ on additionne deux fonctions de Green (§ 3.5).","**Pourquoi c'est ici :** voir en direct ce que veut dire « la diffusion efface l’information », et à quel instant exactement."]);
 SI('psdegen',["**La situation :** N particules indépendantes et discernables, chacune avec un fondamental (1 état, énergie 0) et un niveau excité qui contient g états de même énergie ε (problème 7).","**Dégénérescence g** : le nombre d’états distincts qui ont la même énergie. Le facteur de Boltzmann s’applique à chaque état, donc le niveau compte g fois.","**C** : capacité calorifique ; **S** : entropie, toutes deux divisées par Nk_B.","**Pourquoi c'est ici :** l’examen pose toujours un système à quelques niveaux ; la dégénérescence change les limites et l’interprétation, c’est le piège classique."]);
+
+var SIMG=window.SIMG||(window.SIMG={});function SI(id,a){(SIMG[id]=SIMG[id]||{}).i=a}
+Object.assign(SIMG,{
+rpforme:{v:"La densité de cinq lois, toutes ramenées à moyenne 0 et écart-type 1, comparée à la normale (pointillé).",x:"z = (x − μ)/σ : l'écart à la moyenne compté en écarts-types.",y:"Densité, ou log₁₀ de la densité dans la vue « Queues (log) ».",c:"la loi ; s pour la lognormale ; la vue.",r:"Même μ et même σ, et pourtant P(Z > 3) change d'un facteur 10 ou plus : γ₁ dit de quel côté est la queue, γ₂ si elle est plus lourde que celle de la normale. La vue log rend les queues visibles."},
+rpnataf:{v:"Deux lognormales construites à partir de deux gaussiennes de corrélation ρ : leur nuage, et leur vraie corrélation ξ.",x:"gauche : X₁ ; droite : ρ (corrélation des gaussiennes).",y:"gauche : X₂ ; droite : ξ (corrélation des lognormales) ; pointillé = diagonale ξ = ρ.",c:"ρ ; s (plus s est grand, plus les lognormales sont dissymétriques) ; nouveaux tirages.",r:"La courbe rouge reste sous la diagonale en valeur absolue : |ξ| ≤ |ρ|. À ρ = −1, ξ ne descend qu'à environ −0,37 pour s = 1 : certaines corrélations sont impossibles entre ces lois."},
+rpens:{v:"400 réalisations d'un même processus (8 dessinées), coupées à deux instants t₁ (rouge) et t₂ (vert).",x:"gauche : le temps t ; milieu : les valeurs de X(t₁) ; droite : X(t₁).",y:"gauche : X(t) ; milieu : densité des X(t₁) (pointillé = normale théorique) ; droite : X(t₂).",c:"t₁, t₂ ; a ; stationnaire ou non ; nouvelles réalisations.",r:"Moyenne et écart-type se lisent verticalement, à un instant, sur l'ensemble des courbes. Le nuage de droite s'arrondit quand t₁ et t₂ s'éloignent : la corrélation baisse comme e^(−a|t₂−t₁|)."},
+rpcat:{v:"Six modèles de corrélation : R(τ), le spectre G(f) correspondant, et un signal tiré de ce spectre.",x:"gauche : décalage τ ; milieu : fréquence f ; droite : temps t.",y:"R(τ) ; G(f) ; X(t).",c:"le modèle ; B, a, f₀ (seuls ceux du modèle choisi comptent) ; nouvelle réalisation.",r:"R étroite ⇔ spectre large ⇔ signal agité. Une bosse du spectre en f₀ ⇔ R qui oscille ⇔ signal presque périodique."},
+rpfourier:{v:"Un signal (créneau ou e^(−a|t|)), sa transformée de Fourier X̂(ω), et le signal reconstruit avec les seules fréquences |ω| ≤ Ω.",x:"gauche : ω (rad/s), traits gris = ±Ω ; droite : t.",y:"gauche : X̂(ω) (partie rouge = gardée) ; droite : signal d'origine (pointillé) et reconstruction (rouge).",c:"le signal ; T ou a ; Ω.",r:"Plus Ω est grand, plus la reconstruction colle. Les angles et les pointes demandent les hautes fréquences. Un signal large en temps a une transformée étroite."},
+rpsdf:{v:"Le processus exponentiel vu de trois façons : une réalisation, sa fonction d'autocorrélation B(τ), sa densité spectrale S(ω).",x:"temps t ; décalage τ ; pulsation ω.",y:"X(t) (gris : ±2σ) ; B(τ) ; S(ω).",c:"a ; σ ; nouvelle réalisation.",r:"a grand : signal agité, B étroite, S basse et large. σ multiplie B et S par σ² sans changer leur forme. L'aire sous S = B(0) = σ²."},
+rpmom:{v:"Quatre formes de spectre, leurs fréquences moyennes, leur largeur de bande δ, et un signal tiré de chacun.",x:"gauche : ω ; droite : t.",y:"gauche : S(ω), rouge = λ₁/λ₀, vert = √(λ₂/λ₀) ; droite : X(t).",c:"la forme ; son paramètre ; ω₀ pour le passe-bande ; nouvelle réalisation.",r:"δ proche de 0 : signal presque sinusoïdal (bande étroite). δ proche de 1 : énergie étalée, signal irrégulier. Changer l'échelle (a, ω_u) ne change pas δ."},
+rpperio:{v:"La densité spectrale estimée par périodogramme (points) et la vraie (trait rouge), en échelles logarithmiques.",x:"log₁₀ ω.",y:"log₁₀ S.",c:"le nombre M de morceaux moyennés ; leur durée T ; avec ou sans le facteur 2π/T ; nouvel enregistrement.",r:"M = 1 : les points sautent d'un facteur 10 autour de la courbe, quel que soit T. En moyennant M morceaux, le nuage se resserre comme 1/√M. Sans 2π/T, tout est décalé vers le haut."},
+rpgauss2:{v:"1 500 couples (charge, capacité) corrélés, et la probabilité de ruine en fonction de ρ.",x:"gauche : charge Y₁ ; droite : ρ.",y:"gauche : capacité Y₂ (rouge : ruines, sous la diagonale) ; droite : log₁₀ p_f.",c:"ρ ; nouveaux tirages.",r:"ρ > 0 : nuage parallèle à la diagonale, presque plus de points rouges. ρ < 0 : le nuage pointe vers la ruine. p_f passe de 4 % à 10⁻⁶ entre ρ = −0,5 et 0,8."},
+rpspec:{v:"Un processus fabriqué par une somme de K cosinus à phases aléatoires, et les fréquences utilisées sur le spectre.",x:"gauche : t (s) ; droite : ω.",y:"gauche : X(t) ; droite : S(ω) (barres = fréquences ω_k, si K ≤ 128).",c:"K ; ω_max ; a ; nouvelles phases.",r:"Peu de cosinus : période courte (trait rouge) et signal trop régulier. ω_max trop bas : variance capturée < 1. Il faut ω_max ≫ a et 2π/Δω plus long que la durée simulée."}
+});
+SI('rpforme',["**La situation :** deux lois peuvent avoir la même moyenne μ et le même écart-type σ et pourtant donner des risques très différents. Pour le voir, on ramène chaque loi à μ = 0 et σ = 1 (on regarde z = (x − μ)/σ) : il ne reste que la **forme**.",
+"**γ₁ (asymétrie) :** E[(X − μ)³]/σ³. Positive : la loi a une longue queue à droite (des valeurs exceptionnellement grandes). Nulle pour une loi symétrique.",
+"**γ₂ (excès d'aplatissement) :** E[(X − μ)⁴]/σ⁴ − 3. Le « − 3 » fait que la normale vaut 0. γ₂ > 0 : queues plus lourdes que la normale (les écarts de 3σ sont plus fréquents) ; γ₂ < 0 : queues plus légères.",
+"**Les cinq lois :** Normale (référence) ; Uniforme (bornée, pas de queue) ; Lognormale = e^(sZ), toujours positive, de dissymétrie réglée par s (modèle courant d'une résistance, d'un module d'Young) ; Exponentielle (durée d'attente) ; Laplace (pic pointu, queues lourdes).",
+"**Pourquoi ici :** un dimensionnement se joue dans les queues (P(Z > 3)), pas au centre. La dernière ligne sous le schéma compare cette probabilité à celle de la normale."]);
+SI('rpnataf',["**La situation :** on connaît deux variables par leurs lois (ici deux lognormales identiques X = e^(sZ)) et on veut les rendre dépendantes. La méthode de Nataf corrèle les **gaussiennes** Z₁, Z₂ sous-jacentes avec un coefficient ρ, puis transforme.",
+"**ρ :** la corrélation des gaussiennes Z₁, Z₂ (ce qu'on règle). **ξ :** la corrélation des variables X₁, X₂ qu'on obtient vraiment (ce qu'on mesure sur les données).",
+"**s :** l'écart-type de log X. s petit : la lognormale ressemble à une normale ; s grand : très dissymétrique.",
+"**La formule exacte (lognormales) :** ξ = (e^(ρs²) − 1)/(e^(s²) − 1). Elle sert à **choisir** ρ quand on veut un ξ donné.",
+"**Pourquoi ici :** dans la fiche 5, la transformation de Nataf suppose que tu connais ξ ; ce schéma montre que ξ ≠ ρ et que certaines valeurs de ξ ne peuvent pas être atteintes."]);
+SI('rpens',["**La situation :** un processus aléatoire X(t), c'est une infinité de courbes possibles (les **réalisations**), une par expérience. Ici un signal qui oublie son passé à la vitesse a (processus exponentiel).",
+"**Ensemble :** l'ensemble de toutes ces courbes. **Moyenne d'ensemble à l'instant t :** la moyenne des valeurs de toutes les courbes à ce même t, μ(t) (lecture verticale, pas le long d'une courbe).",
+"**t₁, t₂ :** deux instants où l'on coupe toutes les courbes. Les valeurs X(t₁) forment une variable aléatoire (histogramme du milieu) ; le couple (X(t₁), X(t₂)) est un vecteur aléatoire (nuage de droite).",
+"**Autocorrélation et covariance :** R(t₁, t₂) = E[X(t₁)X(t₂)] et C(t₁, t₂) = R − μ(t₁)μ(t₂) mesurent à quel point les deux instants bougent ensemble ; leur version normalisée est le coefficient de corrélation lu sous le schéma.",
+"**Non stationnaire :** ici la moyenne monte et l'écart-type grandit avec t. Stationnaire : rien ne dépend de la date, seulement de l'écart t₂ − t₁."]);
+SI('rpcat',["**La situation :** pour un processus stationnaire, toute la dépendance temporelle est dans R(τ) (corrélation entre deux instants séparés de τ). Le spectre G(f) dit comment la variance se répartit entre les fréquences f (en Hz). Les deux sont liés par la transformée de Fourier (fiche 9).",
+"**G(f) unilatéral :** n'utilise que f ≥ 0 ; l'aire sous G vaut la variance (ici 1).",
+"**Les paramètres :** B = largeur de la bande de fréquences (Hz) pour les bruits passe-bas et passe-bande ; a = vitesse à laquelle R décroît (mémoire ≈ 1/a) pour les modèles exponentiels ; f₀ = fréquence autour de laquelle se concentre l'énergie (passe-bande, exp-cosinus). Seuls les paramètres du modèle choisi ont un effet.",
+"**La réalisation de droite** est fabriquée avec la recette de la fiche 12 (somme de cosinus de phases aléatoires, amplitudes tirées de G) : elle montre à quoi ressemble un signal de ce modèle."]);
+SI('rpfourier',["**La situation :** tout signal x(t) qui s'éteint assez vite peut s'écrire comme une somme continue de cosinus de pulsations ω (en rad/s). X̂(ω) dit **combien** de chaque pulsation il faut : c'est la recette.",
+"**Convention de ton cours :** X̂(ω) = (1/2π)∫x(t)e^(−iωt)dt et x(t) = ∫X̂(ω)e^(iωt)dω. Pour un signal pair (les deux exemples), X̂ est réel et pair.",
+"**Les deux exemples du cours :** créneau égal à 1 sur ]−T, T[ ⇒ X̂(ω) = sin(ωT)/(πω) ; e^(−a|t|) ⇒ X̂(ω) = a/(π(a² + ω²)).",
+"**Ω :** on ne garde que les pulsations |ω| ≤ Ω pour reconstruire x. C'est ce que fait tout capteur ou toute simulation, qui ne voit pas les fréquences infinies.",
+"**Pourquoi ici :** la densité spectrale (fiche 9) est la même idée appliquée à la fonction de corrélation ; et le second exemple est exactement le spectre du processus exponentiel."]);
+SI('rpsdf',["**La situation :** le processus exponentiel, de moyenne 0, d'écart-type σ, dont la corrélation entre deux instants séparés de τ est B(τ) = σ²e^(−a|τ|).",
+"**a (s⁻¹) :** la vitesse à laquelle le signal oublie son passé. 1/a = temps au bout duquel B est tombée à B(0)/e ≈ 37 %.",
+"**S(ω) (densité spectrale) :** la transformée de Fourier de B : S(ω) = σ²a/(π(a² + ω²)). S(ω)dω = part de la variance portée par les pulsations proches de ω. Aire totale sous S = B(0) = σ² (Wiener–Khinchin).",
+"**θ (échelle intégrale) :** ∫ρ(τ)dτ = 2/a, l'autre « longueur de corrélation » de tes diapos (fiche 9).",
+"**Pourquoi ici :** c'est l'exemple corrigé de tes diapos (question 2) et le modèle du vent du mini-projet."]);
+SI('rpmom',["**La situation :** on veut résumer un spectre S(ω) par quelques nombres, comme on résume une loi par sa moyenne et son écart-type.",
+"**Moments spectraux :** λₖ = ∫|ω|ᵏS(ω)dω. λ₀ = variance. λ₁/λ₀ = pulsation moyenne (trait rouge). √(λ₂/λ₀) = pulsation quadratique moyenne (trait vert), qui compte aussi les passages par zéro (Rice).",
+"**Largeur de bande δ :** √(1 − λ₁²/(λ₀λ₂)), entre 0 et 1. Proche de 0 : toute l'énergie près d'une seule pulsation (bande étroite). Proche de 1 : énergie très étalée.",
+"**Les formes :** exponentiel S ∝ e^(−ω/a) (exemple des diapos) ; passe-bas plat jusqu'à ω_u ; passe-bande plat autour de ω₀ (de largeur = le paramètre) ; lorentzien 1/(1 + ω²) coupé à ω_c (le spectre du processus exponentiel, dont λ₂ est infini sans coupure).",
+"**Pourquoi ici :** δ dit si une structure vibrera comme un oscillateur régulier (bande étroite, fatigue prévisible) ou de façon désordonnée."]);
+SI('rpperio',["**La situation :** dans la réalité on ne connaît pas S(ω) : on a un enregistrement (par exemple un anémomètre). On veut estimer S à partir des mesures.",
+"**Périodogramme :** on calcule la transformée de Fourier X̂ d'un morceau de durée T, et on prend Ŝ(ω) = (2π/T)|X̂(ω)|² aux pulsations ω = 2πk/T. Le facteur 2π/T est indispensable (fiche 11).",
+"**M :** on coupe l'enregistrement en M morceaux de durée T et on fait la moyenne des M périodogrammes. C'est la « moyenne de plusieurs échantillons » de tes diapos.",
+"**Échelles logarithmiques :** on trace log₁₀ S contre log₁₀ ω, sinon les basses et hautes fréquences seraient illisibles ensemble.",
+"**Pourquoi ici :** c'est ainsi qu'on obtient le spectre réel d'un vent, d'un séisme ou d'une houle à partir de mesures, avant de pouvoir simuler."]);
+SI('rpgauss2',["**La situation :** l'exemple de tes diapos « 4a » : une charge Y₁ (moyenne 2, écart-type 1) et une capacité Y₂ (moyenne 5, écart-type 1), gaussiennes, de corrélation ρ. La structure casse si la charge dépasse la capacité : Y₂ < Y₁.",
+"**La recette X = ΦZ :** pour tirer deux variables corrélées, on tire deux gaussiennes **indépendantes** Z₁ (variance 1 + ρ) et Z₂ (variance 1 − ρ), puis X₁ = (Z₁ + Z₂)/√2 et X₂ = (Z₁ − Z₂)/√2. Ce sont les valeurs et vecteurs propres de la matrice de covariance.",
+"**p_f :** la probabilité de ruine. Exacte ici : p_f = Φ(−3/√(2(1 − ρ))), où 3 = marge moyenne et 2(1 − ρ) = variance de Y₂ − Y₁. Φ = fonction de répartition de la normale centrée réduite.",
+"**Pourquoi ici :** montre pourquoi ignorer une corrélation peut être dangereux (ρ < 0) ou très pénalisant (ρ > 0)."]);
+SI('rpspec',["**La situation :** on veut fabriquer sur ordinateur des signaux qui ont un spectre donné, ici celui du processus exponentiel S(ω) = a/(π(a² + ω²)) (variance 1).",
+"**La recette :** X(t) = Σ A_k cos(ω_k t + φ_k), avec K pulsations ω_k espacées de Δω = ω_max/K, des phases φ_k tirées uniformément sur [0, 2π], et A_k = 2√(S(ω_k)Δω). Chaque cosinus apporte la variance A_k²/2 = 2S(ω_k)Δω.",
+"**ω_max :** la plus haute pulsation simulée ; tout ce qui est au-delà est perdu. Variance capturée = (2/π)arctan(ω_max/a).",
+"**La période :** une somme de cosinus aux pulsations multiples de Δω se répète au bout de 2π/Δω. Il faut que ce soit plus long que la durée qu'on veut simuler.",
+"**Pourquoi ici :** c'est l'outil du mini-projet sur le vent."]);
 
 /* Introductions des schémas — Smart Devices : lignes */
 var SIMG=window.SIMG||(window.SIMG={});
@@ -5147,6 +5357,19 @@ const BUILTIN=[
  {id:'bacp2',course:'anaco',title:'En profondeur — Stocks, attentes et loi de Little',key:'ac-p2-stocks-little',md:'ac/p2-stocks-little',nat:'profond',nopdf:true},
  {id:'bacp3',course:'anaco',title:'En profondeur — Choisir, dimensionner, rendre robuste',key:'ac-p3-choisir-dimensionner',md:'ac/p3-choisir-dimensionner',nat:'profond',nopdf:true},
  {id:'bacp4',course:'anaco',title:'En profondeur — Implanter, équilibrer',key:'ac-p4-implanter-equilibrer',md:'ac/p4-implanter-equilibrer',nat:'profond',nopdf:true},
+ {id:'brpf00',course:'processus',title:'Fiche 0 — La carte du cours : à quoi servent les processus aléatoires ?',key:'rp-f00',md:'rp/f00',nat:'synthese',nopdf:true},
+ {id:'brpf01',course:'processus',title:'Fiche 1 — Variable aléatoire : PMF, PDF et CDF',key:'rp-f01',md:'rp/f01',nat:'synthese',nopdf:true},
+ {id:'brpf02',course:'processus',title:'Fiche 2 — Moments : moyenne, variance, asymétrie, aplatissement',key:'rp-f02',md:'rp/f02',nat:'synthese',nopdf:true},
+ {id:'brpf03',course:'processus',title:'Fiche 3 — Vecteur aléatoire : loi jointe, marginale, conditionnelle',key:'rp-f03',md:'rp/f03',nat:'synthese',nopdf:true},
+ {id:'brpf04',course:'processus',title:'Fiche 4 — Covariance et corrélation',key:'rp-f04',md:'rp/f04',nat:'synthese',nopdf:true},
+ {id:'brpf05',course:'processus',title:'Fiche 5 — Vecteurs gaussiens et transformations isoprobabilistes (Nataf, Rosenblatt)',key:'rp-f05',md:'rp/f05',nat:'synthese',nopdf:true},
+ {id:'brpf06',course:'processus',title:'Fiche 6 — Processus aléatoire : moyenne, autocorrélation, covariance',key:'rp-f06',md:'rp/f06',nat:'synthese',nopdf:true},
+ {id:'brpf07',course:'processus',title:'Fiche 7 — Stationnarité, ergodicité, processus gaussien',key:'rp-f07',md:'rp/f07',nat:'synthese',nopdf:true},
+ {id:'brpf08',course:'processus',title:'Fiche 8 — La transformée de Fourier : une fonction = une somme de cosinus',key:'rp-f08',md:'rp/f08',nat:'synthese',nopdf:true},
+ {id:'brpf09',course:'processus',title:'Fiche 9 — La densité spectrale et la relation de Wiener–Khinchin',key:'rp-f09',md:'rp/f09',nat:'synthese',nopdf:true},
+ {id:'brpf10',course:'processus',title:'Fiche 10 — Moments spectraux et largeur de bande',key:'rp-f10',md:'rp/f10',nat:'synthese',nopdf:true},
+ {id:'brpf11',course:'processus',title:'Fiche 11 — Estimer la densité spectrale à partir d’une mesure',key:'rp-f11',md:'rp/f11',nat:'synthese',nopdf:true},
+ {id:'brpf12',course:'processus',title:'Fiche 12 — Simuler des variables et des processus aléatoires',key:'rp-f12',md:'rp/f12',nat:'synthese',nopdf:true},
  {id:'bths1',course:'theo',title:'Fiche 1 (cours 2025) — Qu’est-ce qu’un système complexe ?',key:'theo-s1',md:'theo/s1',nat:'synthese',nopdf:true},
  {id:'bths2',course:'theo',title:'Fiche 2 (cours 2025) — L’énergie des systèmes complexes : G, entropie, dissipation',key:'theo-s2',md:'theo/s2',nat:'synthese',nopdf:true},
  {id:'bths3',course:'theo',title:'Fiche 3 (cours 2025) — Le portrait de phase et les catastrophes',key:'theo-s3',md:'theo/s3',nat:'synthese',nopdf:true},
@@ -5232,7 +5455,7 @@ const feu=s=>PG.feux[s]||'inconnu';
 const visible=it=>{if(!it.c)return true;if(it.c.startsWith('q:'))return['orange','rouge','ratt'].includes(feu(it.c.slice(2)));return['rouge','ratt'].includes(feu(it.c))};
 const dayOf=s=>PROG.DAYS.find(D=>D.d===s);
 const itKey=(D,i)=>D.d+'#'+i;const pgItemOf=k=>{const j=k.indexOf('#'),D=PROG.DAYS.find(x=>x.d===k.slice(0,j));return D?D.it[+k.slice(j+1)]:null};
-const DOCSH={btoeicl0:'Listening 0',btoeicl1:'Listening 1',btoeicl2:'Listening 2',btoeicl3:'Listening 3',btoeicl4:'Listening 4',btoeicl5:'Listening 5',btoeict0:'TOEIC 0',btoeict1:'TOEIC 1',btoeict2:'TOEIC 2',btoeict3:'TOEIC 3',btoeict4:'TOEIC 4',btoeict5:'TOEIC 5',btoeict6:'TOEIC 6',btoeict7:'TOEIC 7',btoeict8:'TOEIC 8',buqexomc:'Exo Monte Carlo',bthc1:'Cours TISC 1',bthc2:'Cours TISC 2',bthc3:'Cours TISC 3',bthc4:'Cours TISC 4',bths1:'Fiche TISC 1',bths2:'Fiche TISC 2',bths3:'Fiche TISC 3',bths4:'Fiche TISC 4',bths5:'Fiche TISC 5',bths6:'Fiche TISC 6',bths7:'Fiche TISC 7',bths8:'Fiche TISC 8',bths9:'Fiche TISC 9',buqf01:'Fiche UQ 1',buqf02:'Fiche UQ 2',buqf03:'Fiche UQ 3',buqf04:'Fiche UQ 4',buqf05:'Fiche UQ 5',buqf06:'Fiche UQ 6',buqf07:'Fiche UQ 7',buqf08:'Fiche UQ 8',buqf09:'Fiche UQ 9',buqf10:'Fiche UQ 10',buqf11:'Fiche UQ 11',buqf12:'Fiche UQ 12',buqf13:'Fiche UQ 13',buqf14:'Fiche UQ 14',buqf15:'Fiche UQ 15',buqf16:'Fiche UQ 16',buqf17:'Fiche UQ 17',buqf18:'Fiche UQ 18',buqf19:'Fiche UQ 19',buqf20:'Fiche UQ 20',buqf21:'Fiche UQ 21',buqf22:'Fiche UQ 22',buqf23:'Fiche UQ 23',buqf24:'Fiche UQ 24',bacf1:'Cours 1',bacf2:'Cours 2',bacf3:'Cours 3',bacf4:'Cours 4',bacf5:'Cours 5',bacf6:'Cours 6',bactdm:'Méthodes TD',bactdm1:'Méthodes TD1',bactdm2:'Méthodes TD2',bactdm3:'Méthodes TD3',bactdm4:'Méthodes TD4',bsdprof1:'Lignes profond',bsdprof2:'Ondes profond',bsdprof3:'Magnétisme profond',bsdprof4:'Méso profond',bsdprof5:'Supra profond',bsdretranch:'Derniers retranchements',bpsprof1:'Problèmes profonds',buqcoursvx:'Cours UQ',bedpsensph:'Lire une équation',bactd1:'TD 1',bactd2:'TD 2',bactd3:'TD 3',bactd4:'TD 4',bacp1:'Profond 1',bacp2:'Profond 2',bacp3:'Profond 3',bacp4:'Profond 4',bibmodemp1:'Mode d’emploi',bibseance6:'Séance 6',bibch1fich:'Ch. 1',bibch2fich:'Ch. 2',bibch3fich:'Ch. 3',bibch4fich:'Ch. 4',bibch5fich:'Ch. 5',bibch1prof:'Ch. 1 profond',bibch2comp:'Ch. 2 profond',bibch3prof:'Ch. 3 profond',bibch4prof:'Ch. 4 profond',bibch5prof:'Ch. 5 profond',bflegram1:'Grammaire',bflesynth1:'Synthèse'};
+const DOCSH={brpf00:'Fiche RP 0',brpf01:'Fiche RP 1',brpf02:'Fiche RP 2',brpf03:'Fiche RP 3',brpf04:'Fiche RP 4',brpf05:'Fiche RP 5',brpf06:'Fiche RP 6',brpf07:'Fiche RP 7',brpf08:'Fiche RP 8',brpf09:'Fiche RP 9',brpf10:'Fiche RP 10',brpf11:'Fiche RP 11',brpf12:'Fiche RP 12',btoeicl0:'Listening 0',btoeicl1:'Listening 1',btoeicl2:'Listening 2',btoeicl3:'Listening 3',btoeicl4:'Listening 4',btoeicl5:'Listening 5',btoeict0:'TOEIC 0',btoeict1:'TOEIC 1',btoeict2:'TOEIC 2',btoeict3:'TOEIC 3',btoeict4:'TOEIC 4',btoeict5:'TOEIC 5',btoeict6:'TOEIC 6',btoeict7:'TOEIC 7',btoeict8:'TOEIC 8',buqexomc:'Exo Monte Carlo',bthc1:'Cours TISC 1',bthc2:'Cours TISC 2',bthc3:'Cours TISC 3',bthc4:'Cours TISC 4',bths1:'Fiche TISC 1',bths2:'Fiche TISC 2',bths3:'Fiche TISC 3',bths4:'Fiche TISC 4',bths5:'Fiche TISC 5',bths6:'Fiche TISC 6',bths7:'Fiche TISC 7',bths8:'Fiche TISC 8',bths9:'Fiche TISC 9',buqf01:'Fiche UQ 1',buqf02:'Fiche UQ 2',buqf03:'Fiche UQ 3',buqf04:'Fiche UQ 4',buqf05:'Fiche UQ 5',buqf06:'Fiche UQ 6',buqf07:'Fiche UQ 7',buqf08:'Fiche UQ 8',buqf09:'Fiche UQ 9',buqf10:'Fiche UQ 10',buqf11:'Fiche UQ 11',buqf12:'Fiche UQ 12',buqf13:'Fiche UQ 13',buqf14:'Fiche UQ 14',buqf15:'Fiche UQ 15',buqf16:'Fiche UQ 16',buqf17:'Fiche UQ 17',buqf18:'Fiche UQ 18',buqf19:'Fiche UQ 19',buqf20:'Fiche UQ 20',buqf21:'Fiche UQ 21',buqf22:'Fiche UQ 22',buqf23:'Fiche UQ 23',buqf24:'Fiche UQ 24',bacf1:'Cours 1',bacf2:'Cours 2',bacf3:'Cours 3',bacf4:'Cours 4',bacf5:'Cours 5',bacf6:'Cours 6',bactdm:'Méthodes TD',bactdm1:'Méthodes TD1',bactdm2:'Méthodes TD2',bactdm3:'Méthodes TD3',bactdm4:'Méthodes TD4',bsdprof1:'Lignes profond',bsdprof2:'Ondes profond',bsdprof3:'Magnétisme profond',bsdprof4:'Méso profond',bsdprof5:'Supra profond',bsdretranch:'Derniers retranchements',bpsprof1:'Problèmes profonds',buqcoursvx:'Cours UQ',bedpsensph:'Lire une équation',bactd1:'TD 1',bactd2:'TD 2',bactd3:'TD 3',bactd4:'TD 4',bacp1:'Profond 1',bacp2:'Profond 2',bacp3:'Profond 3',bacp4:'Profond 4',bibmodemp1:'Mode d’emploi',bibseance6:'Séance 6',bibch1fich:'Ch. 1',bibch2fich:'Ch. 2',bibch3fich:'Ch. 3',bibch4fich:'Ch. 4',bibch5fich:'Ch. 5',bibch1prof:'Ch. 1 profond',bibch2comp:'Ch. 2 profond',bibch3prof:'Ch. 3 profond',bibch4prof:'Ch. 4 profond',bibch5prof:'Ch. 5 profond',bflegram1:'Grammaire',bflesynth1:'Synthèse'};
 function pgDocs(it,short,k){if(!it.docs||!it.docs.length)return'';const L=it.docs.map(id=>BUILTIN.find(d=>d.id===id)).filter(Boolean);if(!L.length)return'';
   if(k&&checkable(it)&&L.length>1)return`<span class="pg-docs pg-subs${short?' sh':''}">${L.map(d=>{const sk=k+'|'+d.id,on=!!PG.done[sk]||!!PG.done[k];return`<span class="pg-sub${on?' on':''}"><button class="pg-sck" data-pgsub="${sk}" aria-pressed="${on}" aria-label="Fait : ${esc(d.title)}">${on?'✓':''}</button><a class="pg-doc" href="#${d.course}-d-${d.id}" title="${esc(d.title)}">${esc(short?(DOCSH[d.id]||d.title):d.title)}</a></span>`}).join('')}</span>`;
   return`<span class="pg-docs${short?' sh':''}">${L.map(d=>`<a class="pg-doc" href="#${d.course}-d-${d.id}" title="${esc(d.title)}">${esc(short?(DOCSH[d.id]||d.title):d.title)}</a>`).join('')}</span>`}
@@ -6116,7 +6339,7 @@ renderNav();addEventListener('hashchange',show);show();(function(){const sp=docu
   if(DB&&UID){try{const s=await DB.collection('data/users/'+UID).get();const n0=DOCS.length;s.docs.forEach(d=>addDoc(d.data()));if(DOCS.length!==n0){renderNav();show()}}catch(e){}}
 })();
 /* ---- Synthèses à écrire : fin de chapitre + rappel au début du suivant ---- */
-const CHAINS=[['btoeict0','btoeict1','btoeict2','btoeict3','btoeict4','btoeict5','btoeict6','btoeict7'],['bthc1','bthc2','bthc3','bthc4'],['bths1','bths2','bths3','bths4','bths5','bths6','bths7','bths8','bths9'],['buqf01','buqf02','buqf03','buqf04','buqf05','buqf06','buqf07','buqf08','buqf09','buqf10','buqf11','buqf12','buqf13','buqf14','buqf15','buqf16','buqf17','buqf18','buqf19','buqf20','buqf21','buqf22','buqf23','buqf24'],['bibch1fich','bibch2fich','bibch3fich','bibch4fich','bibch5fich'],['bibch1prof','bibch2comp','bibch3prof','bibch4prof','bibch5prof'],
+const CHAINS=[['brpf00','brpf01','brpf02','brpf03','brpf04','brpf05','brpf06','brpf07','brpf08','brpf09','brpf10','brpf11','brpf12'],['btoeict0','btoeict1','btoeict2','btoeict3','btoeict4','btoeict5','btoeict6','btoeict7'],['bthc1','bthc2','bthc3','bthc4'],['bths1','bths2','bths3','bths4','bths5','bths6','bths7','bths8','bths9'],['buqf01','buqf02','buqf03','buqf04','buqf05','buqf06','buqf07','buqf08','buqf09','buqf10','buqf11','buqf12','buqf13','buqf14','buqf15','buqf16','buqf17','buqf18','buqf19','buqf20','buqf21','buqf22','buqf23','buqf24'],['bibch1fich','bibch2fich','bibch3fich','bibch4fich','bibch5fich'],['bibch1prof','bibch2comp','bibch3prof','bibch4prof','bibch5prof'],
  ['bacf1','bacf2','bacf3','bacf4','bacf5','bacf6'],['bactd1','bactd2','bactd3','bactd4'],['bacp1','bacp2','bacp3','bacp4'],
  ['bedpsobole','bedpannexe','bedpfinite'],['bsmartdevi','bsdondesem','bsdmagneti','bsdmesosco','bsdsupraco']];
 const synEsc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
