@@ -25,9 +25,16 @@ On révise ici **uniquement les 5 méthodes dont ce TD a besoin** ; juste après
 **Formule générale**
 
 \[ T_R=T_O-T_{\text{arrêts planifiés}},\qquad T_F=T_R-T_{\text{autres arrêts}},\qquad T_U=n_{bons}\,t_c,\qquad \mathrm{TRS}=\frac{T_U}{T_R} \]
-\[ \frac{Q}{T_R}\;\longleftrightarrow\;C_{\text{réelle}}=\mathrm{TRS}\times C_{th}\qquad\qquad \frac{Q}{T_U}\;\longleftrightarrow\;C_{th}=\frac{1}{t_c} \]
 
-Notations : \(T_O\) temps d'ouverture ; \(T_R\) temps requis ; \(T_F\) temps de fonctionnement ; \(T_U\) temps utile ; \(t_c\) temps de cycle théorique par unité ; \(n_{bons}\) unités bonnes ; Q quantité à produire ; \(C_{th}\) capacité théorique (unités par unité de temps). Une demande ne se compare qu'à une capacité **de même base**.
+Pour une demande de \(n_u\) unités de flux, on vérifie **une** des deux inégalités suivantes (elles sont équivalentes) :
+
+\[ c_R=\frac{n_u}{T_R}\;\le\;C_{\text{réelle}}=\mathrm{TRS}\times C_{th} \]
+
+\[ c_U=\frac{n_u}{T_U}\;\le\;C_{th}=\frac{1}{t_c} \]
+
+Ce sont des **inégalités à vérifier**, pas des définitions : \(c_R\) et \(c_U\) sont des **exigences** (la cadence demandée, ramenée à \(T_R\) ou à \(T_U\)) ; \(C_{\text{réelle}}\) et \(C_{th}\) sont des **propriétés** de la ligne. Les deux tests sont équivalents car, en prévision, \(T_U=\mathrm{TRS}\times T_R\).
+
+Notations : \(T_O\) temps d'ouverture ; \(T_R\) temps requis ; \(T_F\) temps de fonctionnement ; \(T_U\) temps utile ; \(t_c\) temps de cycle théorique par unité ; \(n_{bons}\) unités bonnes ; \(n_u\) nombre d'unités de flux demandées (M2) ; \(C_{th}\) capacité théorique (unités par unité de temps). Une demande ne se compare qu'à une capacité **de même base**.
 
 **Étapes**
 1. Écrire les temps emboîtés : temps d'ouverture → temps requis \(T_R\) (ouverture − arrêts **planifiés**) → temps de fonctionnement \(T_F\) (\(T_R\) − tous les autres arrêts) → temps utile (temps passé à produire des pièces bonnes à la cadence théorique). TRS = temps utile / \(T_R\).
@@ -86,9 +93,9 @@ Notations : \(N\,T_{takt}-\sum_i t_i\) temps mort total disponible avec N postes
 
 **Formule générale**
 
-\[ D_o=\frac{Q}{c_o},\qquad H_o=\sum_{\ell}n_{op,\ell}\times D_{o,\ell},\qquad \text{coût}_o=H_o\times\text{coût horaire}+\text{coûts hors main-d'œuvre}_o \]
+\[ D_o=\frac{n_u}{c_o},\qquad H_o=\sum_{\ell}n_{op,\ell}\times D_{o,\ell},\qquad \text{coût}_o=H_o\times\text{coût horaire}+\text{coûts hors main-d'œuvre}_o \]
 
-Notations : organisation o ; Q quantité à produire ; \(c_o\) cadence de l'organisation ; \(D_o\) durée nécessaire ; ligne ℓ de l'organisation ; \(n_{op,\ell}\) opérateurs sur cette ligne ; \(H_o\) heures-opérateur.
+Notations : organisation o ; \(n_u\) nombre d'unités à produire ; \(c_o\) cadence de l'organisation ; \(D_o\) durée nécessaire ; ligne ℓ de l'organisation ; \(n_{op,\ell}\) opérateurs sur cette ligne ; \(H_o\) heures-opérateur.
 
 **Étapes**
 1. Pour chacune : cadence, durée nécessaire, nombre d'opérateurs.

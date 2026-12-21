@@ -28,9 +28,16 @@ On révise ici **uniquement les 8 méthodes dont ce TD a besoin** ; juste après
 **Formule générale**
 
 \[ T_R=T_O-T_{\text{arrêts planifiés}},\qquad T_F=T_R-T_{\text{autres arrêts}},\qquad T_U=n_{bons}\,t_c,\qquad \mathrm{TRS}=\frac{T_U}{T_R} \]
-\[ \frac{Q}{T_R}\;\longleftrightarrow\;C_{\text{réelle}}=\mathrm{TRS}\times C_{th}\qquad\qquad \frac{Q}{T_U}\;\longleftrightarrow\;C_{th}=\frac{1}{t_c} \]
 
-Notations : \(T_O\) temps d'ouverture ; \(T_R\) temps requis ; \(T_F\) temps de fonctionnement ; \(T_U\) temps utile ; \(t_c\) temps de cycle théorique par unité ; \(n_{bons}\) unités bonnes ; Q quantité à produire ; \(C_{th}\) capacité théorique (unités par unité de temps). Une demande ne se compare qu'à une capacité **de même base**.
+Pour une demande de \(n_u\) unités de flux, on vérifie **une** des deux inégalités suivantes (elles sont équivalentes) :
+
+\[ c_R=\frac{n_u}{T_R}\;\le\;C_{\text{réelle}}=\mathrm{TRS}\times C_{th} \]
+
+\[ c_U=\frac{n_u}{T_U}\;\le\;C_{th}=\frac{1}{t_c} \]
+
+Ce sont des **inégalités à vérifier**, pas des définitions : \(c_R\) et \(c_U\) sont des **exigences** (la cadence demandée, ramenée à \(T_R\) ou à \(T_U\)) ; \(C_{\text{réelle}}\) et \(C_{th}\) sont des **propriétés** de la ligne. Les deux tests sont équivalents car, en prévision, \(T_U=\mathrm{TRS}\times T_R\).
+
+Notations : \(T_O\) temps d'ouverture ; \(T_R\) temps requis ; \(T_F\) temps de fonctionnement ; \(T_U\) temps utile ; \(t_c\) temps de cycle théorique par unité ; \(n_{bons}\) unités bonnes ; \(n_u\) nombre d'unités de flux demandées (M2) ; \(C_{th}\) capacité théorique (unités par unité de temps). Une demande ne se compare qu'à une capacité **de même base**.
 
 **Étapes**
 1. Écrire les temps emboîtés : temps d'ouverture → temps requis \(T_R\) (ouverture − arrêts **planifiés**) → temps de fonctionnement \(T_F\) (\(T_R\) − tous les autres arrêts) → temps utile (temps passé à produire des pièces bonnes à la cadence théorique). TRS = temps utile / \(T_R\).
@@ -49,9 +56,9 @@ Notations : \(T_O\) temps d'ouverture ; \(T_R\) temps requis ; \(T_F\) temps de 
 
 **Formule générale**
 
-\[ n_u=\Big\lceil \frac{Q}{q_u}\Big\rceil,\qquad T_{takt}=\frac{T_{dispo}}{n_u},\qquad c=\frac{n_u}{T_{dispo}}=\frac{1}{T_{takt}}\quad\Big(=\frac{3\,600}{T_{takt}[\mathrm s]}\ \text{unités/h}\Big) \]
+\[ n_u=\Big\lceil \frac{M}{q_u}\Big\rceil,\qquad T_{takt}=\frac{T_{dispo}}{n_u},\qquad c=\frac{n_u}{T_{dispo}}=\frac{1}{T_{takt}}\quad\Big(=\frac{3\,600}{T_{takt}[\mathrm s]}\ \text{unités/h}\Big) \]
 
-Notations : Q quantité demandée (t, kg, pièces…) ; \(q_u\) quantité par unité de flux (t par fût, pièces par carton) ; \(n_u\) nombre d'unités de flux, arrondi au-dessus ; \(T_{dispo}\) temps disponible **sur la base choisie** (M1) ; \(T_{takt}\) temps alloué par unité ; c cadence demandée.
+Notations : M quantité physique demandée (t, kg, litres…) ; \(q_u\) quantité physique par unité de flux (t par fût, pièces par carton) ; \(n_u\) nombre d'unités de flux, arrondi au-dessus ; \(T_{dispo}\) temps disponible **sur la base choisie** (M1) ; \(T_{takt}\) temps alloué par unité ; c cadence demandée.
 
 **Étapes**
 1. Convertir la quantité en **unités de flux** (fûts, cartons) et **arrondir au-dessus** (on ne livre pas un demi-fût).
@@ -88,15 +95,15 @@ Notations : poste k ; \(t_{\text{lot},k}\) temps pour traiter un lot ; \(b_k\) n
 
 **Formule générale**
 
-\[ C_{th}=\frac{1}{t_g},\qquad C_{\text{réelle}}=\mathrm{TRS}\times C_{th},\qquad m=\frac{C_{\text{réelle}}}{c}-1,\qquad \mathrm{TRS}_{min}=\frac{c}{C_{th}} \]
+\[ C_{th}=\frac{1}{t_g},\qquad C_{\text{réelle}}=\mathrm{TRS}\times C_{th},\qquad m=\frac{C_{\text{réelle}}}{c_R}-1,\qquad \mathrm{TRS}_{min}=\frac{c_R}{C_{th}} \]
 
-Notations : \(t_g\) temps du goulot (M3) ; c cadence demandée ramenée au **temps requis** (M1, M2) ; m marge relative (la ligne tient si m ≥ 0, c'est-à-dire si \(\mathrm{TRS}\ge\mathrm{TRS}_{min}\)). Avec \(t_g\) en secondes et c en unités/h, \(C_{th}=3\,600/t_g\).
+Notations : \(t_g\) temps du goulot (M3) ; \(c_R=n_u/T_R\) cadence demandée ramenée au **temps requis** (M1, M2) ; m marge relative (la ligne tient si m ≥ 0, c'est-à-dire si \(\mathrm{TRS}\ge\mathrm{TRS}_{min}\)). Avec \(t_g\) en secondes et c en unités/h, \(C_{th}=3\,600/t_g\).
 
 **Étapes**
 1. Capacité théorique \(C_{th}=1/t_g\) (soit \(3\,600/t_g\) unités/h si \(t_g\) est en secondes).
 2. Cadence réelle prévue \(C_{\text{réelle}}=\mathrm{TRS}\times C_{th}\).
-3. Comparer à la cadence demandée c **sur temps requis** (ici égal à l'ouverture, sans arrêt planifié) ; marge \(m=C_{\text{réelle}}/c-1\).
-4. TRS minimal \(\mathrm{TRS}_{min}=c/C_{th}\).
+3. Comparer à la cadence demandée \(c_R\) **sur temps requis** (ici égal à l'ouverture, sans arrêt planifié) ; marge \(m=C_{\text{réelle}}/c_R-1\).
+4. TRS minimal \(\mathrm{TRS}_{min}=c_R/C_{th}\).
 
 **Pièges** : la marge repose sur un TRS **prévu** : comparer le TRS minimal au TRS **mesuré** (TD 3 : 0,748 < 0,76, la marge a disparu).
 
