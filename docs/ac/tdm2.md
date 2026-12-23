@@ -41,7 +41,7 @@ Notations : \(T_O\) temps d'ouverture ; \(T_R\) temps requis ; \(T_F\) temps de 
 **Étapes**
 1. Écrire les temps emboîtés : temps d'ouverture → temps requis \(T_R\) (ouverture − arrêts **planifiés**) → temps de fonctionnement \(T_F\) (\(T_R\) − tous les autres arrêts) → temps utile (temps passé à produire des pièces bonnes à la cadence théorique). TRS = temps utile / \(T_R\).
 2. Pour chaque débit, dire sur quelle base il est calculé.
-3. Comparer seulement des grandeurs de même base : **demande sur ouverture (ou \(T_R\)) ↔ cadence réelle** ; **demande sur temps utile ↔ cadence théorique**.
+3. Comparer seulement des grandeurs de même base : vérifier \(c_R\le C_{\text{réelle}}\) (demande ramenée à \(T_R\), face à ce que la ligne fournit en moyenne) **ou** \(c_U\le C_{th}\) (demande ramenée à \(T_U\), face à la capacité théorique), jamais un mélange des deux.
 
 **Pièges** : comparer une demande sur temps utile à une cadence réelle compte les pertes deux fois (TD 1 ex. 2 : 235 contre 247 fûts/h, faux). Diviser un débit déjà sur temps utile par \(C_{nom} \times TRS\) retire aussi les pertes deux fois (TD 3 ex. 2 : 21 machines au lieu de 16).
 
