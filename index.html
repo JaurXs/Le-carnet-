@@ -4864,6 +4864,65 @@ SI('tcmut',["**La situation :** deux événements a et b d'un espace joint (par 
 Object.assign(SIMG,{tcschel:{v:"La courbe F(n) (bleu) dit quelle part des gens viendrait si n % étaient déjà là ; la diagonale (pointillé) est « autant de présents qu'avant ». L'escalier rouge suit les séances successives.",x:"n, la part de présents (%).",y:"F(n), la part qui vient à la séance suivante.",c:"le seuil moyen, la dispersion des seuils, et le nombre de présents au départ.",r:"Les croisements de F et de la diagonale sont les équilibres (n = F(n)). Là où F coupe la diagonale en montant moins vite qu'elle, c'est stable (vert) ; sinon c'est une bascule (rouge). Avec des seuils peu dispersés, deux équilibres stables coexistent : salle vide ou salle pleine, selon le départ."}});
 SI('tcschel',["**La situation (diapo 139, Schelling 1978) :** un séminaire. Chaque individu i (comme une particule) décide de venir si le nombre de présents n dépasse son propre seuil **nᵢ**.","**F(n)** : l'effectif cumulé, c'est-à-dire la part des individus dont le seuil est inférieur à n. Si n % sont venus cette fois, F(n) % viendront la fois suivante.","**Point stable** : un n* tel que n* = F(n*), qui attire les itérations voisines.","Les seuils sont ici tirés autour d'une moyenne avec une dispersion (courbe en S) : c'est un choix de l'animation, la diapo ne donne pas leur loi.","**Pourquoi ici :** c'est l'exemple du cours pour l'entraînement collectif, avec deux phases et la sensibilité aux conditions initiales."]);
 
+/* ===== Philosophie : Mackie, Le mal et l'omnipotence (ajout de Claude) ===== */
+Object.assign(DSIM,{
+mackinc(el){const R=[['p','Dieu est omnipotent'],['b','Dieu est entièrement bon'],['m','Le mal existe'],['A','Règle A : le bon élimine le mal autant qu’il le peut'],['B','Règle B : l’omnipotent peut tout']];
+  EK.mk(el,'Cinq pièces, une contradiction','Retire une pièce et regarde où le raisonnement s’arrête.',
+  R.map(([k,t])=>`<div style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between"><span style="color:var(--ink);font-size:15px">${t}</span>${EK.SEG(k,['Gardée','Retirée'])}</div>`).join(''),0,({v,meta})=>{
+  const k=z=>v[z]===0,s1=k('b')&&k('A'),s2=k('p')&&k('B'),s3=s1&&s2,all=s3&&k('m');
+  const st=(ok,t)=>`<li style="margin:5px 0;color:${ok?'var(--ink)':'var(--mute)'};${ok?'':'text-decoration:line-through'}">${t}</li>`;
+  const W={p:'Dieu a une puissance limitée. Solution adéquate, si l’on cesse de le dire omnipotent.',b:'Dieu n’est pas entièrement bon. Solution adéquate, rarement choisie par les croyants.',m:'Le mal est une illusion ou une simple absence de bien. Solution adéquate, si l’on cesse de le traiter comme réel.',A:'Un être bon pourrait permettre un mal pour une raison suffisante. C’est ce que tentent les réponses « monde meilleur » et « libre arbitre ».',B:'Même l’omnipotent aurait des limites. Si elles sont logiques, Mackie l’accepte ; si elles sont causales, il y voit un abandon de l’omnipotence.'};
+  const out=R.filter(([z])=>!k(z));
+  meta.innerHTML=`<ol style="padding-left:1.3em;margin:8px 0;font-size:15px">${st(s1,'Dieu élimine tout le mal qu’il peut.')}${st(s2,'Dieu peut éliminer tout le mal.')}${st(s3,'Donc il n’y a pas de mal.')}${st(k('m'),'Or le mal existe.')}</ol><b style="font-size:16px;color:${all?DCOL.red:DCOL.green}">${all?'Contradiction : les cinq pièces ne tiennent pas ensemble.':'Plus de contradiction.'}</b>${out.map(([z])=>`<br><span style="font-size:14px">${W[z]}</span>`).join('')}`})},
+mackord(el){EK.mk(el,'La tour des biens et des maux','Monte d’un ordre : le nouveau bien absorbe le mal du dessous. Regarde ce qui reste en haut.',
+  EK.S('ordre le plus haut invoqué','n',1,5,1,1),330,({v,F,meta})=>{const{x,w,h}=F,n=v.n;x.clearRect(0,0,w,h);
+  const M=['souffrance','cruauté, lâcheté','mal (3) ?','mal (4) ?','mal (5) ?'],G=['bonheur','courage, pitié','liberté','bien (4) ?','bien (5) ?'];
+  const rh=(h-34)/5,bw=Math.min(210,(w-58)/2),xl=w/2-bw-20,xr=w/2+20,bh=36;
+  EK.text(x,'maux',xl+bw/2,14,DCOL.dim,'center');EK.text(x,'biens',xr+bw/2,14,DCOL.dim,'center');
+  const Y=k=>h-10-(k-1)*rh-bh;
+  for(let k=1;k<=n;k++){const y=Y(k),top=k===n;
+    x.lineWidth=1.5;x.fillStyle=top?'rgba(243,104,127,.25)':'rgba(149,166,220,.08)';x.strokeStyle=top?DCOL.red:DCOL.dim;x.fillRect(xl,y,bw,bh);x.strokeRect(xl,y,bw,bh);
+    x.fillStyle='rgba(143,176,138,.18)';x.strokeStyle=DCOL.green;x.fillRect(xr,y,bw,bh);x.strokeRect(xr,y,bw,bh);
+    EK.text(x,k+' · '+M[k-1],xl+bw/2,y+23,top?DCOL.bone:DCOL.dim,'center','13px system-ui');EK.text(x,k+' · '+G[k-1],xr+bw/2,y+23,DCOL.bone,'center','13px system-ui');
+    if(k>1){const y1=y+bh,y2=Y(k-1);x.strokeStyle=DCOL.green;x.lineWidth=2;x.beginPath();x.moveTo(xr+18,y1);x.lineTo(xl+bw-18,y2-3);x.stroke();const a=Math.atan2(y2-3-y1,xl+bw-18-xr-18);x.fillStyle=DCOL.green;x.beginPath();x.moveTo(xl+bw-18,y2-3);x.lineTo(xl+bw-18-9*Math.cos(a-.45),y2-3-9*Math.sin(a-.45));x.lineTo(xl+bw-18-9*Math.cos(a+.45),y2-3-9*Math.sin(a+.45));x.fill()}}
+  meta.innerHTML=['Rien n’absorbe la souffrance : c’est le problème de départ.','Le courage et la sympathie absorbent la souffrance. Mais la <b>cruauté</b> apparaît au même étage, et rien ne l’absorbe : c’est l’objection décisive (p. 207-208).','La liberté absorberait la cruauté : c’est la quatrième réponse. Y a-t-il un mal (3) ? Mackie dit que la question revient ; un défenseur du libre arbitre répond qu’il n’y en a pas.','À partir d’ici, les étages n’ont plus de nom : on postule un bien pour absorber un mal. C’est la régression.','Le sommet est toujours rouge. Monter déplace la question sans y répondre.'][n-1]})},
+macklib(el){const mkA=st=>{st.a=Array.from({length:5},()=>Math.random()<.6?1:0);if(st.a.every(z=>z))st.a[Math.random()*5|0]=0};
+  EK.mk(el,'Toutes les vies possibles d’un être libre','Chaque embranchement est un choix : vers le haut le bien, vers le bas le mal.',
+  EK.SEG('m',['Selon Mackie','Selon Plantinga'])+EK.S('nombre de choix','n',1,5,1,3)+EK.BTN('Autre personne','a'),270,({v,F,meta,st})=>{const{x,w,h}=F,n=v.n;x.clearRect(0,0,w,h);if(!st.a)mkA(st);
+  const X=d=>16+(w-32)*d/n,Yy=(d,i)=>16+(h-32)*(i+.5)/2**d;
+  const seg=(d,i,c,col,lw)=>{x.strokeStyle=col;x.lineWidth=lw;x.beginPath();x.moveTo(X(d),Yy(d,i));x.lineTo(X(d+1),Yy(d+1,2*i+c));x.stroke()};
+  for(let d=0;d<n;d++)for(let i=0;i<2**d;i++){seg(d,i,0,DCOL.dim,1);seg(d,i,1,DCOL.dim,1)}
+  for(let d=0;d<n;d++)seg(d,0,0,DCOL.green,v.m?1.5:4);
+  let i=0,bad=0;if(v.m){for(let d=0;d<n;d++){const c=st.a[d]?0:1;bad+=c;seg(d,i,c,c?DCOL.red:DCOL.bone,4);i=2*i+c}x.fillStyle=bad?DCOL.red:DCOL.green;x.beginPath();x.arc(X(n),Yy(n,i),6,0,7);x.fill()}
+  else{x.fillStyle=DCOL.green;x.beginPath();x.arc(X(n),Yy(n,0),6,0,7);x.fill()}
+  meta.innerHTML=v.m?`En clair et rouge : ce que cette personne <b>ferait librement</b> dans cette situation (${bad?bad+(bad>1?' fautes':' faute'):'aucune faute sur ces choix ; ajoute des choix'}). Le chemin vert reste possible, mais il dépend d’elle, pas de Dieu. Plantinga soutient qu’il est <b>possible</b> que toute personne créée commette au moins une faute : l’animation est tirée de façon à l’illustrer, elle ne le prouve pas.`:`${2**n} vies possibles, dont <b>une</b> entièrement bonne (en vert). Elle est libre et sans contradiction, quel que soit le nombre de choix. Pour Mackie, un être omnipotent pouvait donc créer des personnes qui la suivent (p. 209).`},{btn:(k,st)=>mkA(st)})},
+mackpar(el){EK.mk(el,'Peut-il créer ce qu’il ne contrôlera plus ?','Choisis une réponse et suis les deux pouvoirs dans le temps.',
+  EK.SEG('q',['Non, jamais','Oui, à l’instant t','Les deux, toujours','Hors du temps'])+EK.S('instant t','t',.2,.8,.05,.5),190,({v,F,meta})=>{const{x,w,h}=F;x.clearRect(0,0,w,h);const L=12,R=w-12,T=L+(R-L)*v.t,q=v.q;
+  const row=(y,name,parts)=>{EK.text(x,name,L,y-8,DCOL.bone,'left','13px system-ui');parts.forEach(([a,b,on,t])=>{x.fillStyle=on===2?'rgba(243,104,127,.35)':on?'rgba(143,176,138,.45)':'rgba(255,255,255,.05)';x.strokeStyle=on===2?DCOL.red:on?DCOL.green:DCOL.dim;x.lineWidth=1.5;x.fillRect(a,y,b-a,30);x.strokeRect(a,y,b-a,30);if(t&&x.measureText(t).width<b-a-6)EK.text(x,t,(a+b)/2,y+20,on?DCOL.bone:DCOL.dim,'center','12px system-ui')})};
+  if(q===3){x.fillStyle=DCOL.blue;x.beginPath();x.arc(w/2,h/2-16,9,0,7);x.fill();EK.text(x,'aucun « avant », aucun « après »',w/2,h/2+22,DCOL.bone,'center','14px system-ui')}
+  else{row(34,'Omnipotence (1) : agir',q===1?[[L,T,1,'illimitée'],[T,R,0,'limitée']]:[[L,R,q===2?2:1,'illimitée']]);
+    row(100,'Omnipotence (2) : distribuer les pouvoirs',q===0?[[L,R,0,'aucun être indépendant']]:q===1?[[L,T,1,'illimitée'],[T,R,0,'déjà exercée']]:[[L,R,2,'illimitée']]);
+    x.strokeStyle=DCOL.dim;x.lineWidth=1;x.beginPath();x.moveTo(L,h-26);x.lineTo(R,h-26);x.stroke();EK.text(x,'temps',R,h-8,DCOL.dim,'right');
+    if(q===1){x.strokeStyle=DCOL.red;x.setLineDash([4,3]);x.beginPath();x.moveTo(T,28);x.lineTo(T,h-22);x.stroke();x.setLineDash([]);EK.text(x,'t',T,h-8,DCOL.red,'center','bold 13px system-ui')}}
+  meta.innerHTML=['<b>Cohérent</b>, mais aucun être n’agit jamais indépendamment de Dieu. Il est alors responsable de tout, cruauté comprise : la réponse par la liberté tombe.','<b>Cohérent</b> : il donne une vraie indépendance à l’instant t, et ne contrôle plus tout ensuite. Il a été omnipotent, il ne l’est plus sans restriction.','<b>Contradiction</b> : s’il peut toujours tout contrôler, il n’a jamais pu créer un être qui lui échappe ; s’il l’a pu et l’a fait, il ne contrôle plus tout.','Le paradoxe disparaît, faute d’« ensuite ». Mais la réponse par la liberté perd son sens : elle demande un Dieu qui renonce à intervenir <b>après</b> la création (p. 212).'][q]})},
+mackdiag(el){const C=['Lâche une phrase','Contrepartie','Moyen','Monde meilleur','Libre arbitre'];
+  const Q=[['Sans laideur, on ne saurait pas ce qu’est la beauté.',1,'« Savoir » est le mot qui trahit la réponse : le contraire aide à remarquer, pas à exister.'],['La douleur nous apprend à être prudents.',2,'Lien causal : un être omnipotent pouvait nous faire prudents directement.'],['Sans danger, pas de courage, et un monde avec du courage vaut mieux.',3,'Lien logique, bien (2) contre mal (1). Reste à expliquer la lâcheté, mal (2).'],['Dieu fait tout ce qu’il peut, mais sa puissance a des bornes.',0,'Solution adéquate : la première phrase est abandonnée franchement.'],['Les guerres sont l’œuvre des hommes, pas de Dieu.',4,'Mackie demanderait : pourquoi pas des hommes libres qui choisissent toujours la paix ?'],['Une dissonance rend la symphonie plus belle.',3,'Version esthétique : c’est le tout qui est meilleur grâce au mal.'],['Vu d’assez haut, le mal n’est qu’une illusion.',0,'Solution adéquate si l’on s’y tient. Mais peut-on encore dire qu’il faut le combattre ?'],['Il a fallu des millions d’années de souffrance animale pour aboutir à l’homme.',2,'« Il a fallu » suppose des lois causales auxquelles l’omnipotent serait soumis.']];
+  EK.mk(el,'À toi : quelle réponse est-ce ?','Huit phrases qu’on entend vraiment. Classe chacune selon Mackie.','',0,({meta,st})=>{st.i=st.i||0;st.ok=st.ok||0;
+  if(st.i>=Q.length){meta.innerHTML=`<b style="font-size:18px">${st.ok} sur ${Q.length} du premier coup.</b><br><button type="button" class="btn" data-b="r" style="margin-top:10px">Recommencer</button>`;return}
+  const q=Q[st.i],d=st.p!==undefined;
+  meta.innerHTML=`<span>Phrase ${st.i+1} sur ${Q.length}</span><span style="display:block;font-size:18px;line-height:1.4;color:var(--ink);margin:6px 0 12px">« ${q[0]} »</span><span style="display:flex;flex-wrap:wrap;gap:8px">${C.map((t,j)=>`<button type="button" class="btn" style="${d&&j===q[1]?'border-color:#8fb08a;background:#3e5543':d&&j===st.p?'border-color:#f3687f;text-decoration:line-through':''}" ${d?'disabled':`data-b="c${j}"`}>${t}</button>`).join('')}</span>${d?`<span style="display:block;margin:12px 0;font-size:15px;color:var(--ink)">${st.p===q[1]?'Oui. ':'Plutôt « '+C[q[1]]+' ». '}${q[2]}</span><button type="button" class="btn" data-b="n">Suite</button>`:''}`},
+  {btn:(k,st)=>{if(k==='r'){st.i=0;st.ok=0;st.p=undefined}else if(k==='n'){st.i++;st.p=undefined}else if(st.p===undefined){st.p=+k.slice(1);if(st.p===Q[st.i][1])st.ok++}}})}
+});
+Object.assign(SIMG,{
+mackinc:{v:"Les trois phrases du croyant, les deux règles de Mackie, et les quatre pas du raisonnement ; un pas barré n'est plus justifié.",c:"garder ou retirer chaque pièce.",r:"Il faut les cinq pièces pour obtenir la contradiction. Toute réponse au problème du mal en retire ou en modifie une : cherche laquelle."},
+mackord:{v:"À gauche les maux, à droite les biens, rangés par ordre. Une flèche verte signifie « absorbe » : ce bien ne peut exister sans ce mal, et il vaut plus que lui.",c:"l'ordre le plus haut invoqué.",r:"Le mal du sommet n'est jamais absorbé. La seule façon d'arrêter la montée est de soutenir qu'à un certain étage il n'y a pas de mal."},
+macklib:{v:"L'arbre des choix d'une personne libre. La branche du haut (verte) est la vie où elle choisit toujours le bien.",c:"le nombre de choix, la lecture (Mackie ou Plantinga), la personne.",r:"Les deux s'accordent : la vie entièrement bonne est possible. Ils divergent sur la question de savoir si Dieu pouvait la réaliser sans supprimer la liberté."},
+mackpar:{v:"Deux bandes : le pouvoir d'agir et le pouvoir de distribuer les pouvoirs. Vert = possédé, sombre = absent ou épuisé, rouge = incompatible.",c:"la réponse à la question ; l'instant t (pour « Oui »).",r:"Un être qui dure dans le temps peut avoir l'un des deux pouvoirs sans restriction, pas les deux pour toujours."},
+mackdiag:{v:"Des phrases courantes sur le mal, à ranger dans les catégories de l'article.",c:"ta réponse, puis « Suite ».",r:"Test rapide : le lien entre le mal et le bien est-il logique, causal, ou seulement une affaire de contraste ? Et une des trois phrases a-t-elle été lâchée ?"}
+});
+SIMG.mackinc.i=["**Pièce :** une des cinq affirmations dont le raisonnement a besoin.","**Essaie :** retire-les une par une. La contradiction disparaît à chaque fois."];
+SIMG.mackord.i=["**Ordre 1 :** plaisir et douleur. **Ordre 2 :** les attitudes face à eux (courage, cruauté).","**À l'ordre 3**, l'article place d'abord la bonté de Dieu (p. 207), puis la liberté (p. 208). Le schéma montre la liberté."];
+
 /* Théorie de l'information : guides et intros des schémas (ajout de Claude) */
 Object.assign(SIMG,{
 thquest:{v:"Une rangée de m cases (les nombres 1 à m). Chaque ligne = une question et sa réponse ; la partie claire = les nombres encore possibles.",x:"les nombres de 1 à m.",y:"les questions, de haut en bas.",c:"m, la stratégie (couper en deux / un par un), le nombre tiré.",r:"En coupant en deux, il faut ⌊log₂ m⌋ ou ⌈log₂ m⌉ questions : 6 pour 64, 7 pour 100. Un par un, il en faut en moyenne m/2. Et la suite des réponses 0/1 est le mot de code du nombre."},
@@ -5281,9 +5340,10 @@ const SHELVES=[
 {id:'modsim',group:'École',short:'Modélisation et simulation',name:'Modélisation et simulation des systèmes',org:'Centrale Casablanca'},
 {id:'smart',group:'École',short:'Smart Devices',name:'Smart Devices',org:'Centrale Casablanca'},
 {id:'edp',group:'École',short:'EDP',name:'Équations aux dérivées partielles',org:'Centrale Casablanca · 2A'},
+{id:'philo',group:'Lectures',short:'Philosophie',name:'Philosophie',org:'Articles et œuvres lus de près'},
 {id:'autres',group:'Atelier',short:'Autres documents',name:'Autres documents',org:'Rangés nulle part ailleurs'}
 ];
-const GROUPS=[['Certifications','Coursera, BIM et TOEIC'],['École','Centrale Casablanca']];
+const GROUPS=[['Certifications','Coursera, BIM et TOEIC'],['École','Centrale Casablanca'],['Lectures','Articles et œuvres, hors programme']];
 const shelf=id=>SHELVES.find(s=>s.id===id);
 let DOCS=[];const BYTES={};
 const NATIVE=['data-analysis-cm1-cm2','uq-cours','physstat-cours-complet'];
@@ -5416,7 +5476,9 @@ const BUILTIN=[
   {id:'bthc3',course:'theo',title:'Cours 3 (2025) — Incertitude, information, entropie',key:'theo-c3',md:'theo/c3',nat:'profond',nopdf:true},
   {id:'bthc4',course:'theo',title:'Cours 4 (2025) — Information mutuelle, penser autrement, complexité au quotidien',key:'theo-c4',md:'theo/c4',nat:'profond',nopdf:true},
   {id:'bthsb1',course:'theo',title:'Sujet blanc (1 h 30) — à passer chronométré, sans corrigé (PDF)',key:'theo-sujet-blanc'},
-  {id:'bthsb2',course:'theo',title:'Sujet blanc — corrigé détaillé et barème (PDF)',key:'theo-sujet-blanc-corrige'}
+  {id:'bthsb2',course:'theo',title:'Sujet blanc — corrigé détaillé et barème (PDF)',key:'theo-sujet-blanc-corrige'},
+ {id:'bphmackief',course:'philo',title:'Fiche — Le mal et l’omnipotence (Mackie, 1955)',key:'philo-mackie-fiche',md:'philo/mackie-fiche',nat:'synthese',nopdf:true},
+ {id:'bphmackie',course:'philo',title:'Le mal et l’omnipotence (Mackie, 1955) — cours et schémas interactifs',key:'philo-mackie',md:'philo/mackie',nat:'profond',nopdf:true}
 ].map((d,i)=>{const nat=d.md||NATIVE.includes(d.key);return Object.assign(d,{kind:'doc',fmt:nat?'md':'pdf',src:nat?'docs/'+(d.md||d.key)+'.md':null,url:'docs/'+d.key+'.pdf',builtin:true,created:Date.UTC(2026,11,4)+i,text:''})});
 const NATS=[['synthese','Fiche','Le cours remis en ordre en une à deux pages, à relire en 10 min (synthèse et éclair ne font qu’un)'],['profond','Profond','Compréhension profonde'],['verif','Vérification','Questions pour savoir si c’est acquis']];
 const BNAT={bdataanaly:'synthese',bphysstatc:'synthese',buqcoursvx:'profond',bsmartdevi:'profond',bsdondesem:'profond',bsdmagneti:'profond',bsdmesosco:'profond',bsdsupraco:'profond',bsdquestio:'verif',bedpsobole:'profond',bedpannexe:'profond',bedpfinite:'profond'};
